@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "type": "solveResult",
+  "id": "evt-solve",
+  "replyTo": "cmd-solve",
+  "payload": {
+    "nodes": [
+      {
+        "id": "N1",
+        "value": 2.5,
+        "unit": "V",
+        "resultId": "N1.V",
+        "display": "2,5 V"
+      }
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "value": 0.0025,
+        "unit": "A",
+        "resultId": "R1.I",
+        "display": "2,5 mA"
+      }
+    ]
+  }
+}

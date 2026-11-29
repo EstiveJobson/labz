@@ -6,14 +6,14 @@ using FluentAssertions;
 namespace Labz.Architecture.Tests;
 
 /// <summary>
-/// CORE-7: core and module assemblies must not reference WPF or System.Windows.
-/// Projects are discovered under src (Labz.Core.* and Labz.Modules.*), not listed by name.
+/// CORE-7: core, module, and bridge assemblies must not reference WPF or System.Windows.
+/// Projects are discovered under src (Labz.Core.*, Labz.Modules.*, and Labz.Bridge), not listed by name.
 /// Compiled references are read from each project's build output and followed recursively,
 /// so a WPF reference that arrives through an imported props file or a dependency dll is caught.
 /// </summary>
 public class CoreWpfBoundaryTests
 {
-    private const int MinimumCoreProjectCount = 5;
+    private const int MinimumCoreProjectCount = 6;
 
     private static readonly string[] ForbiddenAssemblyNames =
     [
@@ -36,6 +36,7 @@ public class CoreWpfBoundaryTests
             "Labz.Core.Project",
             "Labz.Core.Units",
         ],
+        ["Labz.Bridge"] = ["Labz.Modules.Circuits"],
         ["Labz.App"] =
         [
             "Labz.Core.Drawing",
@@ -155,6 +156,49 @@ public class CoreWpfBoundaryTests
         }
     }
 
+    [Fact]
+    public void Core_module_and_bridge_do_not_reference_webview2()
+    {
+        var projects = DiscoverCoreProjects();
+        projects.Select(project => project.Name).Should().Contain("Labz.Bridge");
+
+        var configuration = BuildConfiguration();
+        var violations = new List<string>();
+        foreach (var project in projects)
+        {
+            if (File.ReadAllText(project.ProjectPath).Contains("Microsoft.Web.WebView2", StringComparison.Ordinal))
+            {
+                violations.Add($"{project.Name}: csproj mentions Microsoft.Web.WebView2");
+            }
+
+            var builtAssemblies = FindBuiltAssemblies(project, configuration);
+            if (builtAssemblies.Count == 0)
+            {
+                violations.Add($"{project.Name}: no built assembly under bin/{configuration}.");
+                continue;
+            }
+
+            foreach (var assemblyPath in builtAssemblies)
+            {
+                if (!TryReadManifest(assemblyPath, out var manifest, out var failure))
+                {
+                    violations.Add($"{project.Name}: could not inspect {Path.GetFileName(assemblyPath)} ({failure})");
+                    continue;
+                }
+
+                foreach (var referenceName in manifest.References)
+                {
+                    if (referenceName.StartsWith("Microsoft.Web.WebView2", StringComparison.Ordinal))
+                    {
+                        violations.Add($"{project.Name} references {referenceName}");
+                    }
+                }
+            }
+        }
+
+        violations.Should().BeEmpty();
+    }
+
     private readonly record struct DiscoveredProject(string Name, string ProjectPath);
 
     private readonly record struct AssemblyManifest(string Name, IReadOnlyList<string> References);
@@ -167,7 +211,8 @@ public class CoreWpfBoundaryTests
             .Where(path => !ContainsPathSegment(path, "bin") && !ContainsPathSegment(path, "obj"))
             .Select(path => new DiscoveredProject(Path.GetFileNameWithoutExtension(path) ?? string.Empty, path))
             .Where(project => project.Name.StartsWith("Labz.Core.", StringComparison.Ordinal)
-                || project.Name.StartsWith("Labz.Modules.", StringComparison.Ordinal))
+                || project.Name.StartsWith("Labz.Modules.", StringComparison.Ordinal)
+                || project.Name.Equals("Labz.Bridge", StringComparison.Ordinal))
             .OrderBy(project => project.Name, StringComparer.Ordinal)
             .ToArray();
     }

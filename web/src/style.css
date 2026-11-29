@@ -1,0 +1,11 @@
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.shell {
+  padding: 16px;
+}

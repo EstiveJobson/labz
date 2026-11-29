@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "connectPins",
+  "id": "cmd-connect",
+  "payload": {
+    "from": { "componentId": "R1", "pin": "2" },
+    "to": { "componentId": "V1", "pin": "+" }
+  }
+}
