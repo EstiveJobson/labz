@@ -109,6 +109,62 @@ public static class Strings
 
     public static string SaveFailed => Get(nameof(SaveFailed));
 
+    public static string WebEditorButton => Get(nameof(WebEditorButton));
+
+    public static string WebEditorTitle => Get(nameof(WebEditorTitle));
+
+    public static string WebEditorNotBuilt => Get(nameof(WebEditorNotBuilt));
+
+    public static string WebView2Missing => Get(nameof(WebView2Missing));
+
+    public static string WebEditorFailed => Get(nameof(WebEditorFailed));
+
+    public static string WebFile => Get(nameof(WebFile));
+
+    public static string WebOpenCopy => Get(nameof(WebOpenCopy));
+
+    public static string WebGenerate500 => Get(nameof(WebGenerate500));
+
+    public static string WebCalculate => Get(nameof(WebCalculate));
+
+    public static string WebDiagnostics => Get(nameof(WebDiagnostics));
+
+    public static string WebMeasureLatency => Get(nameof(WebMeasureLatency));
+
+    public static string WebShowFps => Get(nameof(WebShowFps));
+
+    public static string WebHideFps => Get(nameof(WebHideFps));
+
+    public static string WebLatencyReport => Get(nameof(WebLatencyReport));
+
+    public static string WebFpsReport => Get(nameof(WebFpsReport));
+
+    public static string WebNoComponent => Get(nameof(WebNoComponent));
+
+    public static string WebMeasuring => Get(nameof(WebMeasuring));
+
+    public static string WebProblems => Get(nameof(WebProblems));
+
+    public static string TypeResistor => Get(nameof(TypeResistor));
+
+    public static string TypeCapacitor => Get(nameof(TypeCapacitor));
+
+    public static string TypeInductor => Get(nameof(TypeInductor));
+
+    public static string TypeDiode => Get(nameof(TypeDiode));
+
+    public static string TypeLed => Get(nameof(TypeLed));
+
+    public static string TypeVoltageSource => Get(nameof(TypeVoltageSource));
+
+    public static string TypeSolarPanel => Get(nameof(TypeSolarPanel));
+
+    public static string TypeBattery => Get(nameof(TypeBattery));
+
+    public static string TypeSwitch => Get(nameof(TypeSwitch));
+
+    public static string TypeGround => Get(nameof(TypeGround));
+
     private static string Get(string name)
     {
         return ResourceManager.GetString(name, CultureInfo.CurrentUICulture)

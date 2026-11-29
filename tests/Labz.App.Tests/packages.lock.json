@@ -122,10 +122,19 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "Labz.Bridge": "[1.0.0, )",
           "Labz.Core.Drawing": "[1.0.0, )",
           "Labz.Core.Engine": "[1.0.0, )",
           "Labz.Core.Project": "[1.0.0, )",
           "Labz.Core.Units": "[1.0.0, )",
+          "Labz.Modules.Circuits": "[1.0.0, )",
+          "Microsoft.Web.WebView2": "[1.0.4370.26, )"
+        }
+      },
+      "labz.bridge": {
+        "type": "Project",
+        "dependencies": {
+          "JsonSchema.Net": "[9.4.1, )",
           "Labz.Modules.Circuits": "[1.0.0, )"
         }
       },
@@ -174,6 +183,12 @@
         "dependencies": {
           "JsonPointer.Net": "7.0.3"
         }
+      },
+      "Microsoft.Web.WebView2": {
+        "type": "CentralTransitive",
+        "requested": "[1.0.4370.26, )",
+        "resolved": "1.0.4370.26",
+        "contentHash": "fCmdjhw8Gg+cbvEkyF+ygObcByFk35WVxTUmLkjSwjhDuLg4V9P7EVPn3rj3g9M2I3WHes/efHS2tIpGX/NCEA=="
       }
     }
   }

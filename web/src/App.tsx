@@ -1,9 +1,5 @@
-import strings from './i18n/strings.pt-BR.json';
+import { Editor } from './editor/Editor';
 
 export function App() {
-  return (
-    <main className="shell">
-      <h1>{strings.AppTitle}</h1>
-    </main>
-  );
+  return <Editor />;
 }

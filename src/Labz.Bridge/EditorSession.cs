@@ -116,6 +116,8 @@ public sealed class EditorSession
     public static string ErrorEvent(string? replyTo, string code, string message) =>
         Write("error", replyTo, new ErrorPayload { Message = message, Code = code });
 
+    public static string ActionFailedMessage => Strings.ActionFailed;
+
     private IReadOnlyList<string> Solve(string replyTo)
     {
         var stateEvent = StateChangedEvent(replyTo);

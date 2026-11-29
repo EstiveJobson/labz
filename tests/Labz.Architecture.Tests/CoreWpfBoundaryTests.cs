@@ -39,6 +39,7 @@ public class CoreWpfBoundaryTests
         ["Labz.Bridge"] = ["Labz.Modules.Circuits"],
         ["Labz.App"] =
         [
+            "Labz.Bridge",
             "Labz.Core.Drawing",
             "Labz.Core.Engine",
             "Labz.Core.Project",
@@ -197,6 +198,29 @@ public class CoreWpfBoundaryTests
         }
 
         violations.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void App_copies_the_web_build_into_its_output()
+    {
+        var root = FindRepoRoot();
+        var projectPath = Path.Combine(root, "src", "Labz.App", "Labz.App.csproj");
+        var project = File.ReadAllText(projectPath);
+        project.Should().Contain("web\\dist\\**\\*");
+        project.Should().Contain("CopyToOutputDirectory");
+        project.Should().Contain("Link=\"web\\%(RecursiveDir)%(Filename)%(Extension)\"");
+
+        var built = Directory
+            .EnumerateFiles(Path.Combine(root, "src", "Labz.App", "bin", BuildConfiguration()), "Labz.App.dll", SearchOption.AllDirectories)
+            .Where(path => !ContainsPathSegment(path, "ref"))
+            .ToArray();
+        built.Should().NotBeEmpty("the app must be built before this check, the same way CORE-7 inspects compiled references");
+
+        var output = Path.GetDirectoryName(built[0]);
+        output.Should().NotBeNull();
+        File.Exists(Path.Combine(output!, "web", "index.html"))
+            .Should()
+            .BeTrue("Labz.App.csproj copies web/dist into the output web folder when the web build exists");
     }
 
     private readonly record struct DiscoveredProject(string Name, string ProjectPath);

@@ -131,10 +131,9 @@ public class EditorSessionTests
         var samplePath = Path.Combine(RepoPaths.Root, "samples", "REF-1-solar-led", "project.labz.json");
         var sample = NormalizeNewlines(File.ReadAllText(samplePath));
         var written = NormalizeNewlines(File.ReadAllText(ProjectStore.ProjectPath(folder)));
-        if (sample != written)
-        {
-            SameCircuit(Ref1Sample.Load(), opened.Schematic.ToDocument());
-        }
+        sample.Should().Be(
+            written,
+            "a fresh save matches the committed REF-1 file once the final newline is trimmed");
     }
 
     private static void AssertSolveMatches(EditorSession session, string commandId)
@@ -178,34 +177,6 @@ public class EditorSessionTests
         {
             var current = solve.Payload.Components.Single(item => item.ResultId == "R1.I");
             Math.Abs(current.Value).Should().BeApproximately(0.0025, 1e-9);
-        }
-    }
-
-    private static void SameCircuit(ProjectDocument left, ProjectDocument right)
-    {
-        var leftCircuit = left.Modules.Circuits;
-        var rightCircuit = right.Modules.Circuits;
-        leftCircuit.Components.Should().HaveCount(rightCircuit.Components.Count);
-        for (var index = 0; index < leftCircuit.Components.Count; index++)
-        {
-            var before = leftCircuit.Components[index];
-            var after = rightCircuit.Components[index];
-            after.Id.Should().Be(before.Id);
-            after.Type.Should().Be(before.Type);
-            after.Pins.Should().Equal(before.Pins);
-            after.Params.Should().BeEquivalentTo(before.Params);
-            after.Layout.X.Should().Be(before.Layout.X);
-            after.Layout.Y.Should().Be(before.Layout.Y);
-            after.Layout.Rotation.Should().Be(before.Layout.Rotation);
-        }
-
-        leftCircuit.Nets.Should().HaveCount(rightCircuit.Nets.Count);
-        for (var index = 0; index < leftCircuit.Nets.Count; index++)
-        {
-            rightCircuit.Nets[index].Id.Should().Be(leftCircuit.Nets[index].Id);
-            rightCircuit.Nets[index].Connections.Select(pin => (pin.ComponentId, pin.Pin))
-                .Should()
-                .Equal(leftCircuit.Nets[index].Connections.Select(pin => (pin.ComponentId, pin.Pin)));
         }
     }
 

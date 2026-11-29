@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -18,6 +19,11 @@
     <ProjectReference Include="..\Labz.Core.Engine\Labz.Core.Engine.csproj" />
     <ProjectReference Include="..\Labz.Core.Drawing\Labz.Core.Drawing.csproj" />
     <ProjectReference Include="..\Labz.Modules.Circuits\Labz.Modules.Circuits.csproj" />
+    <ProjectReference Include="..\Labz.Bridge\Labz.Bridge.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\web\dist\index.html')">
+    <Content Include="$(MSBuildThisFileDirectory)..\..\web\dist\**\*" CopyToOutputDirectory="PreserveNewest" Link="web\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

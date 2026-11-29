@@ -29,9 +29,11 @@ public sealed class SchematicViewModel : ObservableObject
     private double _panX = 40;
     private double _panY = 40;
     private bool _showSchottky;
+    private readonly Action? _openWebEditor;
 
-    public SchematicViewModel(SchematicSession session, ResultsViewModel? results = null)
+    public SchematicViewModel(SchematicSession session, ResultsViewModel? results = null, Action? openWebEditor = null)
     {
+        _openWebEditor = openWebEditor;
         Session = session;
         Results = results;
         Library = new ObservableCollection<LibraryItemViewModel>(
@@ -42,6 +44,7 @@ public sealed class SchematicViewModel : ObservableObject
         RedoCommand = new RelayCommand(Redo, () => Session.CanRedo);
         RotateCommand = new RelayCommand(RotateSelected, () => _selectedId is not null);
         DeleteCommand = new RelayCommand(DeleteSelected, () => _selectedId is not null || _selectedNetId is not null);
+        OpenWebEditorCommand = new RelayCommand(OpenWebEditor, () => _openWebEditor is not null);
         SchottkyCommand = new RelayCommand(() => ApplyPreset(true), () => _showSchottky);
         StandardDiodeCommand = new RelayCommand(() => ApplyPreset(false), () => _showSchottky);
         Session.Changed += _ => RefreshCommands();
@@ -76,6 +79,8 @@ public sealed class SchematicViewModel : ObservableObject
 
     public RelayCommand DeleteCommand { get; }
 
+    public RelayCommand OpenWebEditorCommand { get; }
+
     public RelayCommand SchottkyCommand { get; }
 
     public RelayCommand StandardDiodeCommand { get; }
@@ -91,6 +96,8 @@ public sealed class SchematicViewModel : ObservableObject
     public string RotateLabel => Strings.Rotate;
 
     public string DeleteLabel => Strings.Delete;
+
+    public string OpenWebEditorLabel => Strings.WebEditorButton;
 
     public string SchottkyLabel => Strings.SchottkyPreset;
 
@@ -130,6 +137,8 @@ public sealed class SchematicViewModel : ObservableObject
         get => _panY;
         private set => SetProperty(ref _panY, value);
     }
+
+    private void OpenWebEditor() => _openWebEditor?.Invoke();
 
     public void Arm(string? type)
     {

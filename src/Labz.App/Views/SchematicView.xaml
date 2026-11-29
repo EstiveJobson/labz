@@ -117,6 +117,7 @@
                 <Button Content="{Binding RedoLabel}" Command="{Binding RedoCommand}" Margin="0,0,6,0" Padding="8,4" />
                 <Button Content="{Binding RotateLabel}" Command="{Binding RotateCommand}" Margin="0,0,6,0" Padding="8,4" />
                 <Button Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" Padding="8,4" />
+                <Button Content="{Binding OpenWebEditorLabel}" Command="{Binding OpenWebEditorCommand}" Margin="6,0,0,0" Padding="8,4" />
             </StackPanel>
             <TextBlock DockPanel.Dock="Top" Text="{Binding PropertiesHeader}" FontSize="16" FontWeight="SemiBold" />
             <TextBlock DockPanel.Dock="Top" Text="{Binding SelectionTitle}" Margin="0,8,0,8" />

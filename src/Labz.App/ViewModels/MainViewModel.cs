@@ -3,6 +3,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Labz.App.Resources;
+using Labz.App.Views;
 using Labz.Core.Project;
 using Labz.Modules.Circuits;
 
@@ -55,7 +56,7 @@ public sealed class MainViewModel : ObservableObject, IProjectActions
         _simulation = new PlaceholderViewModel(Strings.NavSimulation, Strings.UnderConstruction);
         _calculator = new LiveSolveController(thread);
         Results = new ResultsViewModel(session, _calculator, () => Settings.SignificantDigits);
-        _schematic = new SchematicViewModel(session, Results);
+        _schematic = new SchematicViewModel(session, Results, OpenWebEditor);
         Home = new HomeViewModel(this);
         Preferences = new SettingsViewModel(Settings, settingsPath, () => Results.SignificantDigits = Settings.SignificantDigits);
         Session = session;
@@ -142,6 +143,18 @@ public sealed class MainViewModel : ObservableObject, IProjectActions
             _ when ReferenceEquals(item, NavigationItems[3]) => Results,
             _ => Preferences,
         };
+    }
+
+    private void OpenWebEditor()
+    {
+        var window = new WebEditorWindow(CopyProject(), Settings.SignificantDigits, CopyProject, _dialogs, _clock);
+        window.Show();
+    }
+
+    private ProjectDocument CopyProject()
+    {
+        CommitFocused();
+        return ProjectJson.Deserialize(ProjectJson.Serialize(Session.ToDocument()));
     }
 
     public void NewProject()
@@ -330,7 +343,7 @@ public sealed class MainViewModel : ObservableObject, IProjectActions
         Session = session;
         Folder = folder;
         Results = new ResultsViewModel(session, _calculator, () => Settings.SignificantDigits);
-        _schematic = new SchematicViewModel(session, Results);
+        _schematic = new SchematicViewModel(session, Results, OpenWebEditor);
         session.Changed += OnSessionChanged;
         IsDirty = dirty;
         OnPropertyChanged(nameof(Schematic));
