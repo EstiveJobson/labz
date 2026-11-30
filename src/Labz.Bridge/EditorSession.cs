@@ -10,6 +10,7 @@ namespace Labz.Bridge;
 public sealed class EditorSession
 {
     private readonly TimeProvider _clock;
+    private StateChangedPayload? _picture;
 
     private EditorSession(SchematicSession schematic, TimeProvider clock)
     {
@@ -55,6 +56,7 @@ public sealed class EditorSession
         ArgumentNullException.ThrowIfNull(document);
         Schematic = SchematicSession.FromDocument(document, _clock);
         Folder = folder;
+        _picture = null;
     }
 
     public void Save(string folder)
@@ -73,13 +75,14 @@ public sealed class EditorSession
         }
 
         var before = Schematic.State.Capture();
+        var undoStamp = Schematic.UndoStamp;
         try
         {
             switch (command)
             {
                 case AddComponentCommand add:
                     Schematic.Place(add.ComponentType, add.X, add.Y);
-                    return [StateChangedEvent(add.Id)];
+                    return [PatchEvent(add.Id, movedComponentId: null)];
                 case MoveComponentCommand move:
                     if (UnknownComponent(move.ComponentId) is { } unknownMove)
                     {
@@ -87,7 +90,7 @@ public sealed class EditorSession
                     }
 
                     Schematic.Move(move.ComponentId, move.X, move.Y);
-                    return [StateChangedEvent(move.Id)];
+                    return [PatchEvent(move.Id, move.ComponentId)];
                 case DeleteComponentCommand delete:
                     if (UnknownComponent(delete.ComponentId) is { } unknownDelete)
                     {
@@ -95,7 +98,7 @@ public sealed class EditorSession
                     }
 
                     Schematic.Delete(delete.ComponentId);
-                    return [StateChangedEvent(delete.Id)];
+                    return [PatchEvent(delete.Id, movedComponentId: null)];
                 case ConnectPinsCommand connect:
                     if (UnknownPin(connect.FromComponentId, connect.FromPin) is { } unknownFrom)
                     {
@@ -112,10 +115,10 @@ public sealed class EditorSession
                         connect.FromPin,
                         connect.ToComponentId,
                         connect.ToPin);
-                    return [StateChangedEvent(connect.Id)];
+                    return [PatchEvent(connect.Id, movedComponentId: null)];
                 case DeleteWireCommand wire:
                     DeleteExistingWire(wire.WireId);
-                    return [StateChangedEvent(wire.Id)];
+                    return [PatchEvent(wire.Id, movedComponentId: null)];
                 case RequestSolveCommand solve:
                     return Solve(solve.Id);
                 default:
@@ -125,29 +128,39 @@ public sealed class EditorSession
         catch (Exception exception)
         {
             before.Restore(Schematic.State);
+            if (Schematic.UndoStamp != undoStamp)
+            {
+                Schematic.DiscardNewestUndo();
+            }
+
             return [ErrorEvent(command.Id, BridgeKinds.InvalidAction, FailureMessage(exception))];
         }
     }
 
-    private static string FailureMessage(Exception exception)
+    public static string ForDisplay(string? message)
     {
-        if (exception is CircuitSolverException && IsBridgeText(exception.Message))
+        if (string.IsNullOrWhiteSpace(message) || !IsUserText(message))
         {
-            return exception.Message;
+            return Strings.ActionFailed;
         }
 
-        if (exception is ArgumentException && IsBridgeText(exception.Message))
+        return message;
+    }
+
+    private static string FailureMessage(Exception exception)
+    {
+        if (exception is CircuitSolverException or ArgumentException)
         {
-            return exception.Message;
+            return ForDisplay(exception.Message);
         }
 
         return Strings.ActionFailed;
     }
 
-    private static bool IsBridgeText(string? message) =>
-        !string.IsNullOrWhiteSpace(message)
-        && !message.Contains("(Parameter", StringComparison.Ordinal)
-        && !message.Contains(".NET", StringComparison.Ordinal);
+    private static bool IsUserText(string message) =>
+        !message.Contains("(Parameter", StringComparison.Ordinal)
+        && !message.Contains(".NET", StringComparison.Ordinal)
+        && message.Any(character => character > 127);
 
     private string? UnknownComponent(string componentId) =>
         Schematic.State.Find(componentId) is null ? Strings.UnknownComponent(componentId) : null;
@@ -168,8 +181,31 @@ public sealed class EditorSession
         return null;
     }
 
-    public string StateChangedEvent(string? replyTo = null) =>
-        Write("stateChanged", replyTo, StateProjection.Project(Schematic.State));
+    public string StateChangedEvent(string? replyTo = null)
+    {
+        _picture = StateProjection.Project(Schematic.State);
+        return Write("stateChanged", replyTo, _picture);
+    }
+
+    private string PatchEvent(string replyTo, string? movedComponentId)
+    {
+        StatePatchPayload patch;
+        StateChangedPayload next;
+        if (movedComponentId is not null && _picture is not null)
+        {
+            patch = StateProjection.ProjectMove(Schematic.State, movedComponentId, _picture);
+            next = StateProjection.Apply(_picture, patch);
+        }
+        else
+        {
+            next = StateProjection.Project(Schematic.State);
+            patch = _picture is null ? StateProjection.AsPatch(next) : StateProjection.Diff(_picture, next);
+        }
+
+        var json = Write("statePatch", replyTo, patch);
+        _picture = next;
+        return json;
+    }
 
     public static string ErrorEvent(string? replyTo, string code, string message) =>
         Write("error", replyTo, new ErrorPayload { Message = message, Code = code });
@@ -186,13 +222,13 @@ public sealed class EditorSession
         }
         catch (ArgumentException exception)
         {
-            return [stateEvent, ErrorEvent(replyTo, BridgeKinds.InvalidAction, exception.Message)];
+            return [stateEvent, ErrorEvent(replyTo, BridgeKinds.InvalidAction, ForDisplay(exception.Message))];
         }
 
         var problems = CircuitDiagnostics.Check(circuit);
         if (problems.Count > 0)
         {
-            return [stateEvent, ErrorEvent(replyTo, BridgeKinds.InvalidAction, problems[0].Message)];
+            return [stateEvent, ErrorEvent(replyTo, BridgeKinds.InvalidAction, ForDisplay(problems[0].Message))];
         }
 
         try
@@ -203,7 +239,7 @@ public sealed class EditorSession
         }
         catch (CircuitSolverException exception)
         {
-            return [stateEvent, ErrorEvent(replyTo, BridgeKinds.InvalidAction, exception.Message)];
+            return [stateEvent, ErrorEvent(replyTo, BridgeKinds.InvalidAction, ForDisplay(exception.Message))];
         }
     }
 

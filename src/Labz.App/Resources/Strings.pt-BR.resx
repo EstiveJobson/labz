@@ -177,6 +177,9 @@
   <data name="WebEditorFailed" xml:space="preserve">
     <value>Não foi possível abrir o editor web.</value>
   </data>
+  <data name="OpenFailed" xml:space="preserve">
+    <value>Não foi possível abrir o projeto.</value>
+  </data>
   <data name="WebFile" xml:space="preserve">
     <value>Arquivo</value>
   </data>

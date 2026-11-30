@@ -26,6 +26,7 @@ public static class BridgeKinds
     public static readonly string[] Events =
     [
         "stateChanged",
+        "statePatch",
         "solveResult",
         "error",
     ];

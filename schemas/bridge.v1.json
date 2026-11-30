@@ -11,6 +11,7 @@
     { "$ref": "#/$defs/deleteWire" },
     { "$ref": "#/$defs/requestSolve" },
     { "$ref": "#/$defs/stateChanged" },
+    { "$ref": "#/$defs/statePatch" },
     { "$ref": "#/$defs/solveResult" },
     { "$ref": "#/$defs/error" }
   ],
@@ -280,6 +281,51 @@
             "nets": {
               "type": "array",
               "items": { "$ref": "#/$defs/netView" }
+            },
+            "problems": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/problemView" }
+            }
+          }
+        }
+      }
+    },
+    "statePatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "statePatch" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "components": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/componentView" }
+            },
+            "removedComponentIds": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "wires": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/wireView" }
+            },
+            "removedWireIds": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "nets": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/netView" }
+            },
+            "removedNetIds": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
             },
             "problems": {
               "type": "array",

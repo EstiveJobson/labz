@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   Background,
   ConnectionMode,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  type Node,
 } from '@xyflow/react';
 import type { ComponentType } from '../bridge/generated/bridge';
 import { postCommand, subscribe } from '../bridge/client';
 import strings from '../i18n/strings.pt-BR.json';
-import { ComponentNode, type ComponentNodeData } from './ComponentNode';
-import { applyHostMessage, createModel, previewDrag, type EditorModel } from './editorModel';
-import { flowPosition, nodeHeight, nodeVoltageLabels, nodeWidth, readoutFor, type FlowNode } from './flowGraph';
+import { ComponentNode } from './ComponentNode';
+import { applyHostMessage, createModel, type EditorModel } from './editorModel';
+import { reconcileEdges, reconcileNodes, type FlowEdgeView, type FlowNodeView } from './flowView';
+import { nodeVoltageLabels } from './flowGraph';
 import { formatTemplate, summarizeFrames, summarizeLatency, type FrameSummary } from './stats';
 import { WireEdge } from './WireEdge';
 
@@ -42,6 +42,8 @@ export function Editor() {
 
 function EditorCanvas() {
   const [model, setModel] = useState<EditorModel>(createModel);
+  const [rfNodes, setRfNodes] = useState<FlowNodeView[]>([]);
+  const [rfEdges, setRfEdges] = useState<FlowEdgeView[]>([]);
   const [armed, setArmed] = useState<ComponentType | null>(null);
   const [diagnostics, setDiagnostics] = useState(false);
   const [showFps, setShowFps] = useState(false);
@@ -52,11 +54,16 @@ function EditorCanvas() {
 
   useEffect(() => subscribe((message) => setModel((current) => applyHostMessage(current, message))), []);
 
+  useLayoutEffect(() => {
+    setRfNodes((current) => reconcileNodes(current, model));
+    setRfEdges((current) => reconcileEdges(current, model.edges));
+  }, [model]);
+
   useEffect(() => {
-    if (model.nodes.length > 0) {
+    if (rfNodes.length > 0) {
       fitView();
     }
-  }, [model.nodes.length, fitView]);
+  }, [rfNodes.length, fitView]);
 
   useEffect(() => {
     if (!showFps) {
@@ -83,18 +90,6 @@ function EditorCanvas() {
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
   }, [showFps]);
-
-  const nodes = model.nodes.map((node) => toFlowNode(node, model));
-  const edges = model.edges.map((edge) => ({
-    id: edge.id,
-    source: edge.source,
-    target: edge.target,
-    sourceHandle: edge.sourceHandle,
-    targetHandle: edge.targetHandle,
-    selected: edge.selected,
-    type: 'wire' as const,
-    data: { points: edge.points },
-  }));
 
   const onBeforeDelete = async ({
     nodes: deletedNodes,
@@ -158,44 +153,21 @@ function EditorCanvas() {
         ) : null}
         <div className="canvas">
           <ReactFlow
-            nodes={nodes}
-            edges={edges}
+            nodes={rfNodes}
+            edges={rfEdges}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             nodeOrigin={[0.5, 0.5]}
+            onlyRenderVisibleElements
+            forceColorMode="light"
             connectionMode={ConnectionMode.Loose}
             deleteKeyCode={['Delete', 'Backspace']}
             onBeforeDelete={onBeforeDelete}
             onNodesChange={(changes) => {
-              setModel((current) => {
-                let next = current;
-                for (const change of changes) {
-                  if (change.type === 'position' && change.position) {
-                    next = previewDrag(next, change.id, change.position.x, change.position.y);
-                  } else if (change.type === 'select') {
-                    next = {
-                      ...next,
-                      nodes: next.nodes.map((node) =>
-                        node.id === change.id ? { ...node, selected: change.selected } : node,
-                      ),
-                    };
-                  }
-                }
-                return next;
-              });
+              setRfNodes((current) => changes.applyTo(current));
             }}
             onEdgesChange={(changes) => {
-              setModel((current) => {
-                let edges = current.edges;
-                for (const change of changes) {
-                  if (change.type === 'select') {
-                    edges = edges.map((edge) =>
-                      edge.id === change.id ? { ...edge, selected: change.selected } : edge,
-                    );
-                  }
-                }
-                return edges === current.edges ? current : { ...current, edges };
-              });
+              setRfEdges((current) => changes.applyTo(current));
             }}
             onNodeDragStop={(_, node) => {
               void send('moveComponent', { componentId: node.id, x: node.position.x, y: node.position.y });
@@ -217,7 +189,7 @@ function EditorCanvas() {
               void send('addComponent', { componentType: armed, x: point.x, y: point.y });
             }}
           >
-            <Background />
+            <Background color="#5c6b7a" bgColor="#f4f7fb" />
           </ReactFlow>
           {model.solve ? (
             <div className="solve-overlay">
@@ -270,23 +242,6 @@ async function send<T extends Parameters<typeof postCommand>[0]>(
   } catch {
     // The host error event re-renders the last stateChanged.
   }
-}
-
-function toFlowNode(node: FlowNode, model: EditorModel): Node<ComponentNodeData> {
-  const reading = readoutFor(node.id, model.solve);
-  const position = flowPosition(node);
-  return {
-    id: node.id,
-    type: 'component',
-    position,
-    selected: node.selected,
-    data: {
-      ...node.data,
-      voltage: reading.voltage,
-      current: reading.current,
-    },
-    style: { width: nodeWidth, height: nodeHeight },
-  };
 }
 
 function hostErrorText(error: unknown): string | null {

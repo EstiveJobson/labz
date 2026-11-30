@@ -194,8 +194,20 @@ public static class BridgeReader
     private static bool IsUsableCoordinate(double value) =>
         double.IsFinite(value) && Math.Abs(value) <= MaxAbsCoordinate;
 
-    private static bool IsVersionOne(JsonElement version) =>
-        version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var value) && value == 1;
+    private static bool IsVersionOne(JsonElement version)
+    {
+        if (version.ValueKind != JsonValueKind.Number)
+        {
+            return false;
+        }
+
+        if (version.TryGetInt32(out var integer))
+        {
+            return integer == 1;
+        }
+
+        return version.TryGetDouble(out var number) && number == 1d;
+    }
 
     private static string VersionText(JsonElement version) => version.ValueKind switch
     {

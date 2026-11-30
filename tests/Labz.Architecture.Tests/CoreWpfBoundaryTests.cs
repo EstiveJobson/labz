@@ -203,11 +203,13 @@ public class CoreWpfBoundaryTests
         project.Should().Contain("Link=\"web\\%(RecursiveDir)%(Filename)%(Extension)\"");
 
         var distIndex = Path.Combine(root, "web", "dist", "index.html");
+        var ci = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CI"));
         if (!File.Exists(distIndex))
         {
             // Labz.App.csproj copies web/dist only when that index.html already exists.
-            // CI runs npm run build before dotnet build. A fresh clone that has not
-            // built the web app has nothing to copy, so the output file is not required.
+            // A fresh clone that has not built the web app has nothing to copy.
+            // CI runs npm run build first, so a missing dist there means the check never ran.
+            ci.Should().BeFalse("CI builds web/dist before dotnet test, so the copied index.html can be compared");
             return;
         }
 
@@ -217,11 +219,15 @@ public class CoreWpfBoundaryTests
             .ToArray();
         built.Should().NotBeEmpty("the app must be built before this check, the same way CORE-7 inspects compiled references");
 
-        var output = Path.GetDirectoryName(built[0]);
-        output.Should().NotBeNull();
-        File.Exists(Path.Combine(output!, "web", "index.html"))
-            .Should()
-            .BeTrue("Labz.App.csproj copies web/dist into the output web folder when the web build exists");
+        var distText = File.ReadAllText(distIndex);
+        foreach (var dll in built)
+        {
+            var output = Path.GetDirectoryName(dll);
+            output.Should().NotBeNull();
+            var copied = Path.Combine(output!, "web", "index.html");
+            File.Exists(copied).Should().BeTrue("Labz.App.csproj copies web/dist/index.html into the output web folder");
+            File.ReadAllText(copied).Should().Be(distText);
+        }
     }
 
     [Fact]
@@ -239,6 +245,8 @@ public class CoreWpfBoundaryTests
         window.Should().Contain("IsGeneralAutofillEnabled = false");
         window.Should().Contain("#if !DEBUG");
         window.Should().Contain("IsAppOrigin");
+        window.Should().NotContain("Alert(exception.Message)");
+        window.Should().Contain("OpenFailed");
 
         var page = File.ReadAllText(Path.Combine(root, "web", "index.html"));
         page.Should().Contain("Content-Security-Policy");

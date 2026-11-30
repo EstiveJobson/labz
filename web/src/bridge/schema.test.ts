@@ -12,6 +12,7 @@ import moveComponentFixture from '../../../schemas/fixtures/bridge/valid/move-co
 import requestSolveFixture from '../../../schemas/fixtures/bridge/valid/request-solve.json';
 import solveResultFixture from '../../../schemas/fixtures/bridge/valid/solve-result.json';
 import stateChangedFixture from '../../../schemas/fixtures/bridge/valid/state-changed.json';
+import statePatchFixture from '../../../schemas/fixtures/bridge/valid/state-patch.json';
 import type {
   AddComponent,
   BridgeMessage,
@@ -23,6 +24,7 @@ import type {
   RequestSolve,
   SolveResult,
   StateChanged,
+  StatePatch,
 } from './generated/bridge';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -125,6 +127,30 @@ const stateChanged = {
   },
 } as const satisfies StateChanged;
 
+const statePatch = {
+  v: 1,
+  type: 'statePatch',
+  id: 'evt-patch',
+  replyTo: 'cmd-move',
+  payload: {
+    components: [
+      {
+        id: 'R1',
+        type: 'resistor',
+        x: 140,
+        y: 80,
+        rotation: 0,
+        label: 'R1',
+        params: [{ name: 'resistance', display: '1 kΩ' }],
+        pins: [
+          { name: '1', x: 100, y: 80 },
+          { name: '2', x: 180, y: 80 },
+        ],
+      },
+    ],
+  },
+} as const satisfies StatePatch;
+
 const solveResult = {
   v: 1,
   type: 'solveResult',
@@ -155,6 +181,7 @@ const typedFixtures: BridgeMessage[] = [
   deleteWire,
   requestSolve,
   stateChanged,
+  statePatch,
   solveResult,
   failure,
 ];
@@ -167,6 +194,7 @@ test('shared fixtures validate against the schema and the generated types', () =
   expect(deleteWire).toEqual(deleteWireFixture);
   expect(requestSolve).toEqual(requestSolveFixture);
   expect(stateChanged).toEqual(stateChangedFixture);
+  expect(statePatch).toEqual(statePatchFixture);
   expect(solveResult).toEqual(solveResultFixture);
   expect(failure).toEqual(errorFixture);
 
@@ -203,6 +231,9 @@ test('shared fixtures validate against the schema and the generated types', () =
   expect(
     validate({ v: 1, type: 'addComponent', id: 'over', payload: { componentType: 'resistor', x: 100001, y: 0 } }),
   ).toBe(false);
+  expect(
+    validate({ v: 1.0, type: 'addComponent', id: 'decimal', payload: { componentType: 'resistor', x: 0, y: 0 } }),
+  ).toBe(true);
 
   const syntax = join(fixtures, 'syntax');
   expect(() => JSON.parse(readFileSync(join(syntax, 'trailing-comma.json'), 'utf8'))).toThrow();

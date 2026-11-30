@@ -119,6 +119,8 @@ public static class Strings
 
     public static string WebEditorFailed => Get(nameof(WebEditorFailed));
 
+    public static string OpenFailed => Get(nameof(OpenFailed));
+
     public static string WebFile => Get(nameof(WebFile));
 
     public static string WebOpenCopy => Get(nameof(WebOpenCopy));

@@ -32,6 +32,38 @@ public class DispatchTimingTests
         }
 
         Time("500 components", stress);
+        Phases("500 components", stress);
+    }
+
+    private void Phases(string name, EditorSession session)
+    {
+        var component = session.Schematic.State.Components[0];
+        var x = component.X + 20;
+        session.Schematic.Move(component.Id, component.X, component.Y);
+
+        _ = session.StateChangedEvent();
+        var move = TimeCall(() => session.Schematic.Move(component.Id, x, component.Y));
+        var project = TimeCall(() => StateProjection.Project(session.Schematic.State));
+        var patch = string.Empty;
+        var handle = TimeCall(() => patch = session.Handle(Move(component.Id, component.X, component.Y, 900)).Single());
+        var full = string.Empty;
+        var fullEvent = TimeCall(() => full = session.StateChangedEvent());
+        _output.WriteLine(
+            "{0} phases move={1:0.00}ms fullProject={2:0.00}ms handlePatch={3:0.00}ms patchBytes={4} stateChanged={5:0.00}ms stateChangedBytes={6}",
+            name,
+            move,
+            project,
+            handle,
+            System.Text.Encoding.UTF8.GetByteCount(patch),
+            fullEvent,
+            System.Text.Encoding.UTF8.GetByteCount(full));
+    }
+
+    private static double TimeCall(Action action)
+    {
+        var started = Stopwatch.GetTimestamp();
+        action();
+        return Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 
     private void Time(string name, EditorSession session)
@@ -50,12 +82,12 @@ public class DispatchTimingTests
             var events = session.Handle(Move(component.Id, x, component.Y, index + 3));
             samples[index] = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
             events.Should().ContainSingle();
-            events[0].Should().Contain("\"type\":\"stateChanged\"");
+            events[0].Should().Contain("\"type\":\"statePatch\"");
         }
 
         Array.Sort(samples);
         _output.WriteLine(
-            "{0} moveComponent->stateChanged n=100 p50={1:0.00}ms p95={2:0.00}ms max={3:0.00}ms",
+            "{0} moveComponent->statePatch n=100 p50={1:0.00}ms p95={2:0.00}ms max={3:0.00}ms",
             name,
             Percentile(samples, 50),
             Percentile(samples, 95),

@@ -72,11 +72,13 @@ public class EditorSessionTests
         var session = BridgeAssert.PlaySpk2();
         var moved = session.Handle(
             """{"v":1,"type":"moveComponent","id":"move-ok","payload":{"componentId":"R1","x":120,"y":100}}""");
-        BridgeAssert.Read<StateChangedPayload>(moved.Single()).ReplyTo.Should().Be("move-ok");
+        var patch = BridgeAssert.Read<StatePatchPayload>(moved.Single());
+        patch.ReplyTo.Should().Be("move-ok");
+        patch.Payload.Components.Should().ContainSingle(component => component.Id == "R1");
 
         var wired = session.Handle(
             """{"v":1,"type":"connectPins","id":"wire-ok","payload":{"from":{"componentId":"R1","pin":"1"},"to":{"componentId":"R2","pin":"2"}}}""");
-        BridgeAssert.Read<StateChangedPayload>(wired.Single()).ReplyTo.Should().Be("wire-ok");
+        BridgeAssert.Read<StatePatchPayload>(wired.Single()).ReplyTo.Should().Be("wire-ok");
     }
 
     [Fact]
@@ -98,6 +100,9 @@ public class EditorSessionTests
         session.Schematic.State.Components.Should().HaveCount(beforeCount);
         session.Schematic.State.Components.Should().NotContain(component => component.Id == "R2");
         session.Schematic.State.History.Should().HaveCount(beforeHistory);
+        session.Schematic.UndoDepth.Should().Be(1);
+        session.Schematic.Undo().Should().BeTrue();
+        session.Schematic.State.Components.Should().BeEmpty();
     }
 
     [Fact]

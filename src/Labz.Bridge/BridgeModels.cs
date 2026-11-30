@@ -104,6 +104,23 @@ public sealed class StateChangedPayload
     public required IReadOnlyList<ProblemView> Problems { get; init; }
 }
 
+public sealed class StatePatchPayload
+{
+    public IReadOnlyList<ComponentView>? Components { get; init; }
+
+    public IReadOnlyList<string>? RemovedComponentIds { get; init; }
+
+    public IReadOnlyList<WireView>? Wires { get; init; }
+
+    public IReadOnlyList<string>? RemovedWireIds { get; init; }
+
+    public IReadOnlyList<NetView>? Nets { get; init; }
+
+    public IReadOnlyList<string>? RemovedNetIds { get; init; }
+
+    public IReadOnlyList<ProblemView>? Problems { get; init; }
+}
+
 public sealed class QuantityView
 {
     public required string Id { get; init; }

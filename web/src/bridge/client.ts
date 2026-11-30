@@ -9,6 +9,7 @@ import type {
   MoveComponent,
   RequestSolve,
   StateChanged,
+  StatePatch,
 } from './generated/bridge';
 
 export const commandTimeoutMs = 5000;
@@ -22,7 +23,7 @@ type CommandMessage =
   | RequestSolve;
 
 type Pending = {
-  resolve: (state: StateChanged) => void;
+  resolve: (state: StateChanged | StatePatch) => void;
   reject: (error: ErrorMessage['payload']) => void;
 };
 
@@ -57,7 +58,7 @@ export function acceptHostMessage(data: unknown): void {
     return;
   }
 
-  if (message.type === 'stateChanged') {
+  if (message.type === 'stateChanged' || message.type === 'statePatch') {
     pending.delete(replyTo);
     waiter.resolve(message);
     return;
@@ -72,7 +73,7 @@ export function acceptHostMessage(data: unknown): void {
 export function postCommand<T extends CommandMessage['type']>(
   type: T,
   payload: Extract<CommandMessage, { type: T }>['payload'],
-): Promise<StateChanged> {
+): Promise<StateChanged | StatePatch> {
   const id = nextId();
   const message = { v: 1 as const, type, id, payload };
   return new Promise((resolve, reject) => {

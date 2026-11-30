@@ -11,6 +11,7 @@ export type BridgeMessage =
   | DeleteWire
   | RequestSolve
   | StateChanged
+  | StatePatch
   | SolveResult
   | Error;
 export type MessageId = string;
@@ -139,6 +140,21 @@ export interface NetView {
 export interface ProblemView {
   message: string;
   componentIds: string[];
+}
+export interface StatePatch {
+  v: 1;
+  type: "statePatch";
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    components?: ComponentView[];
+    removedComponentIds?: string[];
+    wires?: WireView[];
+    removedWireIds?: string[];
+    nets?: NetView[];
+    removedNetIds?: string[];
+    problems?: ProblemView[];
+  };
 }
 export interface SolveResult {
   v: 1;

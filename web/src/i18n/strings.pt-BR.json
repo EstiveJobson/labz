@@ -55,6 +55,7 @@
   "WebEditorNotBuilt": "O editor web não está compilado. Na pasta web, rode npm run build.",
   "WebView2Missing": "O WebView2 Runtime não está instalado. No Windows 11 ele já vem com o sistema. No Windows 10, instale o runtime da Microsoft.",
   "WebEditorFailed": "Não foi possível abrir o editor web.",
+  "OpenFailed": "Não foi possível abrir o projeto.",
   "WebFile": "Arquivo",
   "WebOpenCopy": "Abrir cópia do projeto atual",
   "WebGenerate500": "Gerar esquema de teste (500 componentes)",

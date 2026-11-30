@@ -184,7 +184,7 @@ public partial class WebEditorWindow : Window
         }
         catch (Exception exception) when (exception is InvalidOperationException or IOException or UnauthorizedAccessException or ArgumentException)
         {
-            await Dispatcher.InvokeAsync(() => _dialogs.Alert(exception.Message));
+            await Dispatcher.InvokeAsync(() => _dialogs.Alert(Shown(exception, Strings.OpenFailed)));
         }
     }
 
@@ -252,8 +252,14 @@ public partial class WebEditorWindow : Window
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {
-            await Dispatcher.InvokeAsync(() => _dialogs.Alert(exception.Message));
+            await Dispatcher.InvokeAsync(() => _dialogs.Alert(Shown(exception, Strings.WebEditorFailed)));
         }
+    }
+
+    private static string Shown(Exception exception, string fallback)
+    {
+        var message = EditorSession.ForDisplay(exception.Message);
+        return message == EditorSession.ActionFailedMessage ? fallback : message;
     }
 
     private void Post(IReadOnlyList<string> events)

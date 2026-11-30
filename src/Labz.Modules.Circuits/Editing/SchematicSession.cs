@@ -42,6 +42,8 @@ public sealed class SchematicSession
 
     public int UndoDepth => _undo.Count;
 
+    public int UndoStamp => _undo.Stamp;
+
     public event Action<bool>? Changed;
 
     public static SchematicSession FromDocument(ProjectDocument document, TimeProvider? clock = null)
@@ -400,6 +402,8 @@ public sealed class SchematicSession
             }
         });
     }
+
+    public void DiscardNewestUndo() => _undo.DiscardNewest();
 
     public bool Undo()
     {

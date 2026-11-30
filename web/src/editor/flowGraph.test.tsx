@@ -1,3 +1,4 @@
+import { NodeChangeset } from '@xyflow/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import type { Error as ErrorMessage, SolveResult, StateChanged } from '../bridge/generated/bridge';
@@ -7,6 +8,7 @@ import stateChangedFixture from '../../../schemas/fixtures/bridge/valid/state-ch
 import strings from '../i18n/strings.pt-BR.json';
 import { ComponentCaption } from './ComponentNode';
 import { applyHostMessage, createModel, previewDrag } from './editorModel';
+import { reconcileNodes, type FlowNodeView } from './flowView';
 import { edgesFromState, flowPosition, nodeVoltageLabels, nodesFromState, readoutFor } from './flowGraph';
 import { percentile, summarizeFrames, summarizeLatency } from './stats';
 
@@ -34,6 +36,62 @@ test('canvas nodes and edges come from stateChanged positions', () => {
   for (const wire of payload.wires) {
     expect(edges.find((edge) => edge.id === wire.id)?.points).toEqual(wire.points);
   }
+});
+
+test('a drag keeps every other node object and its measured size', () => {
+  const state = structuredClone(stateChangedFixture) as unknown as StateChanged;
+  const second = structuredClone(state.payload.components[0]);
+  second.id = 'R2';
+  second.label = 'R2';
+  second.x = 300;
+  state.payload.components.push(second);
+  const model = applyHostMessage(createModel(), state);
+  const mounted = reconcileNodes([], model);
+  expect(mounted.map((node) => node.id)).toEqual(['R1', 'R2']);
+  expect(mounted.every((node) => (node.measured?.width ?? 0) > 0 && (node.measured?.height ?? 0) > 0)).toBe(true);
+
+  const dragged = new NodeChangeset<FlowNodeView>([
+    { id: 'R1', type: 'position', position: { x: 40, y: 80 }, dragging: true },
+  ]).applyTo(mounted);
+  expect(dragged[1]).toBe(mounted[1]);
+  expect(dragged[0]).not.toBe(mounted[0]);
+  expect(dragged[0].measured).toEqual(mounted[0].measured);
+  expect(dragged[0].position).toEqual({ x: 40, y: 80 });
+
+  const patched = applyHostMessage(model, {
+    v: 1,
+    type: 'statePatch',
+    id: 'evt-patch',
+    replyTo: 'cmd-move',
+    payload: { components: [{ ...state.payload.components[0], x: 140 }] },
+  });
+  const after = reconcileNodes(dragged, patched);
+  expect(after[1]).toBe(dragged[1]);
+  expect(after[0].measured).toEqual(dragged[0].measured);
+  expect(after[0].position).toEqual({ x: 140, y: 80 });
+});
+
+test('a move patch keeps the other node and a solve that is still valid', () => {
+  const state = structuredClone(stateChangedFixture) as unknown as StateChanged;
+  const second = structuredClone(state.payload.components[0]);
+  second.id = 'R2';
+  second.label = 'R2';
+  second.x = 300;
+  state.payload.components.push(second);
+  let model = applyHostMessage(createModel(), state);
+  const solve = solveResultFixture as unknown as SolveResult;
+  model = applyHostMessage(model, solve);
+  const untouched = model.nodes[1];
+  model = applyHostMessage(model, {
+    v: 1,
+    type: 'statePatch',
+    id: 'evt-patch',
+    replyTo: 'cmd-move',
+    payload: { components: [{ ...state.payload.components[0], x: 140 }] },
+  });
+  expect(model.nodes[0]?.x).toBe(140);
+  expect(model.nodes[1]).toBe(untouched);
+  expect(model.solve?.components[0]?.display).toBe('2,5 mA');
 });
 
 test('an error undoes an optimistic drag and restores the last stateChanged', () => {

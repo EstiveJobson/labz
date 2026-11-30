@@ -539,7 +539,7 @@ Every message, in both directions, is one JSON object:
 
 | Field | Rule |
 |---|---|
-| `v` | Must be the integer `1`. |
+| `v` | Must be the number `1`. A token with that numeric value, including `1.0`, is the same value and is accepted. The string `"1"` is not. |
 | `type` | One of the names in §13.3 and §13.4. |
 | `id` | A new unique string for this message, 1 to 64 characters. The sender chooses it. It is not a component id. |
 | `payload` | An object whose shape depends on `type`. |
@@ -551,7 +551,7 @@ Transport, when a WebView2 host exists: the page sends a command object with `wi
 
 ### 13.3 Commands (web → C#)
 
-C# snaps `x` and `y` with the existing grid snap before it stores a component. C# assigns the new component id from the library prefix (`R1`, `V1`, `GND1`, …). The web learns that id only from the next `stateChanged`.
+C# snaps `x` and `y` with the existing grid snap before it stores a component. C# assigns the new component id from the library prefix (`R1`, `V1`, `GND1`, …). The web learns that id only from the next `statePatch` or `stateChanged`.
 
 Wire ids are also assigned by C#. A wire that is the whole net (a two-pin net, or the bus of a multi-pin net) has `id` equal to the net id (`N1`, `0`, `N_BAT`). A stub that drops one pin onto that bus has `id` `{netId}:{componentId}.{pin}` (example: `N3:R1.2`). `deleteWire` accepts only those ids. Deleting a whole-net id removes the net. Deleting a stub id removes that pin from the net.
 
@@ -561,7 +561,7 @@ Wire ids are also assigned by C#. A wire that is the whole net (a two-pin net, o
 { "v": 1, "type": "addComponent", "id": "cmd-add", "payload": { "componentType": "resistor", "x": 100, "y": 80 } }
 ```
 
-Reply: one `stateChanged` with `replyTo` = `cmd-add`.
+Reply: one `statePatch` with `replyTo` = `cmd-add`. The patch carries the new component. The web inserts it into the picture it already has.
 
 **moveComponent** — move an existing part. Payload: `{ "componentId", "x", "y" }`. `x` and `y` use the same finite range as `addComponent`.
 
@@ -569,7 +569,7 @@ Reply: one `stateChanged` with `replyTo` = `cmd-add`.
 { "v": 1, "type": "moveComponent", "id": "cmd-move", "payload": { "componentId": "R1", "x": 140, "y": 80 } }
 ```
 
-Reply: one `stateChanged`. A move that lands on the same snapped point is still answered, and the model does not grow an undo step.
+Reply: one `statePatch`. It carries that component and the wires of the nets that touch it, not the rest of the picture. A move that lands on the same snapped point is still answered, and the model does not grow an undo step.
 
 **deleteComponent** — remove a part and its pin connections. Payload: `{ "componentId" }`.
 
@@ -577,7 +577,7 @@ Reply: one `stateChanged`. A move that lands on the same snapped point is still 
 { "v": 1, "type": "deleteComponent", "id": "cmd-del", "payload": { "componentId": "R1" } }
 ```
 
-Reply: one `stateChanged`.
+Reply: one `statePatch`.
 
 **connectPins** — connect two pins, using the M2 wire command (new net, or merge). Payload: `{ "from": { "componentId", "pin" }, "to": { "componentId", "pin" } }`.
 
@@ -585,15 +585,15 @@ Reply: one `stateChanged`.
 { "v": 1, "type": "connectPins", "id": "cmd-wire", "payload": { "from": { "componentId": "R1", "pin": "2" }, "to": { "componentId": "V1", "pin": "+" } } }
 ```
 
-Reply: one `stateChanged`. The new wire id is in that event. The web must not invent it.
+Reply: one `statePatch`. The new wire id is in that event. The web must not invent it.
 
-**deleteWire** — remove a wire by the id from the latest `stateChanged`. Payload: `{ "wireId" }`.
+**deleteWire** — remove a wire by the id from the latest picture (`stateChanged`, or that picture after each `statePatch`). Payload: `{ "wireId" }`.
 
 ```json
 { "v": 1, "type": "deleteWire", "id": "cmd-unwire", "payload": { "wireId": "N1" } }
 ```
 
-Reply: one `stateChanged`.
+Reply: one `statePatch`.
 
 **requestSolve** — validate, then run the M1 DC solver. Payload: `{}`.
 
@@ -605,7 +605,7 @@ Reply, in order: one `stateChanged` (its `problems` list is the validator output
 
 ### 13.4 Events (C# → web)
 
-**stateChanged** — the full picture after a command or a host file action. Payload:
+**stateChanged** — the full picture. Host file actions and `requestSolve` send it. Edits send `statePatch` instead. Payload:
 
 | Field | Meaning |
 |---|---|
@@ -614,7 +614,7 @@ Reply, in order: one `stateChanged` (its `problems` list is the validator output
 | `nets[]` | `id`, `connections[]` of `{ componentId, pin }`. |
 | `problems[]` | `{ message, componentIds }`. `message` is pt-BR, from the existing validator. |
 
-The web rebuilds nodes from `components` and edges from `wires`. It places a node at `(x, y)` with no extra offset or scale. Handles sit on the pin coordinates from this payload. Edge geometry follows `points` and ignores any path the web library would compute.
+The web rebuilds nodes from `components` and edges from `wires`. It places a node at `(x, y)` with no extra offset or scale. Handles sit on the pin coordinates from this payload. Edge geometry follows `points` and ignores any path the web library would compute. A later `statePatch` updates this picture in place. Host file actions and `requestSolve` still send the full `stateChanged`.
 
 ```json
 {
@@ -641,6 +641,46 @@ The web rebuilds nodes from `components` and edges from `wires`. It places a nod
     "wires": [],
     "nets": [],
     "problems": []
+  }
+}
+```
+
+**statePatch** — the part of the picture that changed. C# builds it from the model. The web applies it onto the last `stateChanged` (or the picture after the previous patch). A field that is omitted did not change. `problems`, when present, replaces the whole list.
+
+| Field | Meaning |
+|---|---|
+| `components[]` | Full component views to insert or replace, same shape as in `stateChanged`. |
+| `removedComponentIds[]` | Component ids to drop. |
+| `wires[]` | Full wire views to insert or replace. |
+| `removedWireIds[]` | Wire ids to drop. |
+| `nets[]` | Full net views to insert or replace. |
+| `removedNetIds[]` | Net ids to drop. |
+| `problems[]` | The whole problem list, when the edit can change it. Omitted on a move. |
+
+A move sends the moved component and the wires of the nets that touch it. It does not send the other components. The web keeps the node objects it already measured, so a drag does not hide the canvas while those measurements are taken again.
+
+```json
+{
+  "v": 1,
+  "type": "statePatch",
+  "id": "evt-patch",
+  "replyTo": "cmd-move",
+  "payload": {
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "x": 140,
+        "y": 80,
+        "rotation": 0,
+        "label": "R1",
+        "params": [{ "name": "resistance", "display": "1 kΩ" }],
+        "pins": [
+          { "name": "1", "x": 100, "y": 80 },
+          { "name": "2", "x": 180, "y": 80 }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -687,10 +727,10 @@ Checked in this order:
 
 1. **Too large** — the UTF-8 text is longer than 64 KB (65536 bytes). Rejected before parsing. Code `malformed_json`. No `replyTo`.
 2. **Malformed JSON** — the text does not parse, it has a trailing comma, or it has duplicate property names. Code `malformed_json`. No `replyTo`.
-3. **Wrong version** — a `v` property is present and is not the integer `1`. Code `wrong_version`. A number other than 1 names that number ("versão 2 não é suportada"). A value that is not a number, including the string `"1"`, says that `v` has to be the number 1. It does not say that version 1 is unsupported.
+3. **Wrong version** — a `v` property is present and is not a number equal to `1`. Code `wrong_version`. `1.0` is equal to `1` and is accepted. A number other than 1 names that number ("versão 2 não é suportada"). A value that is not a number, including the string `"1"`, says that `v` has to be the number 1. It does not say that version 1 is unsupported.
 4. **Unknown type** — a `type` property is present and is not one of §13.3 or §13.4. Code `unknown_type`.
 5. **Schema-invalid payload** — the message does not match `schemas/bridge.v1.json` (missing field, extra field, wrong component type, id longer than 64 characters, or a coordinate that is not a finite number from -100000 to 100000). Code `schema_invalid`. An id longer than 64 characters is not used as `replyTo`.
-6. **Invalid action** — the JSON is valid, but the edit or the solve cannot be applied (unknown component, unknown pin, unknown wire id, validator problems, solver refusal). Code `invalid_action`. The message is a pt-BR bridge or engine string, and it does not include a .NET parameter name. An event type sent inbound (`stateChanged`, `solveResult`, `error`) is also `invalid_action`: those types are replies, not commands. If the edit throws for any other reason, the session restores the snapshot taken before the command and replies with `replyTo` set to the command id.
+6. **Invalid action** — the JSON is valid, but the edit or the solve cannot be applied (unknown component, unknown pin, unknown wire id, validator problems, solver refusal). Code `invalid_action`. The message is a pt-BR bridge or engine string, and it does not include a .NET parameter name or other English runtime text. An event type sent inbound (`stateChanged`, `statePatch`, `solveResult`, `error`) is also `invalid_action`: those types are replies, not commands. If the edit throws for any other reason, the session restores the snapshot taken before the command, drops the undo step that edit pushed, and replies with `replyTo` set to the command id.
 
 The app does not crash and does not apply part of a rejected message.
 
@@ -725,12 +765,12 @@ Do these steps in order. Do not change an existing command or event while you ad
 3. **TypeScript.** From `web/`, run `npm run gen:types`. Commit `web/src/bridge/generated/bridge.ts`. Do not hand-edit it.
 4. **C# type list.** Add the name to `BridgeKinds.Commands` or `BridgeKinds.Events` in `src/Labz.Bridge/BridgeKinds.cs`.
 5. **C# parse.** In `src/Labz.Bridge/BridgeReader.cs`, read the payload into a command record. `BridgeReader` already rejects anything that fails the schema.
-6. **C# handler.** In `src/Labz.Bridge/EditorSession.cs`, handle the command inside `Handle`. Call the existing M2 method on `SchematicSession` (do not reimplement editing). On success return `StateChangedEvent(command.Id)`. On an invalid action, return `ErrorEvent` with a pt-BR message from a `.resx` and `replyTo` set to the command id. Any other exception restores the snapshot taken before the command and replies with that same id. Keep this project free of WPF and of `Microsoft.Web.WebView2`.
+6. **C# handler.** In `src/Labz.Bridge/EditorSession.cs`, handle the command inside `Handle`. Call the existing M2 method on `SchematicSession` (do not reimplement editing). On success return a `statePatch` for an edit, or `StateChangedEvent(command.Id)` when the caller needs the whole picture (`requestSolve` and host file actions). On an invalid action, return `ErrorEvent` with a pt-BR message from a `.resx` and `replyTo` set to the command id. Any other exception restores the snapshot taken before the command, drops an undo step pushed by that attempt, and replies with that same id. Keep this project free of WPF and of `Microsoft.Web.WebView2`.
 7. **Web call.** Send the command with `postCommand` in `web/src/bridge/client.ts` from one UI event (a key or a button). User-facing words come from `web/src/i18n/strings.pt-BR.json`. If you need a new word, add it to both `src/Labz.App/Resources/Strings.resx` and `Strings.pt-BR.resx`, then run `npm run gen:strings` from `web/`.
 8. **Tests.** A `Labz.Bridge` test loads the fixture (or builds the same JSON), calls `Handle`, and asserts the model and that every returned event validates against `schemas/bridge.v1.json`. A Vitest test asserts the web behavior, and `web/src/bridge/schema.test.ts` already checks that fixtures match the schema and the generated types. Run `npm run check:generated` so the generated files are committed.
 9. **This section.** Add the payload table and one example next to the other messages in §13.3 or §13.4. Do not renumber §1–§12, and do not change an existing number, tolerance, or acceptance criterion.
 
-Example of a command that already has an M2 method: rotate would call `SchematicSession.Rotate`, which turns the part 90° clockwise through `SymbolTransform`, then return `stateChanged` so the web reads the new `rotation` and pin positions from C#.
+Example of a command that already has an M2 method: rotate would call `SchematicSession.Rotate`, which turns the part 90° clockwise through `SymbolTransform`, then return `statePatch` so the web reads the new `rotation` and pin positions from C#.
 
 ### 13.8 Host origin
 

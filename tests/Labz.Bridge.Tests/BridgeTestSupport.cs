@@ -59,7 +59,7 @@ internal static class BridgeAssert
         {
             var events = session.Handle(command);
             events.Should().ContainSingle();
-            Read<StateChangedPayload>(events[0]);
+            Read<StatePatchPayload>(events[0]);
         }
 
         return session;

@@ -91,6 +91,26 @@ public class BridgeContractTests
     }
 
     [Fact]
+    public void Decimal_one_is_the_same_version_as_integer_one()
+    {
+        var session = EditorSession.CreateBlank(new FixedClock());
+        var json = """{"v":1.0,"type":"addComponent","id":"one","payload":{"componentType":"resistor","x":0,"y":0}}""";
+        BridgeSchema.IsValid(json).Should().BeTrue();
+        var state = BridgeAssert.Read<StatePatchPayload>(session.Handle(json).Single());
+        state.ReplyTo.Should().Be("one");
+        session.Schematic.State.Components.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Runtime_english_is_replaced_before_it_reaches_the_ui()
+    {
+        EditorSession.ForDisplay("Could not find file 'C:\\labz'.").Should().Be(EditorSession.ActionFailedMessage);
+        EditorSession.ForDisplay("Value cannot be null. (Parameter 'x')").Should().Be(EditorSession.ActionFailedMessage);
+        EditorSession.ForDisplay(".NET number values cannot be written as valid JSON.").Should().Be(EditorSession.ActionFailedMessage);
+        EditorSession.ForDisplay("O componente \"R1\" não existe.").Should().Be("O componente \"R1\" não existe.");
+    }
+
+    [Fact]
     public void Out_of_range_and_non_finite_coordinates_name_the_limit()
     {
         var session = EditorSession.CreateBlank(new FixedClock());
@@ -110,10 +130,10 @@ public class BridgeContractTests
         var session = EditorSession.CreateBlank(new FixedClock());
         var events = session.Handle(
             """{"v":1,"type":"addComponent","id":"edge","payload":{"componentType":"resistor","x":100000,"y":-100000}}""");
-        var state = BridgeAssert.Read<StateChangedPayload>(events.Single());
+        var state = BridgeAssert.Read<StatePatchPayload>(events.Single());
         state.ReplyTo.Should().Be("edge");
         state.Payload.Components.Should().ContainSingle();
-        state.Payload.Components[0].X.Should().Be(100000);
+        state.Payload.Components![0].X.Should().Be(100000);
         state.Payload.Components[0].Y.Should().Be(-100000);
 
         var over = session.Handle(
@@ -136,7 +156,7 @@ public class BridgeContractTests
             "{\"v\":1,\"type\":\"addComponent\",\"id\":\"" + id + "\",\"payload\":{\"componentType\":\"resistor\",\"x\":0,\"y\":0}}");
         if (accepted)
         {
-            BridgeAssert.Read<StateChangedPayload>(events.Single()).ReplyTo.Should().Be(id);
+            BridgeAssert.Read<StatePatchPayload>(events.Single()).ReplyTo.Should().Be(id);
             session.Schematic.State.Components.Should().ContainSingle();
             return;
         }
@@ -154,7 +174,7 @@ public class BridgeContractTests
         var core = """{"v":1,"type":"addComponent","id":"sized","payload":{"componentType":"resistor","x":0,"y":0}}""";
         var exact = core + new string(' ', 65536 - Encoding.UTF8.GetByteCount(core));
         Encoding.UTF8.GetByteCount(exact).Should().Be(65536);
-        BridgeAssert.Read<StateChangedPayload>(session.Handle(exact).Single()).ReplyTo.Should().Be("sized");
+        BridgeAssert.Read<StatePatchPayload>(session.Handle(exact).Single()).ReplyTo.Should().Be("sized");
 
         var before = session.Capture();
         var over = session.Handle(exact + " ");
@@ -185,13 +205,13 @@ public class BridgeContractTests
     {
         var session = EditorSession.CreateBlank(new FixedClock());
         var events = session.Handle(File.ReadAllText(RepoPaths.Fixture("valid", "add-component.json")));
-        var state = BridgeAssert.Read<StateChangedPayload>(events.Single());
+        var state = BridgeAssert.Read<StatePatchPayload>(events.Single());
         state.ReplyTo.Should().Be("cmd-add");
         state.Payload.Components.Should().ContainSingle();
-        state.Payload.Components[0].Id.Should().Be("R1");
+        state.Payload.Components![0].Id.Should().Be("R1");
         state.Payload.Components[0].X.Should().Be(100);
         state.Payload.Components[0].Y.Should().Be(80);
-        BridgeAssert.MatchesDrawing(session, events[0]);
+        BridgeAssert.MatchesDrawing(session, session.StateChangedEvent());
     }
 
     private static string Normalize(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
