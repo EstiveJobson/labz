@@ -56,18 +56,6 @@ public sealed class ResultsViewModel : ObservableObject
 
     public RelayCommand CancelCommand { get; }
 
-    public string ColumnId => Strings.ColumnId;
-
-    public string ColumnType => Strings.ColumnType;
-
-    public string ColumnVoltage => Strings.ColumnVoltage;
-
-    public string ColumnCurrent => Strings.ColumnCurrent;
-
-    public string ColumnPower => Strings.ColumnPower;
-
-    public string ColumnRating => Strings.ColumnRating;
-
     public string ValidationHeader => Strings.ValidationHeader;
 
     public string Calculating => Strings.Calculating;
