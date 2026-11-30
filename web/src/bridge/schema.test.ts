@@ -185,6 +185,30 @@ test('shared fixtures validate against the schema and the generated types', () =
     expect(validate(body), name).toBe(false);
   }
 
+  const shortId = 'a'.repeat(64);
+  const longId = 'a'.repeat(65);
+  const twoHundred = 'a'.repeat(200);
+  expect(validate({ v: 1, type: 'addComponent', id: shortId, payload: { componentType: 'resistor', x: 0, y: 0 } })).toBe(
+    true,
+  );
+  expect(validate({ v: 1, type: 'addComponent', id: longId, payload: { componentType: 'resistor', x: 0, y: 0 } })).toBe(
+    false,
+  );
+  expect(
+    validate({ v: 1, type: 'addComponent', id: twoHundred, payload: { componentType: 'resistor', x: 0, y: 0 } }),
+  ).toBe(false);
+  expect(
+    validate({ v: 1, type: 'addComponent', id: 'bounds', payload: { componentType: 'resistor', x: 100000, y: -100000 } }),
+  ).toBe(true);
+  expect(
+    validate({ v: 1, type: 'addComponent', id: 'over', payload: { componentType: 'resistor', x: 100001, y: 0 } }),
+  ).toBe(false);
+
+  const syntax = join(fixtures, 'syntax');
+  expect(() => JSON.parse(readFileSync(join(syntax, 'trailing-comma.json'), 'utf8'))).toThrow();
+  const duplicate = readFileSync(join(syntax, 'duplicate-property.json'), 'utf8');
+  expect(duplicate.split('"v"').length).toBeGreaterThan(2);
+
   expect(() => JSON.parse(readFileSync(join(fixtures, 'invalid', 'malformed.txt'), 'utf8'))).toThrow();
 
   const sequence = JSON.parse(readFileSync(join(fixtures, 'sequences', 'spk-2.json'), 'utf8')) as BridgeMessage[];

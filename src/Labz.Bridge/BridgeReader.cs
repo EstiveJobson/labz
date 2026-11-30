@@ -1,13 +1,26 @@
+using System.Text;
 using System.Text.Json;
 
 namespace Labz.Bridge;
 
 public static class BridgeReader
 {
+    public const int MaxMessageBytes = 64 * 1024;
+
+    public const int MaxIdLength = 64;
+
+    public const double MaxAbsCoordinate = 100000;
+
     public static bool TryRead(string json, out BridgeCommand? command, out string? errorJson)
     {
         command = null;
         errorJson = null;
+
+        if (json.Length > MaxMessageBytes || Encoding.UTF8.GetByteCount(json) > MaxMessageBytes)
+        {
+            errorJson = EditorSession.ErrorEvent(null, BridgeKinds.MalformedJson, Strings.MessageTooLarge);
+            return false;
+        }
 
         JsonDocument document;
         try
@@ -37,10 +50,16 @@ public static class BridgeReader
             var replyTo = ReadId(root);
             if (root.TryGetProperty("v", out var version) && !IsVersionOne(version))
             {
-                errorJson = EditorSession.ErrorEvent(
-                    replyTo,
-                    BridgeKinds.WrongVersion,
-                    Strings.WrongVersion(VersionText(version)));
+                var message = version.ValueKind == JsonValueKind.Number
+                    ? Strings.WrongVersion(VersionText(version))
+                    : Strings.WrongVersionType;
+                errorJson = EditorSession.ErrorEvent(replyTo, BridgeKinds.WrongVersion, message);
+                return false;
+            }
+
+            if (HasUnusableCoordinate(root))
+            {
+                errorJson = EditorSession.ErrorEvent(replyTo, BridgeKinds.SchemaInvalid, Strings.CoordinateInvalid);
                 return false;
             }
 
@@ -126,13 +145,54 @@ public static class BridgeReader
         }
 
         var text = id.GetString();
-        if (string.IsNullOrEmpty(text) || text.Length > 200)
+        if (string.IsNullOrEmpty(text) || text.Length > MaxIdLength)
         {
             return null;
         }
 
         return text;
     }
+
+    public static string? TryReadReplyId(string json)
+    {
+        try
+        {
+            if (json.Length > MaxMessageBytes || Encoding.UTF8.GetByteCount(json) > MaxMessageBytes)
+            {
+                return null;
+            }
+
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.ValueKind == JsonValueKind.Object ? ReadId(document.RootElement) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static bool HasUnusableCoordinate(JsonElement root)
+    {
+        if (!root.TryGetProperty("payload", out var payload) || payload.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        if (!payload.TryGetProperty("x", out var x) || !payload.TryGetProperty("y", out var y))
+        {
+            return false;
+        }
+
+        if (x.ValueKind != JsonValueKind.Number || y.ValueKind != JsonValueKind.Number)
+        {
+            return false;
+        }
+
+        return !IsUsableCoordinate(x.GetDouble()) || !IsUsableCoordinate(y.GetDouble());
+    }
+
+    private static bool IsUsableCoordinate(double value) =>
+        double.IsFinite(value) && Math.Abs(value) <= MaxAbsCoordinate;
 
     private static bool IsVersionOne(JsonElement version) =>
         version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var value) && value == 1;

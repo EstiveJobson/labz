@@ -43,6 +43,84 @@ public class EditorSessionTests
         error.ReplyTo.Should().Be("bad-action");
         error.Payload.Code.Should().Be(BridgeKinds.InvalidAction);
         AssertPortuguese(error.Payload.Message);
+        error.Payload.Message.Should().NotContain("(Parameter");
+        session.Capture().SameAs(before).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Unknown_component_and_pin_use_bridge_text()
+    {
+        var session = BridgeAssert.PlaySpk2();
+        var move = session.Handle(
+            """{"v":1,"type":"moveComponent","id":"bad-move","payload":{"componentId":"R9","x":40,"y":40}}""");
+        var moveError = BridgeAssert.Read<ErrorPayload>(move.Single());
+        moveError.ReplyTo.Should().Be("bad-move");
+        moveError.Payload.Message.Should().Be("O componente \"R9\" não existe.");
+        moveError.Payload.Message.Should().NotContain("(Parameter").And.NotContain("?");
+
+        var pin = session.Handle(
+            """{"v":1,"type":"connectPins","id":"bad-pin","payload":{"from":{"componentId":"R1","pin":"9"},"to":{"componentId":"R2","pin":"1"}}}""");
+        var pinError = BridgeAssert.Read<ErrorPayload>(pin.Single());
+        pinError.ReplyTo.Should().Be("bad-pin");
+        pinError.Payload.Message.Should().Be("O componente \"R1\" não tem o pino \"9\".");
+        pinError.Payload.Message.Should().NotContain("(Parameter");
+    }
+
+    [Fact]
+    public void Move_and_connect_replies_carry_replyTo()
+    {
+        var session = BridgeAssert.PlaySpk2();
+        var moved = session.Handle(
+            """{"v":1,"type":"moveComponent","id":"move-ok","payload":{"componentId":"R1","x":120,"y":100}}""");
+        BridgeAssert.Read<StateChangedPayload>(moved.Single()).ReplyTo.Should().Be("move-ok");
+
+        var wired = session.Handle(
+            """{"v":1,"type":"connectPins","id":"wire-ok","payload":{"from":{"componentId":"R1","pin":"1"},"to":{"componentId":"R2","pin":"2"}}}""");
+        BridgeAssert.Read<StateChangedPayload>(wired.Single()).ReplyTo.Should().Be("wire-ok");
+    }
+
+    [Fact]
+    public void Unexpected_failure_after_a_mutation_restores_the_snapshot()
+    {
+        var session = EditorSession.CreateBlank(new FixedClock());
+        session.Handle("""{"v":1,"type":"addComponent","id":"a","payload":{"componentType":"resistor","x":0,"y":0}}""");
+        session.Schematic.State.Components[0].X = double.NaN;
+        var beforeCount = session.Schematic.State.Components.Count;
+        var beforeHistory = session.Schematic.State.History.Count;
+
+        var events = session.Handle(
+            """{"v":1,"type":"addComponent","id":"again","payload":{"componentType":"resistor","x":40,"y":0}}""");
+        var error = BridgeAssert.Read<ErrorPayload>(events.Single());
+        error.ReplyTo.Should().Be("again");
+        error.Payload.Code.Should().Be(BridgeKinds.InvalidAction);
+        error.Payload.Message.Should().Be(EditorSession.ActionFailedMessage);
+        error.Payload.Message.Should().NotContain("(Parameter");
+        session.Schematic.State.Components.Should().HaveCount(beforeCount);
+        session.Schematic.State.Components.Should().NotContain(component => component.Id == "R2");
+        session.Schematic.State.History.Should().HaveCount(beforeHistory);
+    }
+
+    [Fact]
+    public void Solver_exception_is_replied_without_changing_the_model()
+    {
+        var session = EditorSession.CreateBlank(new FixedClock());
+        session.Handle("""{"v":1,"type":"addComponent","id":"r","payload":{"componentType":"resistor","x":0,"y":0}}""");
+        session.Handle("""{"v":1,"type":"addComponent","id":"v","payload":{"componentType":"dc_voltage_source","x":40,"y":0}}""");
+        session.Handle("""{"v":1,"type":"addComponent","id":"g","payload":{"componentType":"ground","x":80,"y":0}}""");
+        session.Schematic.TrySetParam("R1", "resistance", "1e-300 Ω", out var paramError).Should().BeTrue(paramError);
+        session.Handle("""{"v":1,"type":"connectPins","id":"w1","payload":{"from":{"componentId":"V1","pin":"-"},"to":{"componentId":"GND1","pin":"g"}}}""");
+        session.Handle("""{"v":1,"type":"connectPins","id":"w2","payload":{"from":{"componentId":"V1","pin":"+"},"to":{"componentId":"R1","pin":"1"}}}""");
+        session.Handle("""{"v":1,"type":"connectPins","id":"w3","payload":{"from":{"componentId":"R1","pin":"2"},"to":{"componentId":"GND1","pin":"g"}}}""");
+        var before = session.Capture();
+
+        var events = session.Handle("""{"v":1,"type":"requestSolve","id":"solve-singular","payload":{}}""");
+        events.Should().HaveCount(2);
+        BridgeAssert.Read<StateChangedPayload>(events[0]).ReplyTo.Should().Be("solve-singular");
+        var error = BridgeAssert.Read<ErrorPayload>(events[1]);
+        error.ReplyTo.Should().Be("solve-singular");
+        error.Payload.Code.Should().Be(BridgeKinds.InvalidAction);
+        error.Payload.Message.Should().Contain("singular");
+        error.Payload.Message.Should().NotContain("(Parameter");
         session.Capture().SameAs(before).Should().BeTrue();
     }
 
@@ -74,6 +152,27 @@ public class EditorSessionTests
         error.ReplyTo.Should().Be("solve-bad");
         error.Payload.Code.Should().Be(BridgeKinds.InvalidAction);
         error.Payload.Message.Should().Contain("não");
+        error.Payload.Message.Should().Be(state.Payload.Problems[0].Message);
+        error.Payload.Message.Should().NotContain("(Parameter");
+        session.Capture().SameAs(before).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Diagnostics_run_before_the_solver()
+    {
+        var session = EditorSession.CreateBlank(new FixedClock());
+        session.Handle("""{"v":1,"type":"addComponent","id":"r","payload":{"componentType":"resistor","x":0,"y":0}}""");
+        var before = session.Capture();
+        var events = session.Handle("""{"v":1,"type":"requestSolve","id":"solve-open","payload":{}}""");
+
+        events.Should().HaveCount(2);
+        var state = BridgeAssert.Read<StateChangedPayload>(events[0]);
+        state.ReplyTo.Should().Be("solve-open");
+        var error = BridgeAssert.Read<ErrorPayload>(events[1]);
+        error.ReplyTo.Should().Be("solve-open");
+        error.Payload.Message.Should().Be(state.Payload.Problems[0].Message);
+        error.Payload.Message.Should().Contain("pino");
+        error.Payload.Message.Should().NotContain("(Parameter");
         session.Capture().SameAs(before).Should().BeTrue();
     }
 

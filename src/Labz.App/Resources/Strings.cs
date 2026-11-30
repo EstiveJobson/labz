@@ -139,6 +139,12 @@ public static class Strings
 
     public static string WebFpsReport => Get(nameof(WebFpsReport));
 
+    public static string WebCommandTimeout => Get(nameof(WebCommandTimeout));
+
+    public static string WebMissingHost => Get(nameof(WebMissingHost));
+
+    public static string WebUndrawnWires => Get(nameof(WebUndrawnWires));
+
     public static string WebNoComponent => Get(nameof(WebNoComponent));
 
     public static string WebMeasuring => Get(nameof(WebMeasuring));

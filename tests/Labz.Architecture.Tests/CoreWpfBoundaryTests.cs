@@ -181,19 +181,11 @@ public class CoreWpfBoundaryTests
 
             foreach (var assemblyPath in builtAssemblies)
             {
-                if (!TryReadManifest(assemblyPath, out var manifest, out var failure))
-                {
-                    violations.Add($"{project.Name}: could not inspect {Path.GetFileName(assemblyPath)} ({failure})");
-                    continue;
-                }
-
-                foreach (var referenceName in manifest.References)
-                {
-                    if (referenceName.StartsWith("Microsoft.Web.WebView2", StringComparison.Ordinal))
-                    {
-                        violations.Add($"{project.Name} references {referenceName}");
-                    }
-                }
+                AddCompiledReferenceViolations(
+                    project.Name,
+                    assemblyPath,
+                    violations,
+                    referenceName => referenceName.StartsWith("Microsoft.Web.WebView2", StringComparison.Ordinal));
             }
         }
 
@@ -210,6 +202,15 @@ public class CoreWpfBoundaryTests
         project.Should().Contain("CopyToOutputDirectory");
         project.Should().Contain("Link=\"web\\%(RecursiveDir)%(Filename)%(Extension)\"");
 
+        var distIndex = Path.Combine(root, "web", "dist", "index.html");
+        if (!File.Exists(distIndex))
+        {
+            // Labz.App.csproj copies web/dist only when that index.html already exists.
+            // CI runs npm run build before dotnet build. A fresh clone that has not
+            // built the web app has nothing to copy, so the output file is not required.
+            return;
+        }
+
         var built = Directory
             .EnumerateFiles(Path.Combine(root, "src", "Labz.App", "bin", BuildConfiguration()), "Labz.App.dll", SearchOption.AllDirectories)
             .Where(path => !ContainsPathSegment(path, "ref"))
@@ -221,6 +222,29 @@ public class CoreWpfBoundaryTests
         File.Exists(Path.Combine(output!, "web", "index.html"))
             .Should()
             .BeTrue("Labz.App.csproj copies web/dist into the output web folder when the web build exists");
+    }
+
+    [Fact]
+    public void Web_editor_host_locks_the_page_to_the_labz_origin()
+    {
+        var root = FindRepoRoot();
+        var window = File.ReadAllText(Path.Combine(root, "src", "Labz.App", "Views", "WebEditorWindow.xaml.cs"));
+        window.Should().Contain("NavigationStarting");
+        window.Should().Contain("NewWindowRequested");
+        window.Should().Contain("args.Handled = true");
+        window.Should().Contain("AreDevToolsEnabled = false");
+        window.Should().Contain("AreDefaultContextMenusEnabled = false");
+        window.Should().Contain("AreBrowserAcceleratorKeysEnabled = false");
+        window.Should().Contain("IsPasswordAutosaveEnabled = false");
+        window.Should().Contain("IsGeneralAutofillEnabled = false");
+        window.Should().Contain("#if !DEBUG");
+        window.Should().Contain("IsAppOrigin");
+
+        var page = File.ReadAllText(Path.Combine(root, "web", "index.html"));
+        page.Should().Contain("Content-Security-Policy");
+        page.Should().Contain("default-src 'self'");
+        page.Should().NotContain("http://");
+        page.Should().NotContain("https://");
     }
 
     private readonly record struct DiscoveredProject(string Name, string ProjectPath);
@@ -261,7 +285,11 @@ public class CoreWpfBoundaryTests
             .ToArray();
     }
 
-    private static void AddCompiledReferenceViolations(string projectName, string assemblyPath, List<string> violations)
+    private static void AddCompiledReferenceViolations(
+        string projectName,
+        string assemblyPath,
+        List<string> violations,
+        Func<string, bool>? forbidden = null)
     {
         var outputDirectory = Path.GetDirectoryName(assemblyPath);
         if (outputDirectory is null)
@@ -301,9 +329,10 @@ public class CoreWpfBoundaryTests
                 continue;
             }
 
+            var isForbidden = forbidden ?? IsForbiddenAssembly;
             foreach (var referenceName in manifest.References)
             {
-                if (IsForbiddenAssembly(referenceName))
+                if (isForbidden(referenceName))
                 {
                     violations.Add(name.Equals(rootManifest.Name, StringComparison.Ordinal)
                         ? $"{projectName} references {referenceName}"

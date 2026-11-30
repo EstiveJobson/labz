@@ -541,13 +541,13 @@ Every message, in both directions, is one JSON object:
 |---|---|
 | `v` | Must be the integer `1`. |
 | `type` | One of the names in §13.3 and §13.4. |
-| `id` | A new unique string for this message, 1 to 200 characters. The sender chooses it. It is not a component id. |
+| `id` | A new unique string for this message, 1 to 64 characters. The sender chooses it. It is not a component id. |
 | `payload` | An object whose shape depends on `type`. |
 | `replyTo` | Optional. Events that answer a command set this to that command's `id`. Commands omit it. A host-initiated `stateChanged` (after open, save, or a generated circuit) omits it. |
 
 No other properties are allowed. The normative schema is `schemas/bridge.v1.json` (JSON Schema 2020-12).
 
-Transport, when a WebView2 host exists: the page sends a command object with `window.chrome.webview.postMessage`. The host passes that JSON text to `EditorSession.Handle` and posts each returned event with `CoreWebView2.PostWebMessageAsJson`. One command may return more than one event. Events are posted in order. The host does not interpret them.
+Transport, when a WebView2 host exists: the page sends a command object with `window.chrome.webview.postMessage`. The host passes that JSON text to `EditorSession.Handle` and posts each returned event with `CoreWebView2.PostWebMessageAsJson`. One command may return more than one event. Events are posted in order. The host does not interpret them. The page origin and the content-security policy are in §13.8. A message larger than 64 KB is rejected before it is parsed.
 
 ### 13.3 Commands (web → C#)
 
@@ -555,7 +555,7 @@ C# snaps `x` and `y` with the existing grid snap before it stores a component. C
 
 Wire ids are also assigned by C#. A wire that is the whole net (a two-pin net, or the bus of a multi-pin net) has `id` equal to the net id (`N1`, `0`, `N_BAT`). A stub that drops one pin onto that bus has `id` `{netId}:{componentId}.{pin}` (example: `N3:R1.2`). `deleteWire` accepts only those ids. Deleting a whole-net id removes the net. Deleting a stub id removes that pin from the net.
 
-**addComponent** — place a library part at a point. Payload: `{ "componentType", "x", "y" }`. `componentType` is one of the ten §6.2 types. Defaults and pins come from the library.
+**addComponent** — place a library part at a point. Payload: `{ "componentType", "x", "y" }`. `componentType` is one of the ten §6.2 types. `x` and `y` are finite numbers from -100000 to 100000 inclusive. Defaults and pins come from the library.
 
 ```json
 { "v": 1, "type": "addComponent", "id": "cmd-add", "payload": { "componentType": "resistor", "x": 100, "y": 80 } }
@@ -563,7 +563,7 @@ Wire ids are also assigned by C#. A wire that is the whole net (a two-pin net, o
 
 Reply: one `stateChanged` with `replyTo` = `cmd-add`.
 
-**moveComponent** — move an existing part. Payload: `{ "componentId", "x", "y" }`.
+**moveComponent** — move an existing part. Payload: `{ "componentId", "x", "y" }`. `x` and `y` use the same finite range as `addComponent`.
 
 ```json
 { "v": 1, "type": "moveComponent", "id": "cmd-move", "payload": { "componentId": "R1", "x": 140, "y": 80 } }
@@ -673,7 +673,7 @@ The web rebuilds nodes from `components` and edges from `wires`. It places a nod
   "id": "evt-3",
   "replyTo": "cmd-move",
   "payload": {
-    "message": "A rede \"?\" cita o componente desconhecido \"R9\".",
+    "message": "O componente \"R9\" não existe.",
     "code": "invalid_action"
   }
 }
@@ -685,11 +685,12 @@ The web rebuilds nodes from `components` and edges from `wires`. It places a nod
 
 Checked in this order:
 
-1. **Malformed JSON** — the text does not parse, or it has duplicate property names. Code `malformed_json`. No `replyTo`.
-2. **Wrong version** — a `v` property is present and is not the integer `1`. Code `wrong_version`.
-3. **Unknown type** — a `type` property is present and is not one of §13.3 or §13.4. Code `unknown_type`.
-4. **Schema-invalid payload** — the message does not match `schemas/bridge.v1.json` (missing field, extra field, wrong component type, bad id). Code `schema_invalid`.
-5. **Invalid action** — the JSON is valid, but the edit or the solve cannot be applied (unknown component, unknown pin, unknown wire id, validator problems, solver refusal). Code `invalid_action`. The message is the existing pt-BR engine or editor string when there is one. An event type sent inbound (`stateChanged`, `solveResult`, `error`) is also `invalid_action`: those types are replies, not commands.
+1. **Too large** — the UTF-8 text is longer than 64 KB (65536 bytes). Rejected before parsing. Code `malformed_json`. No `replyTo`.
+2. **Malformed JSON** — the text does not parse, it has a trailing comma, or it has duplicate property names. Code `malformed_json`. No `replyTo`.
+3. **Wrong version** — a `v` property is present and is not the integer `1`. Code `wrong_version`. A number other than 1 names that number ("versão 2 não é suportada"). A value that is not a number, including the string `"1"`, says that `v` has to be the number 1. It does not say that version 1 is unsupported.
+4. **Unknown type** — a `type` property is present and is not one of §13.3 or §13.4. Code `unknown_type`.
+5. **Schema-invalid payload** — the message does not match `schemas/bridge.v1.json` (missing field, extra field, wrong component type, id longer than 64 characters, or a coordinate that is not a finite number from -100000 to 100000). Code `schema_invalid`. An id longer than 64 characters is not used as `replyTo`.
+6. **Invalid action** — the JSON is valid, but the edit or the solve cannot be applied (unknown component, unknown pin, unknown wire id, validator problems, solver refusal). Code `invalid_action`. The message is a pt-BR bridge or engine string, and it does not include a .NET parameter name. An event type sent inbound (`stateChanged`, `solveResult`, `error`) is also `invalid_action`: those types are replies, not commands. If the edit throws for any other reason, the session restores the snapshot taken before the command and replies with `replyTo` set to the command id.
 
 The app does not crash and does not apply part of a rejected message.
 
@@ -724,10 +725,18 @@ Do these steps in order. Do not change an existing command or event while you ad
 3. **TypeScript.** From `web/`, run `npm run gen:types`. Commit `web/src/bridge/generated/bridge.ts`. Do not hand-edit it.
 4. **C# type list.** Add the name to `BridgeKinds.Commands` or `BridgeKinds.Events` in `src/Labz.Bridge/BridgeKinds.cs`.
 5. **C# parse.** In `src/Labz.Bridge/BridgeReader.cs`, read the payload into a command record. `BridgeReader` already rejects anything that fails the schema.
-6. **C# handler.** In `src/Labz.Bridge/EditorSession.cs`, handle the command inside `Handle`. Call the existing M2 method on `SchematicSession` (do not reimplement editing). On success return `StateChangedEvent(command.Id)`. On an invalid action, throw `ArgumentException` with a pt-BR message from a `.resx`, or return `ErrorEvent`. Do not catch exceptions that mean the outgoing JSON is wrong. Keep this project free of WPF and of `Microsoft.Web.WebView2`.
+6. **C# handler.** In `src/Labz.Bridge/EditorSession.cs`, handle the command inside `Handle`. Call the existing M2 method on `SchematicSession` (do not reimplement editing). On success return `StateChangedEvent(command.Id)`. On an invalid action, return `ErrorEvent` with a pt-BR message from a `.resx` and `replyTo` set to the command id. Any other exception restores the snapshot taken before the command and replies with that same id. Keep this project free of WPF and of `Microsoft.Web.WebView2`.
 7. **Web call.** Send the command with `postCommand` in `web/src/bridge/client.ts` from one UI event (a key or a button). User-facing words come from `web/src/i18n/strings.pt-BR.json`. If you need a new word, add it to both `src/Labz.App/Resources/Strings.resx` and `Strings.pt-BR.resx`, then run `npm run gen:strings` from `web/`.
 8. **Tests.** A `Labz.Bridge` test loads the fixture (or builds the same JSON), calls `Handle`, and asserts the model and that every returned event validates against `schemas/bridge.v1.json`. A Vitest test asserts the web behavior, and `web/src/bridge/schema.test.ts` already checks that fixtures match the schema and the generated types. Run `npm run check:generated` so the generated files are committed.
 9. **This section.** Add the payload table and one example next to the other messages in §13.3 or §13.4. Do not renumber §1–§12, and do not change an existing number, tolerance, or acceptance criterion.
 
 Example of a command that already has an M2 method: rotate would call `SchematicSession.Rotate`, which turns the part 90° clockwise through `SymbolTransform`, then return `stateChanged` so the web reads the new `rotation` and pin positions from C#.
+
+### 13.8 Host origin
+
+The WebView2 loads the built page from the virtual host `https://labz.app/` (`SetVirtualHostNameToFolderMapping` with access kind Deny). The host ignores `WebMessageReceived` unless `Source` is an `https` URI whose host is `labz.app`. `NavigationStarting` is cancelled for every other URI. `NewWindowRequested` is marked handled, so the page cannot open another window.
+
+Builds that are not compiled with `DEBUG` disable DevTools, the default context menu, browser accelerator keys, password autosave, and general autofill.
+
+`web/index.html` sets `Content-Security-Policy` to `default-src 'self'`. The build needs nothing from the network. `script-src 'self'` allows `boot.js` and the bundled module (the queue script is a file, not inline). `style-src 'self' 'unsafe-inline'` allows the bundled stylesheet and the style attributes React Flow writes on its nodes. Images may be `data:` URIs. `connect-src`, frames, and plugins are closed.
 

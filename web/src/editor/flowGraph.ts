@@ -60,11 +60,18 @@ export function nodesFromState(payload: StateChanged['payload']): FlowNode[] {
   }));
 }
 
-export function edgesFromState(payload: StateChanged['payload']): FlowEdge[] {
+export interface DrawnWires {
+  edges: FlowEdge[];
+  undrawnWireIds: string[];
+}
+
+export function edgesFromState(payload: StateChanged['payload']): DrawnWires {
   const edges: FlowEdge[] = [];
+  const undrawnWireIds: string[] = [];
   for (const wire of payload.wires) {
     const ends = edgeEnds(wire, payload);
     if (!ends) {
+      undrawnWireIds.push(wire.id);
       continue;
     }
 
@@ -79,7 +86,7 @@ export function edgesFromState(payload: StateChanged['payload']): FlowEdge[] {
     });
   }
 
-  return edges;
+  return { edges, undrawnWireIds };
 }
 
 export function flowPosition(node: FlowNode): { x: number; y: number } {

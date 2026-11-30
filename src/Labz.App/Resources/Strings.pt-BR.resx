@@ -202,10 +202,19 @@
     <value>Ocultar quadros por segundo</value>
   </data>
   <data name="WebLatencyReport" xml:space="preserve">
-    <value>p50 {0} ms · p95 {1} ms · máx {2} ms</value>
+    <value>média {0} ms · p50 {1} ms · p95 {2} ms · máx {3} ms</value>
   </data>
   <data name="WebFpsReport" xml:space="preserve">
-    <value>média {0} · mín {1} fps (5 s)</value>
+    <value>média {0} fps · p5 {1} fps · {2}% ≥ 30 fps · pior quadro {3} ms</value>
+  </data>
+  <data name="WebCommandTimeout" xml:space="preserve">
+    <value>O editor não respondeu a tempo.</value>
+  </data>
+  <data name="WebMissingHost" xml:space="preserve">
+    <value>O editor web não está ligado ao programa.</value>
+  </data>
+  <data name="WebUndrawnWires" xml:space="preserve">
+    <value>Alguns fios não puderam ser desenhados: {0}.</value>
   </data>
   <data name="WebNoComponent" xml:space="preserve">
     <value>Coloque um componente antes de medir.</value>

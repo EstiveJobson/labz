@@ -25,6 +25,7 @@ export type ComponentType =
   | "battery"
   | "switch"
   | "ground";
+export type Coordinate = number;
 
 export interface AddComponent {
   v: 1;
@@ -33,8 +34,8 @@ export interface AddComponent {
   replyTo?: MessageId;
   payload: {
     componentType: ComponentType;
-    x: number;
-    y: number;
+    x: Coordinate;
+    y: Coordinate;
   };
 }
 export interface MoveComponent {
@@ -44,8 +45,8 @@ export interface MoveComponent {
   replyTo?: MessageId;
   payload: {
     componentId: string;
-    x: number;
-    y: number;
+    x: Coordinate;
+    y: Coordinate;
   };
 }
 export interface DeleteComponent {
@@ -128,8 +129,8 @@ export interface WireView {
   points: [Point, Point, ...Point[]];
 }
 export interface Point {
-  x: number;
-  y: number;
+  x: Coordinate;
+  y: Coordinate;
 }
 export interface NetView {
   id: string;

@@ -4,15 +4,17 @@ import type { Error as ErrorMessage, SolveResult, StateChanged } from '../bridge
 import errorFixture from '../../../schemas/fixtures/bridge/valid/error.json';
 import solveResultFixture from '../../../schemas/fixtures/bridge/valid/solve-result.json';
 import stateChangedFixture from '../../../schemas/fixtures/bridge/valid/state-changed.json';
+import strings from '../i18n/strings.pt-BR.json';
 import { ComponentCaption } from './ComponentNode';
 import { applyHostMessage, createModel, previewDrag } from './editorModel';
 import { edgesFromState, flowPosition, nodeVoltageLabels, nodesFromState, readoutFor } from './flowGraph';
-import { percentile } from './stats';
+import { percentile, summarizeFrames, summarizeLatency } from './stats';
 
 test('canvas nodes and edges come from stateChanged positions', () => {
   const payload = (stateChangedFixture as unknown as StateChanged).payload;
   const nodes = nodesFromState(payload);
-  const edges = edgesFromState(payload);
+  const { edges, undrawnWireIds } = edgesFromState(payload);
+  expect(undrawnWireIds).toEqual([]);
 
   expect(nodes.map((node) => node.id)).toEqual(payload.components.map((component) => component.id));
   for (const component of payload.components) {
@@ -61,4 +63,106 @@ test('percentile uses nearest rank', () => {
   const samples = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   expect(percentile(samples, 50)).toBe(5);
   expect(percentile(samples, 95)).toBe(10);
+});
+
+test('readoutFor keeps voltage on V and current on I', () => {
+  const solve = structuredClone(solveResultFixture) as unknown as SolveResult;
+  solve.payload.components[0].display = 'CURRENT-MARK';
+  solve.payload.components.push({
+    id: 'R1',
+    value: 2.5,
+    unit: 'V',
+    resultId: 'R1.V',
+    display: 'VOLTAGE-MARK',
+  });
+
+  const reading = readoutFor('R1', solve.payload);
+  expect(reading.voltage).toBe('VOLTAGE-MARK');
+  expect(reading.current).toBe('CURRENT-MARK');
+});
+
+test('a new stateChanged drops a stale solve', () => {
+  const state = stateChangedFixture as unknown as StateChanged;
+  const solve = solveResultFixture as unknown as SolveResult;
+  let model = applyHostMessage(createModel(), state);
+  model = applyHostMessage(model, solve);
+  expect(model.solve?.components[0]?.display).toBe('2,5 mA');
+
+  model = applyHostMessage(model, state);
+  expect(model.solve).toBeNull();
+});
+
+test('a single-ended wire with no other pin is a visible warning', () => {
+  const state = structuredClone(stateChangedFixture) as unknown as StateChanged;
+  state.payload.wires = [
+    {
+      id: 'N1:R1.1',
+      netId: 'N1',
+      endpoints: [{ componentId: 'R1', pin: '1' }],
+      points: [
+        { x: 60, y: 80 },
+        { x: 80, y: 80 },
+      ],
+    },
+  ];
+  state.payload.nets = [{ id: 'N1', connections: [{ componentId: 'R1', pin: '1' }] }];
+
+  const drawn = edgesFromState(state.payload);
+  expect(drawn.edges).toEqual([]);
+  expect(drawn.undrawnWireIds).toEqual(['N1:R1.1']);
+
+  const model = applyHostMessage(createModel(), state);
+  expect(model.notice).toContain('N1:R1.1');
+  expect(model.notice).toBe(strings.WebUndrawnWires.replace('{0}', 'N1:R1.1'));
+});
+
+test('a single-ended wire draws when the net has another pin', () => {
+  const payload = structuredClone((stateChangedFixture as unknown as StateChanged).payload);
+  payload.wires = [
+    {
+      id: 'N1:R1.1',
+      netId: 'N1',
+      endpoints: [{ componentId: 'R1', pin: '1' }],
+      points: [
+        { x: 60, y: 80 },
+        { x: 80, y: 80 },
+      ],
+    },
+  ];
+  payload.nets = [
+    {
+      id: 'N1',
+      connections: [
+        { componentId: 'R1', pin: '1' },
+        { componentId: 'R1', pin: '2' },
+      ],
+    },
+  ];
+
+  const drawn = edgesFromState(payload);
+  expect(drawn.undrawnWireIds).toEqual([]);
+  expect(drawn.edges.map((edge) => [edge.source, edge.sourceHandle, edge.target, edge.targetHandle])).toEqual([
+    ['R1', '1', 'R1', '2'],
+  ]);
+});
+
+test('an unknown host message is ignored', () => {
+  const model = applyHostMessage(createModel(), { v: 1, type: 'not-a-command', id: 'x' } as never);
+  expect(model).toEqual(createModel());
+});
+
+test('frame and latency summaries match the notebook rule', () => {
+  const frameMs = [...Array.from({ length: 19 }, () => 16), 100];
+  const elapsed = frameMs.reduce((sum, value) => sum + value, 0);
+  const frames = summarizeFrames(frameMs, elapsed);
+  expect(frames.atLeast30).toBe(95);
+  expect(frames.p5).toBeCloseTo(10);
+  expect(frames.worstMs).toBe(100);
+  expect(frames.avg).toBeCloseTo((1000 * frameMs.length) / elapsed);
+
+  const latency = summarizeLatency([10, 20, 30, 40]);
+  expect(latency.avg).toBe(25);
+  expect(latency.p50).toBe(20);
+  expect(latency.p95).toBe(40);
+  expect(latency.max).toBe(40);
 });

@@ -1,3 +1,4 @@
+import strings from '../i18n/strings.pt-BR.json';
 import type {
   AddComponent,
   BridgeMessage,
@@ -9,6 +10,8 @@ import type {
   RequestSolve,
   StateChanged,
 } from './generated/bridge';
+
+export const commandTimeoutMs = 5000;
 
 type CommandMessage =
   | AddComponent
@@ -73,24 +76,54 @@ export function postCommand<T extends CommandMessage['type']>(
   const id = nextId();
   const message = { v: 1 as const, type, id, payload };
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
-    const webview = window.chrome?.webview;
+    const webview = hostWindow()?.chrome?.webview;
     if (!webview) {
-      pending.delete(id);
-      reject({ message: 'missing webview', code: 'invalid_action' as const });
+      reject({ message: strings.WebMissingHost, code: 'invalid_action' as const });
       return;
     }
 
+    const timer = setTimeout(() => {
+      if (!pending.has(id)) {
+        return;
+      }
+
+      pending.delete(id);
+      reject({ message: strings.WebCommandTimeout, code: 'invalid_action' as const });
+    }, commandTimeoutMs);
+
+    pending.set(id, {
+      resolve: (state) => {
+        clearTimeout(timer);
+        resolve(state);
+      },
+      reject: (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    });
     webview.postMessage(message);
   });
 }
 
 export function installHostListener(): void {
-  window.__labzOnMessage = acceptHostMessage;
-  const queued = window.__labzQueue.splice(0, window.__labzQueue.length);
+  const host = hostWindow();
+  if (!host) {
+    return;
+  }
+
+  host.__labzOnMessage = acceptHostMessage;
+  const queued = host.__labzQueue.splice(0, host.__labzQueue.length);
   for (const item of queued) {
     acceptHostMessage(item);
   }
+}
+
+function hostWindow(): Window | undefined {
+  if (typeof globalThis === 'undefined' || !('window' in globalThis)) {
+    return undefined;
+  }
+
+  return globalThis.window;
 }
 
 function nextId(): string {

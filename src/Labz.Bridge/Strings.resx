@@ -24,6 +24,9 @@
   <data name="WrongVersion" xml:space="preserve">
     <value>A versão {0} não é suportada. Use a versão 1 do contrato.</value>
   </data>
+  <data name="WrongVersionType" xml:space="preserve">
+    <value>O campo v não é um número. Use o número 1.</value>
+  </data>
   <data name="SchemaInvalid" xml:space="preserve">
     <value>A mensagem não segue o contrato do editor.</value>
   </data>
@@ -35,6 +38,18 @@
   </data>
   <data name="ActionFailed" xml:space="preserve">
     <value>A ação não pôde ser aplicada.</value>
+  </data>
+  <data name="MessageTooLarge" xml:space="preserve">
+    <value>A mensagem não pode passar de 64 KB.</value>
+  </data>
+  <data name="CoordinateInvalid" xml:space="preserve">
+    <value>A coordenada não é um número finito entre -100000 e 100000.</value>
+  </data>
+  <data name="UnknownComponent" xml:space="preserve">
+    <value>O componente "{0}" não existe.</value>
+  </data>
+  <data name="UnknownPin" xml:space="preserve">
+    <value>O componente "{0}" não tem o pino "{1}".</value>
   </data>
   <data name="StressName" xml:space="preserve">
     <value>Teste de 500 componentes</value>

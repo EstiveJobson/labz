@@ -81,12 +81,32 @@ public sealed class EditorSession
                     Schematic.Place(add.ComponentType, add.X, add.Y);
                     return [StateChangedEvent(add.Id)];
                 case MoveComponentCommand move:
+                    if (UnknownComponent(move.ComponentId) is { } unknownMove)
+                    {
+                        return [ErrorEvent(move.Id, BridgeKinds.InvalidAction, unknownMove)];
+                    }
+
                     Schematic.Move(move.ComponentId, move.X, move.Y);
                     return [StateChangedEvent(move.Id)];
                 case DeleteComponentCommand delete:
+                    if (UnknownComponent(delete.ComponentId) is { } unknownDelete)
+                    {
+                        return [ErrorEvent(delete.Id, BridgeKinds.InvalidAction, unknownDelete)];
+                    }
+
                     Schematic.Delete(delete.ComponentId);
                     return [StateChangedEvent(delete.Id)];
                 case ConnectPinsCommand connect:
+                    if (UnknownPin(connect.FromComponentId, connect.FromPin) is { } unknownFrom)
+                    {
+                        return [ErrorEvent(connect.Id, BridgeKinds.InvalidAction, unknownFrom)];
+                    }
+
+                    if (UnknownPin(connect.ToComponentId, connect.ToPin) is { } unknownTo)
+                    {
+                        return [ErrorEvent(connect.Id, BridgeKinds.InvalidAction, unknownTo)];
+                    }
+
                     Schematic.ConnectPins(
                         connect.FromComponentId,
                         connect.FromPin,
@@ -102,12 +122,50 @@ public sealed class EditorSession
                     throw new InvalidOperationException($"Unhandled bridge command '{command.GetType().Name}'.");
             }
         }
-        catch (Exception exception) when (exception is ArgumentException or CircuitSolverException)
+        catch (Exception exception)
         {
             before.Restore(Schematic.State);
-            var message = string.IsNullOrWhiteSpace(exception.Message) ? Strings.ActionFailed : exception.Message;
-            return [ErrorEvent(command.Id, BridgeKinds.InvalidAction, message)];
+            return [ErrorEvent(command.Id, BridgeKinds.InvalidAction, FailureMessage(exception))];
         }
+    }
+
+    private static string FailureMessage(Exception exception)
+    {
+        if (exception is CircuitSolverException && IsBridgeText(exception.Message))
+        {
+            return exception.Message;
+        }
+
+        if (exception is ArgumentException && IsBridgeText(exception.Message))
+        {
+            return exception.Message;
+        }
+
+        return Strings.ActionFailed;
+    }
+
+    private static bool IsBridgeText(string? message) =>
+        !string.IsNullOrWhiteSpace(message)
+        && !message.Contains("(Parameter", StringComparison.Ordinal)
+        && !message.Contains(".NET", StringComparison.Ordinal);
+
+    private string? UnknownComponent(string componentId) =>
+        Schematic.State.Find(componentId) is null ? Strings.UnknownComponent(componentId) : null;
+
+    private string? UnknownPin(string componentId, string pin)
+    {
+        if (UnknownComponent(componentId) is { } missing)
+        {
+            return missing;
+        }
+
+        var component = Schematic.State.Find(componentId);
+        if (component is null || !ComponentLibrary.Get(component.Type).Pins.Contains(pin, StringComparer.Ordinal))
+        {
+            return Strings.UnknownPin(componentId, pin);
+        }
+
+        return null;
     }
 
     public string StateChangedEvent(string? replyTo = null) =>

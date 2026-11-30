@@ -71,7 +71,9 @@ async function sample(current, action) {
   const overlay = current.locator('.fps-overlay');
   return {
     avg: Number(await overlay.getAttribute('data-fps-avg')),
-    min: Number(await overlay.getAttribute('data-fps-min')),
+    p5: Number(await overlay.getAttribute('data-fps-p5')),
+    atLeast30: Number(await overlay.getAttribute('data-fps-at-least-30')),
+    worstMs: Number(await overlay.getAttribute('data-fps-worst-ms')),
     text: await overlay.innerText(),
   };
 }

@@ -1,5 +1,7 @@
 import type { BridgeMessage, SolveResult, StateChanged } from '../bridge/generated/bridge';
+import strings from '../i18n/strings.pt-BR.json';
 import { edgesFromState, nodesFromState, type FlowEdge, type FlowNode } from './flowGraph';
+import { formatTemplate } from './stats';
 
 export interface EditorModel {
   committed: StateChanged['payload'] | null;
@@ -15,21 +17,23 @@ export function createModel(): EditorModel {
 
 export function applyHostMessage(model: EditorModel, message: BridgeMessage): EditorModel {
   switch (message.type) {
-    case 'stateChanged':
+    case 'stateChanged': {
+      const drawn = edgesFromState(message.payload);
       return {
         committed: message.payload,
         nodes: nodesFromState(message.payload),
-        edges: edgesFromState(message.payload),
+        edges: drawn.edges,
         solve: null,
-        notice: null,
+        notice: wireNotice(drawn.undrawnWireIds),
       };
+    }
     case 'solveResult':
       return { ...model, solve: message.payload };
     case 'error':
       return {
         ...model,
         nodes: model.committed ? nodesFromState(model.committed) : [],
-        edges: model.committed ? edgesFromState(model.committed) : [],
+        edges: model.committed ? edgesFromState(model.committed).edges : [],
         notice: message.payload.message,
       };
     case 'addComponent':
@@ -39,11 +43,18 @@ export function applyHostMessage(model: EditorModel, message: BridgeMessage): Ed
     case 'deleteWire':
     case 'requestSolve':
       return model;
-    default: {
-      const unexpected: never = message;
-      throw new Error(`Unexpected bridge message ${JSON.stringify(unexpected)}`);
-    }
+    default:
+      console.warn('Ignored bridge message', message);
+      return model;
   }
+}
+
+function wireNotice(undrawnWireIds: string[]): string | null {
+  if (undrawnWireIds.length === 0) {
+    return null;
+  }
+
+  return formatTemplate(strings.WebUndrawnWires, undrawnWireIds.join(', '));
 }
 
 export function previewDrag(model: EditorModel, id: string, x: number, y: number): EditorModel {

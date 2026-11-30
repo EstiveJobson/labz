@@ -18,7 +18,12 @@
     "messageId": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 200
+      "maxLength": 64
+    },
+    "coordinate": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
     },
     "componentType": {
       "enum": [
@@ -39,8 +44,8 @@
       "additionalProperties": false,
       "required": ["x", "y"],
       "properties": {
-        "x": { "type": "number" },
-        "y": { "type": "number" }
+        "x": { "$ref": "#/$defs/coordinate" },
+        "y": { "$ref": "#/$defs/coordinate" }
       }
     },
     "pinRef": {
@@ -48,8 +53,8 @@
       "additionalProperties": false,
       "required": ["componentId", "pin"],
       "properties": {
-        "componentId": { "type": "string", "minLength": 1 },
-        "pin": { "type": "string", "minLength": 1 }
+        "componentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "pin": { "type": "string", "minLength": 1, "maxLength": 64 }
       }
     },
     "addComponent": {
@@ -67,8 +72,8 @@
           "required": ["componentType", "x", "y"],
           "properties": {
             "componentType": { "$ref": "#/$defs/componentType" },
-            "x": { "type": "number" },
-            "y": { "type": "number" }
+            "x": { "$ref": "#/$defs/coordinate" },
+            "y": { "$ref": "#/$defs/coordinate" }
           }
         }
       }
@@ -87,9 +92,9 @@
           "additionalProperties": false,
           "required": ["componentId", "x", "y"],
           "properties": {
-            "componentId": { "type": "string", "minLength": 1 },
-            "x": { "type": "number" },
-            "y": { "type": "number" }
+            "componentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "x": { "$ref": "#/$defs/coordinate" },
+            "y": { "$ref": "#/$defs/coordinate" }
           }
         }
       }
@@ -108,7 +113,7 @@
           "additionalProperties": false,
           "required": ["componentId"],
           "properties": {
-            "componentId": { "type": "string", "minLength": 1 }
+            "componentId": { "type": "string", "minLength": 1, "maxLength": 64 }
           }
         }
       }
@@ -147,7 +152,7 @@
           "additionalProperties": false,
           "required": ["wireId"],
           "properties": {
-            "wireId": { "type": "string", "minLength": 1 }
+            "wireId": { "type": "string", "minLength": 1, "maxLength": 64 }
           }
         }
       }

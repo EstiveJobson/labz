@@ -13,7 +13,7 @@ import strings from '../i18n/strings.pt-BR.json';
 import { ComponentNode, type ComponentNodeData } from './ComponentNode';
 import { applyHostMessage, createModel, previewDrag, type EditorModel } from './editorModel';
 import { flowPosition, nodeHeight, nodeVoltageLabels, nodeWidth, readoutFor, type FlowNode } from './flowGraph';
-import { formatTemplate, percentile } from './stats';
+import { formatTemplate, summarizeFrames, summarizeLatency, type FrameSummary } from './stats';
 import { WireEdge } from './WireEdge';
 
 const nodeTypes = { component: ComponentNode };
@@ -45,7 +45,7 @@ function EditorCanvas() {
   const [armed, setArmed] = useState<ComponentType | null>(null);
   const [diagnostics, setDiagnostics] = useState(false);
   const [showFps, setShowFps] = useState(false);
-  const [fps, setFps] = useState<{ avg: number; min: number } | null>(null);
+  const [fps, setFps] = useState<FrameSummary | null>(null);
   const [latency, setLatency] = useState<string | null>(null);
   const [measuring, setMeasuring] = useState(false);
   const { screenToFlowPosition, fitView } = useReactFlow();
@@ -63,8 +63,7 @@ function EditorCanvas() {
       return undefined;
     }
 
-    let frames = 0;
-    let min = Number.POSITIVE_INFINITY;
+    const frameMs: number[] = [];
     let last = performance.now();
     let windowStart = last;
     let handle = 0;
@@ -72,13 +71,11 @@ function EditorCanvas() {
       const dt = now - last;
       last = now;
       if (dt > 0) {
-        min = Math.min(min, 1000 / dt);
+        frameMs.push(dt);
       }
-      frames += 1;
       if (now - windowStart >= 5000) {
-        setFps({ avg: frames / ((now - windowStart) / 1000), min: Number.isFinite(min) ? min : 0 });
-        frames = 0;
-        min = Number.POSITIVE_INFINITY;
+        setFps(summarizeFrames(frameMs, now - windowStart));
+        frameMs.length = 0;
         windowStart = now;
       }
       handle = requestAnimationFrame(tick);
@@ -231,8 +228,20 @@ function EditorCanvas() {
             </div>
           ) : null}
           {showFps && fps ? (
-            <div className="fps-overlay" data-fps-avg={fps.avg} data-fps-min={fps.min}>
-              {formatTemplate(strings.WebFpsReport, fps.avg.toFixed(0), fps.min.toFixed(0))}
+            <div
+              className="fps-overlay"
+              data-fps-avg={fps.avg}
+              data-fps-p5={fps.p5}
+              data-fps-at-least-30={fps.atLeast30}
+              data-fps-worst-ms={fps.worstMs}
+            >
+              {formatTemplate(
+                strings.WebFpsReport,
+                fps.avg.toFixed(0),
+                fps.p5.toFixed(0),
+                fps.atLeast30.toFixed(0),
+                fps.worstMs.toFixed(1),
+              )}
             </div>
           ) : null}
         </div>
@@ -280,6 +289,14 @@ function toFlowNode(node: FlowNode, model: EditorModel): Node<ComponentNodeData>
   };
 }
 
+function hostErrorText(error: unknown): string | null {
+  if (!error || typeof error !== 'object' || !('message' in error)) {
+    return null;
+  }
+
+  return typeof error.message === 'string' ? error.message : null;
+}
+
 async function measure(
   model: EditorModel,
   setLatency: (value: string) => void,
@@ -300,16 +317,18 @@ async function measure(
       await postCommand('moveComponent', { componentId: component.id, x, y: component.y });
       samples.push(performance.now() - started);
     }
+    const latency = summarizeLatency(samples);
     setLatency(
       formatTemplate(
         strings.WebLatencyReport,
-        percentile(samples, 50).toFixed(1),
-        percentile(samples, 95).toFixed(1),
-        Math.max(...samples).toFixed(1),
+        latency.avg.toFixed(1),
+        latency.p50.toFixed(1),
+        latency.p95.toFixed(1),
+        latency.max.toFixed(1),
       ),
     );
-  } catch {
-    setLatency(strings.WebNoComponent);
+  } catch (error) {
+    setLatency(hostErrorText(error) ?? strings.WebNoComponent);
   } finally {
     setMeasuring(false);
   }

@@ -92,18 +92,19 @@ public partial class WebEditorWindow : Window
             await browser.EnsureCoreWebView2Async();
             _browser = browser;
             browser.CoreWebView2.SetVirtualHostNameToFolderMapping(
-                "labz.app",
+                AppHost,
                 root,
                 CoreWebView2HostResourceAccessKind.Deny);
+            LockToAppOrigin(browser.CoreWebView2);
             browser.CoreWebView2.WebMessageReceived += OnWebMessage;
             browser.CoreWebView2.NavigationCompleted += (_, args) =>
             {
-                if (args.IsSuccess)
+                if (args.IsSuccess && IsAppOrigin(browser.CoreWebView2.Source))
                 {
                     Post([_dispatcher.Session.StateChangedEvent()]);
                 }
             };
-            browser.CoreWebView2.Navigate("https://labz.app/index.html");
+            browser.CoreWebView2.Navigate(AppOrigin);
         }
         catch (WebView2RuntimeNotFoundException)
         {
@@ -117,6 +118,11 @@ public partial class WebEditorWindow : Window
 
     private async void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
     {
+        if (!IsAppOrigin(args.Source))
+        {
+            return;
+        }
+
         string json;
         try
         {
@@ -134,7 +140,13 @@ public partial class WebEditorWindow : Window
         }
         catch (Exception)
         {
-            events = [EditorSession.ErrorEvent(null, BridgeKinds.InvalidAction, EditorSession.ActionFailedMessage)];
+            events =
+            [
+                EditorSession.ErrorEvent(
+                    BridgeReader.TryReadReplyId(json),
+                    BridgeKinds.InvalidAction,
+                    EditorSession.ActionFailedMessage),
+            ];
         }
 
         try
@@ -255,6 +267,43 @@ public partial class WebEditorWindow : Window
         {
             _browser.CoreWebView2.PostWebMessageAsJson(message);
         }
+    }
+
+    private const string AppHost = "labz.app";
+
+    private const string AppOrigin = "https://labz.app/index.html";
+
+    private static void LockToAppOrigin(CoreWebView2 core)
+    {
+        core.NavigationStarting += (_, args) =>
+        {
+            if (!IsAppOrigin(args.Uri))
+            {
+                args.Cancel = true;
+            }
+        };
+        core.NewWindowRequested += (_, args) =>
+        {
+            args.Handled = true;
+        };
+#if !DEBUG
+        core.Settings.AreDevToolsEnabled = false;
+        core.Settings.AreDefaultContextMenusEnabled = false;
+        core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+        core.Settings.IsPasswordAutosaveEnabled = false;
+        core.Settings.IsGeneralAutofillEnabled = false;
+#endif
+    }
+
+    private static bool IsAppOrigin(string? uri)
+    {
+        if (!Uri.TryCreate(uri, UriKind.Absolute, out var parsed))
+        {
+            return false;
+        }
+
+        return parsed.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase)
+            && parsed.Host.Equals(AppHost, StringComparison.OrdinalIgnoreCase);
     }
 
     private void ShowMessage(string message)
