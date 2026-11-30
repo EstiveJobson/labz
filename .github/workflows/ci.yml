@@ -17,6 +17,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # The web build has to finish before `dotnet build`. Labz.App.csproj copies
+      # web/dist into the app output only when that folder already exists.
+      - name: Web editor
+        working-directory: web
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: |
+          npm ci
+          npm run check:generated
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:

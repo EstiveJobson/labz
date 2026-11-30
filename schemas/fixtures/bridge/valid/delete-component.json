@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "deleteComponent",
+  "id": "cmd-delete",
+  "payload": {
+    "componentId": "R1"
+  }
+}

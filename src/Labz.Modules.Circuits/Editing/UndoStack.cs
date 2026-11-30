@@ -58,6 +58,8 @@ public sealed class UndoStack
 
     public int Count => _applied;
 
+    public int Stamp { get; private set; }
+
     public bool CanUndo => _applied > 0;
 
     public bool CanRedo => _applied < _commands.Count;
@@ -71,11 +73,23 @@ public sealed class UndoStack
 
         _commands.Add(command);
         _applied = _commands.Count;
+        Stamp++;
         while (_commands.Count > Capacity)
         {
             _commands.RemoveAt(0);
             _applied--;
         }
+    }
+
+    public void DiscardNewest()
+    {
+        if (_applied == 0)
+        {
+            return;
+        }
+
+        _applied--;
+        _commands.RemoveAt(_applied);
     }
 
     public ISchematicCommand? TryUndo()

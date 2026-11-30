@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "type": "stateChanged",
+  "id": "evt-state",
+  "replyTo": "cmd-add",
+  "payload": {
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "x": 100,
+        "y": 80,
+        "rotation": 0,
+        "label": "R1",
+        "params": [
+          { "name": "resistance", "display": "1 kΩ" },
+          { "name": "powerRating", "display": "0,25 W" }
+        ],
+        "pins": [
+          { "name": "1", "x": 60, "y": 80 },
+          { "name": "2", "x": 140, "y": 80 }
+        ]
+      }
+    ],
+    "wires": [
+      {
+        "id": "N1",
+        "netId": "N1",
+        "endpoints": [
+          { "componentId": "R1", "pin": "2" },
+          { "componentId": "V1", "pin": "+" }
+        ],
+        "points": [
+          { "x": 140, "y": 80 },
+          { "x": 200, "y": 80 }
+        ]
+      }
+    ],
+    "nets": [
+      {
+        "id": "N1",
+        "connections": [
+          { "componentId": "R1", "pin": "2" },
+          { "componentId": "V1", "pin": "+" }
+        ]
+      }
+    ],
+    "problems": []
+  }
+}

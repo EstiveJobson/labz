@@ -1,0 +1,47 @@
+[
+  {
+    "v": 1,
+    "type": "addComponent",
+    "id": "spk2-1",
+    "payload": { "componentType": "resistor", "x": 100, "y": 100 }
+  },
+  {
+    "v": 1,
+    "type": "addComponent",
+    "id": "spk2-2",
+    "payload": { "componentType": "resistor", "x": 300, "y": 100 }
+  },
+  {
+    "v": 1,
+    "type": "addComponent",
+    "id": "spk2-3",
+    "payload": { "componentType": "dc_voltage_source", "x": 100, "y": 260 }
+  },
+  {
+    "v": 1,
+    "type": "connectPins",
+    "id": "spk2-4",
+    "payload": {
+      "from": { "componentId": "R1", "pin": "2" },
+      "to": { "componentId": "R2", "pin": "1" }
+    }
+  },
+  {
+    "v": 1,
+    "type": "connectPins",
+    "id": "spk2-5",
+    "payload": {
+      "from": { "componentId": "R2", "pin": "2" },
+      "to": { "componentId": "V1", "pin": "+" }
+    }
+  },
+  {
+    "v": 1,
+    "type": "connectPins",
+    "id": "spk2-6",
+    "payload": {
+      "from": { "componentId": "V1", "pin": "-" },
+      "to": { "componentId": "R1", "pin": "1" }
+    }
+  }
+]

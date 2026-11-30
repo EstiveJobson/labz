@@ -1,0 +1,10 @@
+{
+  "v": 2,
+  "type": "addComponent",
+  "id": "cmd-bad-version",
+  "payload": {
+    "componentType": "resistor",
+    "x": 0,
+    "y": 0
+  }
+}

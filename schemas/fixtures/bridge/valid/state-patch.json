@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "type": "statePatch",
+  "id": "evt-patch",
+  "replyTo": "cmd-move",
+  "payload": {
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "x": 140,
+        "y": 80,
+        "rotation": 0,
+        "label": "R1",
+        "params": [{ "name": "resistance", "display": "1 kΩ" }],
+        "pins": [
+          { "name": "1", "x": 100, "y": 80 },
+          { "name": "2", "x": 180, "y": 80 }
+        ]
+      }
+    ]
+  }
+}

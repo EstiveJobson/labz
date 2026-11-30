@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://labz.dev/schemas/bridge.v1.json",
+  "title": "BridgeMessage",
+  "description": "LABZ editor bridge envelope v1. C# is the source of truth. The web only renders events and sends commands.",
+  "oneOf": [
+    { "$ref": "#/$defs/addComponent" },
+    { "$ref": "#/$defs/moveComponent" },
+    { "$ref": "#/$defs/deleteComponent" },
+    { "$ref": "#/$defs/connectPins" },
+    { "$ref": "#/$defs/deleteWire" },
+    { "$ref": "#/$defs/requestSolve" },
+    { "$ref": "#/$defs/stateChanged" },
+    { "$ref": "#/$defs/statePatch" },
+    { "$ref": "#/$defs/solveResult" },
+    { "$ref": "#/$defs/error" }
+  ],
+  "$defs": {
+    "messageId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "coordinate": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
+    },
+    "componentType": {
+      "enum": [
+        "resistor",
+        "capacitor",
+        "inductor",
+        "diode",
+        "led",
+        "dc_voltage_source",
+        "solar_panel",
+        "battery",
+        "switch",
+        "ground"
+      ]
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "$ref": "#/$defs/coordinate" },
+        "y": { "$ref": "#/$defs/coordinate" }
+      }
+    },
+    "pinRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["componentId", "pin"],
+      "properties": {
+        "componentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "pin": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "addComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "addComponent" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["componentType", "x", "y"],
+          "properties": {
+            "componentType": { "$ref": "#/$defs/componentType" },
+            "x": { "$ref": "#/$defs/coordinate" },
+            "y": { "$ref": "#/$defs/coordinate" }
+          }
+        }
+      }
+    },
+    "moveComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "moveComponent" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["componentId", "x", "y"],
+          "properties": {
+            "componentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "x": { "$ref": "#/$defs/coordinate" },
+            "y": { "$ref": "#/$defs/coordinate" }
+          }
+        }
+      }
+    },
+    "deleteComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "deleteComponent" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["componentId"],
+          "properties": {
+            "componentId": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        }
+      }
+    },
+    "connectPins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "connectPins" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "$ref": "#/$defs/pinRef" },
+            "to": { "$ref": "#/$defs/pinRef" }
+          }
+        }
+      }
+    },
+    "deleteWire": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "deleteWire" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wireId"],
+          "properties": {
+            "wireId": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        }
+      }
+    },
+    "requestSolve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "requestSolve" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "paramView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "display"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "display": { "type": "string" }
+      }
+    },
+    "pinView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "x", "y"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "componentView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "x", "y", "rotation", "label", "params", "pins"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/$defs/componentType" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "rotation": { "enum": [0, 90, 180, 270] },
+        "label": { "type": "string" },
+        "params": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/paramView" }
+        },
+        "pins": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pinView" }
+        }
+      }
+    },
+    "wireView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "netId", "endpoints", "points"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "netId": { "type": "string", "minLength": 1 },
+        "endpoints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pinRef" }
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/point" }
+        }
+      }
+    },
+    "netView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "connections"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "connections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pinRef" }
+        }
+      }
+    },
+    "problemView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message", "componentIds"],
+      "properties": {
+        "message": { "type": "string", "minLength": 1 },
+        "componentIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "stateChanged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "stateChanged" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["components", "wires", "nets", "problems"],
+          "properties": {
+            "components": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/componentView" }
+            },
+            "wires": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/wireView" }
+            },
+            "nets": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/netView" }
+            },
+            "problems": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/problemView" }
+            }
+          }
+        }
+      }
+    },
+    "statePatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "statePatch" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "components": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/componentView" }
+            },
+            "removedComponentIds": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "wires": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/wireView" }
+            },
+            "removedWireIds": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "nets": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/netView" }
+            },
+            "removedNetIds": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "problems": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/problemView" }
+            }
+          }
+        }
+      }
+    },
+    "quantityView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "value", "unit", "resultId", "display"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "value": { "type": "number" },
+        "unit": { "type": "string" },
+        "resultId": { "type": "string", "minLength": 1 },
+        "display": { "type": "string", "minLength": 1 }
+      }
+    },
+    "solveResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "solveResult" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nodes", "components"],
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/quantityView" }
+            },
+            "components": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/quantityView" }
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "error" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message", "code"],
+          "properties": {
+            "message": { "type": "string", "minLength": 1 },
+            "code": {
+              "enum": [
+                "malformed_json",
+                "unknown_type",
+                "wrong_version",
+                "schema_invalid",
+                "invalid_action"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "moveComponent",
+  "id": "cmd-move",
+  "payload": {
+    "componentId": "R1",
+    "x": 140,
+    "y": 80
+  }
+}

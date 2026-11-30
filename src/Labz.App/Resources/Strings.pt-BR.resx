@@ -162,4 +162,100 @@
   <data name="SaveFailed" xml:space="preserve">
     <value>Não foi possível salvar o projeto.</value>
   </data>
+  <data name="WebEditorButton" xml:space="preserve">
+    <value>Editor web (experimental)</value>
+  </data>
+  <data name="WebEditorTitle" xml:space="preserve">
+    <value>Editor web (experimental)</value>
+  </data>
+  <data name="WebEditorNotBuilt" xml:space="preserve">
+    <value>O editor web não está compilado. Na pasta web, rode npm run build.</value>
+  </data>
+  <data name="WebView2Missing" xml:space="preserve">
+    <value>O WebView2 Runtime não está instalado. No Windows 11 ele já vem com o sistema. No Windows 10, instale o runtime da Microsoft.</value>
+  </data>
+  <data name="WebEditorFailed" xml:space="preserve">
+    <value>Não foi possível abrir o editor web.</value>
+  </data>
+  <data name="OpenFailed" xml:space="preserve">
+    <value>Não foi possível abrir o projeto.</value>
+  </data>
+  <data name="WebFile" xml:space="preserve">
+    <value>Arquivo</value>
+  </data>
+  <data name="WebOpenCopy" xml:space="preserve">
+    <value>Abrir cópia do projeto atual</value>
+  </data>
+  <data name="WebGenerate500" xml:space="preserve">
+    <value>Gerar esquema de teste (500 componentes)</value>
+  </data>
+  <data name="WebCalculate" xml:space="preserve">
+    <value>Calcular</value>
+  </data>
+  <data name="WebDiagnostics" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="WebMeasureLatency" xml:space="preserve">
+    <value>Medir latência</value>
+  </data>
+  <data name="WebShowFps" xml:space="preserve">
+    <value>Mostrar quadros por segundo</value>
+  </data>
+  <data name="WebHideFps" xml:space="preserve">
+    <value>Ocultar quadros por segundo</value>
+  </data>
+  <data name="WebLatencyReport" xml:space="preserve">
+    <value>média {0} ms · p50 {1} ms · p95 {2} ms · máx {3} ms</value>
+  </data>
+  <data name="WebFpsReport" xml:space="preserve">
+    <value>média {0} fps · p5 {1} fps · {2}% ≥ 30 fps · pior quadro {3} ms</value>
+  </data>
+  <data name="WebCommandTimeout" xml:space="preserve">
+    <value>O editor não respondeu a tempo.</value>
+  </data>
+  <data name="WebMissingHost" xml:space="preserve">
+    <value>O editor web não está ligado ao programa.</value>
+  </data>
+  <data name="WebUndrawnWires" xml:space="preserve">
+    <value>Alguns fios não puderam ser desenhados: {0}.</value>
+  </data>
+  <data name="WebNoComponent" xml:space="preserve">
+    <value>Coloque um componente antes de medir.</value>
+  </data>
+  <data name="WebMeasuring" xml:space="preserve">
+    <value>Medindo…</value>
+  </data>
+  <data name="WebProblems" xml:space="preserve">
+    <value>Problemas</value>
+  </data>
+  <data name="TypeResistor" xml:space="preserve">
+    <value>Resistor</value>
+  </data>
+  <data name="TypeCapacitor" xml:space="preserve">
+    <value>Capacitor</value>
+  </data>
+  <data name="TypeInductor" xml:space="preserve">
+    <value>Indutor</value>
+  </data>
+  <data name="TypeDiode" xml:space="preserve">
+    <value>Diodo</value>
+  </data>
+  <data name="TypeLed" xml:space="preserve">
+    <value>LED</value>
+  </data>
+  <data name="TypeVoltageSource" xml:space="preserve">
+    <value>Fonte de tensão CC</value>
+  </data>
+  <data name="TypeSolarPanel" xml:space="preserve">
+    <value>Painel solar</value>
+  </data>
+  <data name="TypeBattery" xml:space="preserve">
+    <value>Bateria</value>
+  </data>
+  <data name="TypeSwitch" xml:space="preserve">
+    <value>Chave</value>
+  </data>
+  <data name="TypeGround" xml:space="preserve">
+    <value>Terra</value>
+  </data>
 </root>

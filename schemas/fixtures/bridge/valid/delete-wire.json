@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "deleteWire",
+  "id": "cmd-unwire",
+  "payload": {
+    "wireId": "N1"
+  }
+}

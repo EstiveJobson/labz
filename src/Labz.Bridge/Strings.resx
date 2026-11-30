@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BlankName" xml:space="preserve">
+    <value>Sem título</value>
+  </data>
+  <data name="MalformedJson" xml:space="preserve">
+    <value>A mensagem não é um JSON válido.</value>
+  </data>
+  <data name="UnknownType" xml:space="preserve">
+    <value>O tipo de mensagem "{0}" não faz parte do contrato.</value>
+  </data>
+  <data name="WrongVersion" xml:space="preserve">
+    <value>A versão {0} não é suportada. Use a versão 1 do contrato.</value>
+  </data>
+  <data name="WrongVersionType" xml:space="preserve">
+    <value>O campo v não é um número. Use o número 1.</value>
+  </data>
+  <data name="SchemaInvalid" xml:space="preserve">
+    <value>A mensagem não segue o contrato do editor.</value>
+  </data>
+  <data name="UnknownWire" xml:space="preserve">
+    <value>O fio "{0}" não existe.</value>
+  </data>
+  <data name="InboundEvent" xml:space="preserve">
+    <value>O editor só aceita comandos. "{0}" é um evento.</value>
+  </data>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>A ação não pôde ser aplicada.</value>
+  </data>
+  <data name="MessageTooLarge" xml:space="preserve">
+    <value>A mensagem não pode passar de 64 KB.</value>
+  </data>
+  <data name="CoordinateInvalid" xml:space="preserve">
+    <value>A coordenada não é um número finito entre -100000 e 100000.</value>
+  </data>
+  <data name="UnknownComponent" xml:space="preserve">
+    <value>O componente "{0}" não existe.</value>
+  </data>
+  <data name="UnknownPin" xml:space="preserve">
+    <value>O componente "{0}" não tem o pino "{1}".</value>
+  </data>
+  <data name="StressName" xml:space="preserve">
+    <value>Teste de 500 componentes</value>
+  </data>
+</root>

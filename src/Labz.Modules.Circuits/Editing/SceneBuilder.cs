@@ -60,14 +60,44 @@ public static class SceneBuilder
             }
         }
 
-        return new CanvasScene(symbols, Route(state, pins), labels);
+        return new CanvasScene(symbols, Route(state, pins, null), labels);
     }
 
-    private static List<SceneWire> Route(SchematicState state, IReadOnlyDictionary<string, CanvasPoint> pins)
+    public static IReadOnlyList<SceneWire> WiresTouching(SchematicState state, string componentId)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrEmpty(componentId);
+        var pins = new Dictionary<string, CanvasPoint>(StringComparer.Ordinal);
+        foreach (var component in state.Components)
+        {
+            if (!ComponentLibrary.TryGet(component.Type, out var definition) || definition is null)
+            {
+                continue;
+            }
+
+            foreach (var pin in definition.Symbol.Pins)
+            {
+                pins[component.Id + "." + pin.Name] =
+                    SymbolTransform.ToWorld(pin.Local, component.X, component.Y, component.Rotation);
+            }
+        }
+
+        return Route(state, pins, componentId);
+    }
+
+    private static List<SceneWire> Route(
+        SchematicState state,
+        IReadOnlyDictionary<string, CanvasPoint> pins,
+        string? onlyComponentId)
     {
         var wires = new List<SceneWire>();
         foreach (var net in state.Nets)
         {
+            if (onlyComponentId is not null && !Touches(net, onlyComponentId))
+            {
+                continue;
+            }
+
             var located = new List<(PinRef Pin, CanvasPoint Point)>();
             foreach (var connection in net.Connections)
             {
@@ -118,6 +148,19 @@ public static class SceneBuilder
         }
 
         return wires;
+    }
+
+    private static bool Touches(SchematicNet net, string componentId)
+    {
+        foreach (var connection in net.Connections)
+        {
+            if (string.Equals(connection.ComponentId, componentId, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static double Median(IEnumerable<double> values)

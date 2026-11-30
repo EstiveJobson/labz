@@ -6,14 +6,14 @@ using FluentAssertions;
 namespace Labz.Architecture.Tests;
 
 /// <summary>
-/// CORE-7: core and module assemblies must not reference WPF or System.Windows.
-/// Projects are discovered under src (Labz.Core.* and Labz.Modules.*), not listed by name.
+/// CORE-7: core, module, and bridge assemblies must not reference WPF or System.Windows.
+/// Projects are discovered under src (Labz.Core.*, Labz.Modules.*, and Labz.Bridge), not listed by name.
 /// Compiled references are read from each project's build output and followed recursively,
 /// so a WPF reference that arrives through an imported props file or a dependency dll is caught.
 /// </summary>
 public class CoreWpfBoundaryTests
 {
-    private const int MinimumCoreProjectCount = 5;
+    private const int MinimumCoreProjectCount = 6;
 
     private static readonly string[] ForbiddenAssemblyNames =
     [
@@ -36,8 +36,10 @@ public class CoreWpfBoundaryTests
             "Labz.Core.Project",
             "Labz.Core.Units",
         ],
+        ["Labz.Bridge"] = ["Labz.Modules.Circuits"],
         ["Labz.App"] =
         [
+            "Labz.Bridge",
             "Labz.Core.Drawing",
             "Labz.Core.Engine",
             "Labz.Core.Project",
@@ -155,6 +157,104 @@ public class CoreWpfBoundaryTests
         }
     }
 
+    [Fact]
+    public void Core_module_and_bridge_do_not_reference_webview2()
+    {
+        var projects = DiscoverCoreProjects();
+        projects.Select(project => project.Name).Should().Contain("Labz.Bridge");
+
+        var configuration = BuildConfiguration();
+        var violations = new List<string>();
+        foreach (var project in projects)
+        {
+            if (File.ReadAllText(project.ProjectPath).Contains("Microsoft.Web.WebView2", StringComparison.Ordinal))
+            {
+                violations.Add($"{project.Name}: csproj mentions Microsoft.Web.WebView2");
+            }
+
+            var builtAssemblies = FindBuiltAssemblies(project, configuration);
+            if (builtAssemblies.Count == 0)
+            {
+                violations.Add($"{project.Name}: no built assembly under bin/{configuration}.");
+                continue;
+            }
+
+            foreach (var assemblyPath in builtAssemblies)
+            {
+                AddCompiledReferenceViolations(
+                    project.Name,
+                    assemblyPath,
+                    violations,
+                    referenceName => referenceName.StartsWith("Microsoft.Web.WebView2", StringComparison.Ordinal));
+            }
+        }
+
+        violations.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void App_copies_the_web_build_into_its_output()
+    {
+        var root = FindRepoRoot();
+        var projectPath = Path.Combine(root, "src", "Labz.App", "Labz.App.csproj");
+        var project = File.ReadAllText(projectPath);
+        project.Should().Contain("web\\dist\\**\\*");
+        project.Should().Contain("CopyToOutputDirectory");
+        project.Should().Contain("Link=\"web\\%(RecursiveDir)%(Filename)%(Extension)\"");
+
+        var distIndex = Path.Combine(root, "web", "dist", "index.html");
+        var ci = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CI"));
+        if (!File.Exists(distIndex))
+        {
+            // Labz.App.csproj copies web/dist only when that index.html already exists.
+            // A fresh clone that has not built the web app has nothing to copy.
+            // CI runs npm run build first, so a missing dist there means the check never ran.
+            ci.Should().BeFalse("CI builds web/dist before dotnet test, so the copied index.html can be compared");
+            return;
+        }
+
+        var built = Directory
+            .EnumerateFiles(Path.Combine(root, "src", "Labz.App", "bin", BuildConfiguration()), "Labz.App.dll", SearchOption.AllDirectories)
+            .Where(path => !ContainsPathSegment(path, "ref"))
+            .ToArray();
+        built.Should().NotBeEmpty("the app must be built before this check, the same way CORE-7 inspects compiled references");
+
+        var distText = File.ReadAllText(distIndex);
+        foreach (var dll in built)
+        {
+            var output = Path.GetDirectoryName(dll);
+            output.Should().NotBeNull();
+            var copied = Path.Combine(output!, "web", "index.html");
+            File.Exists(copied).Should().BeTrue("Labz.App.csproj copies web/dist/index.html into the output web folder");
+            File.ReadAllText(copied).Should().Be(distText);
+        }
+    }
+
+    [Fact]
+    public void Web_editor_host_locks_the_page_to_the_labz_origin()
+    {
+        var root = FindRepoRoot();
+        var window = File.ReadAllText(Path.Combine(root, "src", "Labz.App", "Views", "WebEditorWindow.xaml.cs"));
+        window.Should().Contain("NavigationStarting");
+        window.Should().Contain("NewWindowRequested");
+        window.Should().Contain("args.Handled = true");
+        window.Should().Contain("AreDevToolsEnabled = false");
+        window.Should().Contain("AreDefaultContextMenusEnabled = false");
+        window.Should().Contain("AreBrowserAcceleratorKeysEnabled = false");
+        window.Should().Contain("IsPasswordAutosaveEnabled = false");
+        window.Should().Contain("IsGeneralAutofillEnabled = false");
+        window.Should().Contain("#if !DEBUG");
+        window.Should().Contain("IsAppOrigin");
+        window.Should().NotContain("Alert(exception.Message)");
+        window.Should().Contain("OpenFailed");
+
+        var page = File.ReadAllText(Path.Combine(root, "web", "index.html"));
+        page.Should().Contain("Content-Security-Policy");
+        page.Should().Contain("default-src 'self'");
+        page.Should().NotContain("http://");
+        page.Should().NotContain("https://");
+    }
+
     private readonly record struct DiscoveredProject(string Name, string ProjectPath);
 
     private readonly record struct AssemblyManifest(string Name, IReadOnlyList<string> References);
@@ -167,7 +267,8 @@ public class CoreWpfBoundaryTests
             .Where(path => !ContainsPathSegment(path, "bin") && !ContainsPathSegment(path, "obj"))
             .Select(path => new DiscoveredProject(Path.GetFileNameWithoutExtension(path) ?? string.Empty, path))
             .Where(project => project.Name.StartsWith("Labz.Core.", StringComparison.Ordinal)
-                || project.Name.StartsWith("Labz.Modules.", StringComparison.Ordinal))
+                || project.Name.StartsWith("Labz.Modules.", StringComparison.Ordinal)
+                || project.Name.Equals("Labz.Bridge", StringComparison.Ordinal))
             .OrderBy(project => project.Name, StringComparer.Ordinal)
             .ToArray();
     }
@@ -192,7 +293,11 @@ public class CoreWpfBoundaryTests
             .ToArray();
     }
 
-    private static void AddCompiledReferenceViolations(string projectName, string assemblyPath, List<string> violations)
+    private static void AddCompiledReferenceViolations(
+        string projectName,
+        string assemblyPath,
+        List<string> violations,
+        Func<string, bool>? forbidden = null)
     {
         var outputDirectory = Path.GetDirectoryName(assemblyPath);
         if (outputDirectory is null)
@@ -232,9 +337,10 @@ public class CoreWpfBoundaryTests
                 continue;
             }
 
+            var isForbidden = forbidden ?? IsForbiddenAssembly;
             foreach (var referenceName in manifest.References)
             {
-                if (IsForbiddenAssembly(referenceName))
+                if (isForbidden(referenceName))
                 {
                     violations.Add(name.Equals(rootManifest.Name, StringComparison.Ordinal)
                         ? $"{projectName} references {referenceName}"

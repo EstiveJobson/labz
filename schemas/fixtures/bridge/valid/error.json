@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "error",
+  "id": "evt-error",
+  "replyTo": "cmd-move",
+  "payload": {
+    "message": "A rede \"?\" cita o componente desconhecido \"R9\".",
+    "code": "invalid_action"
+  }
+}

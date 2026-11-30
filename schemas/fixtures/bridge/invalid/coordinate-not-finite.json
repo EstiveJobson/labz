@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "addComponent",
+  "id": "cmd-infinite",
+  "payload": {
+    "componentType": "resistor",
+    "x": 1e400,
+    "y": 0
+  }
+}

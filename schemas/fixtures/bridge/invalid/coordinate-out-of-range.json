@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "addComponent",
+  "id": "cmd-range",
+  "payload": {
+    "componentType": "resistor",
+    "x": 1e300,
+    "y": 0
+  }
+}
