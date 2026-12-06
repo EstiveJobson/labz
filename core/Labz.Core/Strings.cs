@@ -36,6 +36,29 @@ internal static class Strings
     // Engine
     public static string SingularSystem() => Format(nameof(SingularSystem));
 
+    // Project file
+    public static string ProjectNewerVersion() => Format(nameof(ProjectNewerVersion));
+
+    public static string ProjectOlderVersion() => Format(nameof(ProjectOlderVersion));
+
+    public static string ProjectInvalidFile() => Format(nameof(ProjectInvalidFile));
+
+    public static string ProjectDuplicateComponent(string id) => Format(nameof(ProjectDuplicateComponent), id);
+
+    public static string ProjectDuplicateNet(string id) => Format(nameof(ProjectDuplicateNet), id);
+
+    public static string ProjectUnknownComponent(string net, string component) => Format(nameof(ProjectUnknownComponent), net, component);
+
+    public static string ProjectUnknownPin(string component, string pin) => Format(nameof(ProjectUnknownPin), component, pin);
+
+    public static string ProjectPinConnectedTwice(string component, string pin) => Format(nameof(ProjectPinConnectedTwice), component, pin);
+
+    public static string ProjectNonFiniteNumber() => Format(nameof(ProjectNonFiniteNumber));
+
+    public static string ProjectRotationStep() => Format(nameof(ProjectRotationStep));
+
+    public static string ProjectUsageHours() => Format(nameof(ProjectUsageHours));
+
     internal static string Format(string name, params object[] args)
     {
         var template = Resources.GetString(name, CultureInfo.InvariantCulture)

@@ -81,4 +81,38 @@
   <data name="SingularSystem" xml:space="preserve">
     <value>O sistema de equações do circuito não tem solução única.</value>
   </data>
+  <!-- Project file -->
+  <data name="ProjectNewerVersion" xml:space="preserve">
+    <value>Este projeto foi criado por uma versão mais nova do LABZ e não pode ser aberto.</value>
+  </data>
+  <data name="ProjectOlderVersion" xml:space="preserve">
+    <value>Este projeto usa uma versão antiga do formato que o LABZ não sabe converter.</value>
+  </data>
+  <data name="ProjectInvalidFile" xml:space="preserve">
+    <value>O arquivo do projeto não é válido.</value>
+  </data>
+  <data name="ProjectDuplicateComponent" xml:space="preserve">
+    <value>O projeto repete o componente "{0}".</value>
+  </data>
+  <data name="ProjectDuplicateNet" xml:space="preserve">
+    <value>O projeto repete a rede "{0}".</value>
+  </data>
+  <data name="ProjectUnknownComponent" xml:space="preserve">
+    <value>A rede "{0}" cita o componente desconhecido "{1}".</value>
+  </data>
+  <data name="ProjectUnknownPin" xml:space="preserve">
+    <value>O componente "{0}" não tem o pino "{1}".</value>
+  </data>
+  <data name="ProjectPinConnectedTwice" xml:space="preserve">
+    <value>O pino "{0}.{1}" está ligado mais de uma vez.</value>
+  </data>
+  <data name="ProjectNonFiniteNumber" xml:space="preserve">
+    <value>O arquivo do projeto contém um número que não é finito.</value>
+  </data>
+  <data name="ProjectRotationStep" xml:space="preserve">
+    <value>A rotação de um componente deve ser 0, 90, 180 ou 270 graus.</value>
+  </data>
+  <data name="ProjectUsageHours" xml:space="preserve">
+    <value>As horas por dia devem ser um número entre 0 e 24.</value>
+  </data>
 </root>
