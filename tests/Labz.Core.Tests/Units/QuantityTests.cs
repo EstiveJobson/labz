@@ -129,6 +129,55 @@ public class QuantityTests
     }
 
     [Theory]
+    [InlineData(1e30, "1,000E+30 Ω")]
+    [InlineData(1e-20, "1,000E-20 Ω")]
+    [InlineData(-2.5e18, "-2,500E+18 Ω")]
+    [InlineData(4.9406564584124654E-324, "4,941E-324 Ω")]
+    public void Values_outside_the_prefix_range_use_scientific_notation_with_a_comma(double ohms, string text)
+    {
+        var formatted = QuantityFormatter.Format(new Quantity(ohms, Dimension.Resistance));
+        Assert.Equal(text, formatted);
+        Assert.Contains(',', formatted);
+    }
+
+    [Fact]
+    public void Double_epsilon_is_scientific_with_a_comma()
+    {
+        var formatted = QuantityFormatter.Format(new Quantity(double.Epsilon, Dimension.Resistance));
+        Assert.Equal("4,941E-324 Ω", formatted);
+        Assert.Contains(',', formatted);
+    }
+
+    [Fact]
+    public void The_prefix_range_edges_still_use_prefixes()
+    {
+        Assert.Equal("999,9 TΩ", QuantityFormatter.Format(new Quantity(999.9e12, Dimension.Resistance)));
+        Assert.Equal("1 pΩ", QuantityFormatter.Format(new Quantity(1e-12, Dimension.Resistance)));
+    }
+
+    [Theory]
+    [InlineData(1e30, "1,000E+30")]
+    [InlineData(-1e-20, "-1,000E-20")]
+    [InlineData(1.5, "1,5")]
+    public void Bare_values_use_the_same_scientific_fallback(double value, string text)
+    {
+        // Power squared has no named unit, so it takes the bare (G) path.
+        var formatted = QuantityFormatter.Format(new Quantity(value, Dimension.Power * Dimension.Power));
+        Assert.Equal(text, formatted);
+        Assert.Contains(',', formatted);
+    }
+
+    [Theory]
+    [InlineData(1e30)]
+    [InlineData(1e-20)]
+    public void Scientific_text_parses_back(double value)
+    {
+        var quantity = new Quantity(value, Dimension.Resistance);
+        var parsed = QuantityParser.Parse(QuantityFormatter.Format(quantity), Dimension.Resistance);
+        Assert.True(Math.Abs(parsed.Value - value) / value < 5e-4);
+    }
+
+    [Theory]
     [InlineData(1500)]
     [InlineData(4700)]
     [InlineData(0.0198675)]
