@@ -1,0 +1,50 @@
+name: Attribution guard
+
+# Fails when a commit message or the pull request body carries a Co-authored-by trailer or an
+# AI tool attribution. It also runs when the pull request text is edited.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  attribution:
+    name: No AI attribution
+    runs-on: windows-2025
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+
+      - name: Check pull request commits and body
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/attribution-guard/check-attribution.mjs --range "$BASE_SHA..$HEAD_SHA"
+
+      - name: Check pushed commits
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          if [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            node tools/attribution-guard/check-attribution.mjs --range "$AFTER_SHA~1..$AFTER_SHA"
+          else
+            node tools/attribution-guard/check-attribution.mjs --range "$BEFORE_SHA..$AFTER_SHA"
+          fi
