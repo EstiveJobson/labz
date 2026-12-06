@@ -204,4 +204,43 @@
   <data name="Choice_closed" xml:space="preserve">
     <value>fechada</value>
   </data>
+  <data name="EditUnknownType" xml:space="preserve">
+    <value>O tipo de componente "{0}" não existe na biblioteca.</value>
+  </data>
+  <data name="EditNoComponent" xml:space="preserve">
+    <value>O componente {0} não existe mais.</value>
+  </data>
+  <data name="EditNoParameter" xml:space="preserve">
+    <value>O componente {0} não tem o parâmetro "{1}".</value>
+  </data>
+  <data name="EditNoPin" xml:space="preserve">
+    <value>O componente {0} não tem o pino "{1}".</value>
+  </data>
+  <data name="EditSamePin" xml:space="preserve">
+    <value>Escolha dois pinos diferentes para ligar.</value>
+  </data>
+  <data name="EditAlreadyConnected" xml:space="preserve">
+    <value>Esses pinos já estão ligados.</value>
+  </data>
+  <data name="EditNoWire" xml:space="preserve">
+    <value>Esse fio não existe mais.</value>
+  </data>
+  <data name="EditNoUsageTarget" xml:space="preserve">
+    <value>{0} não é a carga nem um painel solar do circuito.</value>
+  </data>
+  <data name="EditBadHours" xml:space="preserve">
+    <value>Não foi possível ler as horas: {0}</value>
+  </data>
+  <data name="EditHoursRange" xml:space="preserve">
+    <value>As horas por dia devem ficar entre 0 h e 24 h.</value>
+  </data>
+  <data name="EditNothingToUndo" xml:space="preserve">
+    <value>Não há nada para desfazer.</value>
+  </data>
+  <data name="EditNothingToRedo" xml:space="preserve">
+    <value>Não há nada para refazer.</value>
+  </data>
+  <data name="EditTooManyComponents" xml:space="preserve">
+    <value>O esquema já tem o máximo de {0} componentes.</value>
+  </data>
 </root>
