@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LABZ · Problemas de validação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#0A1020}
+.m{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8B98AE;margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid #6EA8FF;outline-offset:2px}
+.s{fill:none;stroke:#C9D3E3;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.w{fill:none;stroke:#8FA0BA;stroke-width:1.5}
+.t{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:#E7ECF3}
+.tv{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:#8B98AE}
+.bn{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;font-weight:700;fill:#0A1020}
+.pb{display:grid;grid-template-columns:22px 1fr;gap:4px 12px;padding:12px 14px;border-radius:10px;border:1px solid rgba(200,212,232,.08);background:#111A2E;text-align:left;width:100%}
+.no{width:20px;height:20px;border-radius:5px;background:#FF7A7A;color:#0A1020;display:grid;place-items:center;font-size:11px;font-weight:700}
+.chip{display:inline-flex;height:20px;padding:0 7px;align-items:center;border-radius:5px;border:1px solid rgba(200,212,232,.16);font-size:11px;color:#AEB9CB}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; display: flex; flex-direction: column; background: #0A1020; color: #E7ECF3; font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
+
+<header style="height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: linear-gradient(180deg,#131D33,#0E1729); border-bottom: 1px solid rgba(200,212,232,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.05)">
+  <span class="m" style="font-weight: 700; letter-spacing: .2em; color: #C9D3E3">LABZ</span>
+  <div style="width: 1px; height: 24px; background: rgba(200,212,232,.12)"></div>
+  <div style="display: flex; flex-direction: column">
+    <span style="font-size: 13.5px; font-weight: 600">Meu primeiro circuito</span>
+    <span style="font-size: 11.5px; color: #AEB9CB; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; border: 1.5px solid #AEB9CB; box-sizing: border-box"></span>Alterações não salvas</span>
+  </div>
+  <div style="flex: 1"></div>
+  <span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 8px; background: #2A1620; border: 1px solid rgba(255,122,122,.40); color: #FF9A9A; font-size: 12.5px"><svg width="12" height="12" viewBox="0 0 11 11" aria-hidden="true"><path d="M3.5 1h4L10 3.5v4L7.5 10h-4L1 7.5v-4Z" fill="none" stroke="#FF7A7A" stroke-width="1.3"/><path d="M5.5 3.2v2.8M5.5 7.6v.1" stroke="#FF7A7A" stroke-width="1.4" stroke-linecap="round"/></svg>4 problemas · cálculo suspenso</span>
+</header>
+
+<div style="flex: 1; display: flex; min-height: 0">
+  <main aria-label="Esquema" style="flex: 1; position: relative; overflow: hidden; background-color: #0B1222; background-image: radial-gradient(circle, rgba(174,185,203,.18) 1px, transparent 1.3px); background-size: 20px 20px; background-position: -10px -10px">
+    <svg width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="Esquema com quatro problemas marcados" style="position: absolute; left: 40px; top: 60px">
+      <path class="w" d="M160 200V140H520M160 140H80V160M80 240V320H160M160 280V360H360V300M360 140V220"/>
+      <path d="M160 200V140H80V160M80 240V320H160V280" fill="none" stroke="#FF7A7A" stroke-width="2"/>
+      <path class="w" d="M560 300V360H720V300"/>
+      <g fill="#8FA0BA"><circle cx="160" cy="140" r="3"/><circle cx="360" cy="140" r="3"/><circle cx="160" cy="320" r="3"/><circle cx="160" cy="360" r="3"/></g>
+      <g transform="translate(160 200) rotate(90)"><path class="s" d="M0 0H32M48 0H80M32-12V12M42-12V12"/><path class="s" d="M37-6V6M47-6V6" stroke-width="3"/><path class="s" d="M22-18h6M25-21v6"/></g>
+      <text class="t" x="180" y="236">BAT1</text><text class="tv" x="180" y="250">12 V</text>
+      <g transform="translate(80 160) rotate(90)"><path class="s" d="M0 0H24M56 0H80M26 0H54"/><circle cx="24" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><circle cx="56" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/></g>
+      <text class="t" x="64" y="196" text-anchor="end">S3</text><text class="tv" x="64" y="210" text-anchor="end">fechada</text>
+      <rect x="60" y="126" width="128" height="208" rx="8" fill="rgba(255,122,122,.05)" stroke="#FF7A7A" stroke-width="1.5"/>
+      <g transform="translate(160 360)"><path class="s" d="M0 0V12M-14 12H14M-9 18H9M-4 24H4"/></g>
+      <g transform="translate(360 140) rotate(90)"><path class="s" d="M0 0H22M58 0H80"/><rect class="s" x="22" y="-7" width="36" height="14" rx="1.5"/></g>
+      <g transform="translate(360 220) rotate(90)"><path class="s" d="M0 0H30M50 0H80M50-10V10M30-10L50 0L30 10Z"/><path class="s" d="M38-14l6-6M44-20h-3M44-20v3M46-12l6-6M52-18h-3M52-18v3"/></g>
+      <text class="t" x="376" y="174">R2</text><text class="m" x="376" y="188" style="font-size:11px;fill:#FF9A9A">0,5 mΩ</text>
+      <text class="tv" x="388" y="264">L1</text>
+      <rect x="346" y="148" width="86" height="56" rx="6" fill="none" stroke="#FF7A7A" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <g transform="translate(520 140)"><path class="s" d="M0 0H22M58 0H80"/><rect class="s" x="22" y="-7" width="36" height="14" rx="1.5"/></g>
+      <text class="t" x="560" y="122" text-anchor="middle">R1</text><text class="tv" x="560" y="162" text-anchor="middle">1 kΩ</text>
+      <circle cx="600" cy="140" r="5" fill="#0B1222" stroke="#FF7A7A" stroke-width="1.5"/>
+      <g transform="translate(560 300)"><path class="s" d="M0 0H36M44 0H80M36-12V12M44-12V12"/></g>
+      <g transform="translate(640 300)"><path class="s" d="M0 0H16a6 6 0 0112 0a6 6 0 0112 0a6 6 0 0112 0a6 6 0 0112 0H80"/></g>
+      <text class="t" x="600" y="280" text-anchor="middle">C1</text><text class="t" x="680" y="284" text-anchor="middle">IND1</text>
+      <rect x="548" y="262" width="184" height="110" rx="8" fill="none" stroke="#FF7A7A" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <g><rect x="176" y="116" width="20" height="20" rx="5" fill="#FF7A7A"/><text class="bn" x="186" y="130" text-anchor="middle">1</text></g>
+      <g><rect x="610" y="120" width="20" height="20" rx="5" fill="#FF7A7A"/><text class="bn" x="620" y="134" text-anchor="middle">2</text></g>
+      <g><rect x="422" y="138" width="20" height="20" rx="5" fill="#FF7A7A"/><text class="bn" x="432" y="152" text-anchor="middle">3</text></g>
+      <g><rect x="722" y="252" width="20" height="20" rx="5" fill="#FF7A7A"/><text class="bn" x="732" y="266" text-anchor="middle">4</text></g>
+    </svg>
+    <div style="position: absolute; left: 16px; bottom: 16px; right: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: rgba(14,23,41,.94); border: 1px solid rgba(200,212,232,.10); font-size: 12.5px; color: #AEB9CB">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#AEB9CB" stroke-width="1.3"/><path d="M8 4.5V8.5" stroke="#AEB9CB" stroke-width="1.5" stroke-linecap="round"/><path d="M8 11v.1" stroke="#AEB9CB" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Resultados suspensos. Os últimos valores somem em vez de ficar desatualizados na tela.
+    </div>
+  </main>
+
+  <aside aria-label="Problemas" style="flex: 0 0 420px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #0E1729; border-left: 1px solid rgba(200,212,232,.08)">
+    <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Problemas</h2><span class="m" style="color: #8B98AE; font-size: 12px">4 bloqueiam o cálculo</span></div>
+    <button class="pb" aria-current="true" style="border-color: #FF7A7A; background: #1F1724; box-shadow: inset 0 1px 0 rgba(255,255,255,.04)"><span class="no m">1</span><span style="line-height: 1.45">A fonte BAT1 está em curto: seus terminais estão ligados sem resistência.</span><span></span><span style="display: flex; gap: 6px; align-items: center; margin-top: 4px"><span class="chip m">BAT1</span><span class="chip m">S3</span><span style="margin-left: auto; font-size: 11.5px; color: #AEB9CB">Enter mostra no esquema</span></span></button>
+    <button class="pb"><span class="no m">2</span><span style="line-height: 1.45">O pino R1.2 não está ligado.</span><span></span><span style="display: flex; gap: 6px; margin-top: 4px"><span class="chip m">R1</span></span></button>
+    <button class="pb"><span class="no m">3</span><span style="line-height: 1.45">R2.resistência = 0,5 mΩ está fora da faixa permitida (de 1 mΩ a 1 TΩ).</span><span></span><span style="display: flex; gap: 6px; margin-top: 4px"><span class="chip m">R2</span></span></button>
+    <button class="pb"><span class="no m">4</span><span style="line-height: 1.45">Os componentes C1, IND1 não têm ligação com o terra.</span><span></span><span style="display: flex; gap: 6px; margin-top: 4px"><span class="chip m">C1</span><span class="chip m">IND1</span></span></button>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <p class="lbl">Problema do circuito inteiro</p>
+      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #2A1620; border: 1px solid rgba(255,122,122,.40); line-height: 1.45"><svg width="16" height="16" viewBox="0 0 11 11" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M3.5 1h4L10 3.5v4L7.5 10h-4L1 7.5v-4Z" fill="none" stroke="#FF7A7A" stroke-width="1.1"/><path d="M5.5 3.2v2.8M5.5 7.6v.1" stroke="#FF7A7A" stroke-width="1.2" stroke-linecap="round"/></svg>O circuito não tem terra. Ligue um componente Terra ao circuito.</div>
+      <p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: #8B98AE">Sem componente para marcar: aparece como faixa no topo do canvas e no início desta lista.</p>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
