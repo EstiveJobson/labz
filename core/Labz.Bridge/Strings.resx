@@ -151,4 +151,22 @@
   <data name="BalanceOpen" xml:space="preserve">
     <value>Balanço de potência não fecha</value>
   </data>
+  <data name="FilesUnavailable" xml:space="preserve">
+    <value>Abrir e salvar arquivos não está disponível aqui.</value>
+  </data>
+  <data name="OpenUnreadable" xml:space="preserve">
+    <value>Não foi possível ler o arquivo {0}.</value>
+  </data>
+  <data name="OpenFailed" xml:space="preserve">
+    <value>Não foi possível abrir {0}. {1}</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar {0}. Verifique se a pasta existe e se você pode gravar nela.</value>
+  </data>
+  <data name="AutosaveBadText" xml:space="preserve">
+    <value>Não foi possível ler o intervalo: {0}</value>
+  </data>
+  <data name="AutosaveRange" xml:space="preserve">
+    <value>O intervalo do salvamento automático deve ser um número inteiro de 1 a 60 minutos.</value>
+  </data>
 </root>

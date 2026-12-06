@@ -169,6 +169,14 @@ public sealed class BridgeSession
             problemsChanged ? problems : null);
     }
 
+    /// <summary>A patch with only the document view, after a save or a settings change.</summary>
+    internal StatePatchPayload DocumentPatch()
+    {
+        Revision++;
+        _document = Document();
+        return new StatePatchPayload(Revision, Document: _document);
+    }
+
     internal DocumentView Document()
     {
         var name = string.IsNullOrWhiteSpace(Project.Name) ? Strings.UntitledProject : Project.Name;

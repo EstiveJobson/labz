@@ -224,7 +224,7 @@ public class BridgeContractTests
     [Fact]
     public void An_unexpected_exception_becomes_an_error_event()
     {
-        var dispatcher = new BridgeDispatcher(null, (_, _, _) => throw new InvalidOperationException("boom"));
+        var dispatcher = new BridgeDispatcher(new BridgeOptions { FaultInjection = (_, _, _) => throw new InvalidOperationException("boom") });
 
         var reply = Assert.Single(dispatcher.Handle("""{ "v": 1, "type": "ping", "id": "web-9", "payload": {} }"""));
 

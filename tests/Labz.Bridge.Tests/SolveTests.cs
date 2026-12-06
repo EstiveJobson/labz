@@ -121,7 +121,7 @@ public sealed class SolveTests
     public async Task An_edit_on_ref1_publishes_new_results_within_a_second()
     {
         var events = new Events();
-        var dispatcher = new BridgeDispatcher(null, events.Add);
+        var dispatcher = new BridgeDispatcher(new BridgeOptions { Publish = events.Add });
         Assert.Single(dispatcher.Handle(Command("openProject", """{ "example": "REF-1" }""")));
         await events.WaitFor(MessageTypes.SolveResult, dispatcher.Session.Revision, TimeSpan.FromSeconds(10));
 
@@ -143,12 +143,13 @@ public sealed class SolveTests
         var events = new Events();
         using var started = new ManualResetEventSlim();
         var module = new CircuitsModule();
-        var dispatcher = new BridgeDispatcher(null, null, events.Add, TimeSpan.Zero, (model, token) =>
+        var dispatcher = new BridgeDispatcher(new BridgeOptions { Publish = events.Add, SolveDelay = TimeSpan.Zero, Calculate = (model, token) =>
         {
             started.Set();
             token.WaitHandle.WaitOne(TimeSpan.FromSeconds(30));
             token.ThrowIfCancellationRequested();
             return module.Calculate(model, token);
+        },
         });
 
         dispatcher.Handle(Command("openProject", """{ "example": "REF-1" }"""));
@@ -175,7 +176,7 @@ public sealed class SolveTests
     public async Task A_newer_edit_supersedes_the_solve_in_flight()
     {
         var events = new Events();
-        var dispatcher = new BridgeDispatcher(null, events.Add, TimeSpan.FromMilliseconds(200));
+        var dispatcher = new BridgeDispatcher(new BridgeOptions { Publish = events.Add, SolveDelay = TimeSpan.FromMilliseconds(200) });
         dispatcher.Handle(Command("openProject", """{ "example": "REF-1" }"""));
         var first = dispatcher.Session.Revision;
         dispatcher.Handle(Command("setParam", """{ "componentId": "R1", "name": "resistance", "text": "120 Ω" }""", "web-2"));

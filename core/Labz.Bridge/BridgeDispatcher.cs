@@ -3,6 +3,7 @@ using System.Text.Json;
 using Labz.Core;
 using Labz.Core.Modules;
 using Labz.Core.Project;
+using Labz.Core.Units;
 using Labz.Modules.Circuits;
 using Labz.Modules.Circuits.Editing;
 using Labz.Modules.Circuits.Model;
@@ -18,41 +19,39 @@ namespace Labz.Bridge;
 public sealed class BridgeDispatcher
 {
     public const string Ref1Example = "REF-1";
+    public const string ProjectExtension = ".labz.json";
 
     private readonly Lock _gate = new();
     private readonly Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? _faultInjection;
     private readonly Func<CircuitModel, CancellationToken, ModuleCalculation> _calculate;
+    private readonly IFileDialogs? _dialogs;
+    private readonly AutosaveService? _autosave;
     private long _nextId;
+    private (CircuitEditor Editor, long Version)? _snapshot;
 
     public BridgeDispatcher(BridgeSession? session = null)
-        : this(session, null)
+        : this(new BridgeOptions { Session = session })
     {
     }
 
-    /// <summary>
-    /// A dispatcher that also recalculates in the background after each edit and sends
-    /// <c>solveStatus</c> and <c>solveResult</c> through <paramref name="publish"/>.
-    /// </summary>
-    public BridgeDispatcher(BridgeSession? session, Action<string>? publish, TimeSpan? solveDelay = null)
-        : this(session, null, publish, solveDelay, null)
+    public BridgeDispatcher(BridgeOptions options)
     {
-    }
-
-    // Tests use the fault hook to prove an unexpected exception never escapes, and the calculation
-    // hook to stand in for a slow solve.
-    internal BridgeDispatcher(
-        BridgeSession? session,
-        Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? faultInjection,
-        Action<string>? publish = null,
-        TimeSpan? solveDelay = null,
-        Func<CircuitModel, CancellationToken, ModuleCalculation>? calculate = null)
-    {
-        Session = session ?? new BridgeSession();
-        _faultInjection = faultInjection;
+        ArgumentNullException.ThrowIfNull(options);
+        Session = options.Session ?? new BridgeSession();
+        _faultInjection = options.FaultInjection;
+        _dialogs = options.Dialogs;
+        _autosave = options.Autosave;
         var module = new CircuitsModule();
-        _calculate = calculate ?? ((model, token) => module.Calculate(model, token));
-        Solver = publish is null ? null : new SolveService(publish, solveDelay, _calculate);
+        _calculate = options.Calculate ?? ((model, token) => module.Calculate(model, token));
+        Solver = options.Publish is null ? null : new SolveService(options.Publish, options.SolveDelay, _calculate);
+        if (_autosave is not null)
+        {
+            Session.AutosaveMinutes = _autosave.LoadMinutes();
+        }
     }
+
+    /// <summary>Raised, on the calling thread, after the autosave interval changes.</summary>
+    public event EventHandler? AutosaveIntervalChanged;
 
     public BridgeSession Session { get; }
 
@@ -62,32 +61,44 @@ public sealed class BridgeDispatcher
     /// <summary>Handles one message from the web UI. Safe to call from any thread.</summary>
     public IReadOnlyList<string> Handle(string? text)
     {
+        var intervalChanged = false;
+        IReadOnlyList<string> replies;
         lock (_gate)
         {
-            string? replyTo = null;
-            try
-            {
-                if (!BridgeReader.TryRead(text, out var command, out var rejection))
-                {
-                    return [Error(rejection!.ReplyTo, rejection.Code, rejection.Message)];
-                }
+            var minutes = Session.AutosaveMinutes;
+            replies = HandleLocked(text);
+            intervalChanged = minutes != Session.AutosaveMinutes;
+        }
 
-                replyTo = command!.Id;
-                if (_faultInjection is not null)
-                {
-                    return _faultInjection(command, Session, NextId());
-                }
+        if (intervalChanged)
+        {
+            AutosaveIntervalChanged?.Invoke(this, EventArgs.Empty);
+        }
 
-                return Execute(command);
-            }
-            catch (EditException exception)
+        return replies;
+    }
+
+    /// <summary>
+    /// Writes an autosave snapshot if the circuit changed since the last one, or always when
+    /// <paramref name="force"/> is set. Returns the snapshot path, or null if none was written.
+    /// </summary>
+    public string? AutosaveNow(bool force = false)
+    {
+        lock (_gate)
+        {
+            var current = (Session.Editor, Session.Editor.Version);
+            if (_autosave is null || (!force && (_snapshot == current || !Session.Editor.IsDirty)))
             {
-                return [Error(replyTo, ErrorCodes.InvalidAction, exception.Message)];
+                return null;
             }
-            catch (Exception)
+
+            var path = _autosave.Snapshot(Session.Project, Session.FilePath);
+            if (path is not null)
             {
-                return [Error(replyTo, ErrorCodes.InvalidAction, Strings.ActionFailed)];
+                _snapshot = current;
             }
+
+            return path;
         }
     }
 
@@ -99,6 +110,34 @@ public sealed class BridgeDispatcher
         using var reader = new StreamReader(stream, Encoding.UTF8);
         var loaded = ProjectLoader.Load(reader.ReadToEnd());
         return loaded.Document ?? throw new InvalidOperationException("The embedded REF-1 sample does not load.");
+    }
+
+    private IReadOnlyList<string> HandleLocked(string? text)
+    {
+        string? replyTo = null;
+        try
+        {
+            if (!BridgeReader.TryRead(text, out var command, out var rejection))
+            {
+                return [Error(rejection!.ReplyTo, rejection.Code, rejection.Message)];
+            }
+
+            replyTo = command!.Id;
+            if (_faultInjection is not null)
+            {
+                return _faultInjection(command, Session, NextId());
+            }
+
+            return Execute(command);
+        }
+        catch (EditException exception)
+        {
+            return [Error(replyTo, ErrorCodes.InvalidAction, exception.Message)];
+        }
+        catch (Exception)
+        {
+            return [Error(replyTo, ErrorCodes.InvalidAction, Strings.ActionFailed)];
+        }
     }
 
     private IReadOnlyList<string> Execute(BridgeCommand command)
@@ -133,12 +172,27 @@ public sealed class BridgeDispatcher
                 editor.Redo();
                 return Full(command);
             case MessageTypes.NewProject:
+                if (!MayDiscard())
+                {
+                    return Unchanged(command);
+                }
+
                 Session.NewProject();
                 return Full(command);
-            case MessageTypes.OpenProject when payload.TryGetProperty("example", out var example) && example.GetString() == Ref1Example:
-                Session.Load(LoadRef1(), null);
-                return Full(command);
+            case MessageTypes.OpenProject:
+                return Open(command, payload.TryGetProperty("example", out var example) ? example.GetString() : null);
+            case MessageTypes.SaveProject:
+                return Save(command, payload.TryGetProperty("saveAs", out var saveAs) && saveAs.GetBoolean());
+            case MessageTypes.SetAutosaveInterval:
+                Session.AutosaveMinutes = ReadMinutes(Text(payload, "text"));
+                _autosave?.SaveMinutes(Session.AutosaveMinutes);
+                return DocumentPatch(command);
             case MessageTypes.GenerateTestSchematic:
+                if (!MayDiscard())
+                {
+                    return Unchanged(command);
+                }
+
                 Session.Load(Session.TestSchematicDocument(payload.GetProperty("count").GetInt32()), null);
                 return Full(command);
             case MessageTypes.RequestSolve when Solver is null:
@@ -155,6 +209,117 @@ public sealed class BridgeDispatcher
         }
     }
 
+    private IReadOnlyList<string> Open(BridgeCommand command, string? example)
+    {
+        if (example is null && _dialogs is null)
+        {
+            return [Error(command.Id, ErrorCodes.InvalidAction, Strings.FilesUnavailable)];
+        }
+
+        if (!MayDiscard())
+        {
+            return Unchanged(command);
+        }
+
+        if (example == Ref1Example)
+        {
+            Session.Load(LoadRef1(), null);
+            return Full(command);
+        }
+
+        var path = _dialogs!.PickOpenPath();
+        if (path is null)
+        {
+            return Unchanged(command);
+        }
+
+        var name = Path.GetFileName(path);
+        string text;
+        try
+        {
+            text = File.ReadAllText(path, Encoding.UTF8);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return [Error(command.Id, ErrorCodes.InvalidAction, Strings.OpenUnreadable(name))];
+        }
+
+        var loaded = ProjectLoader.Load(text);
+        if (loaded.Document is null)
+        {
+            return [Error(command.Id, ErrorCodes.InvalidAction, Strings.OpenFailed(name, loaded.Error ?? string.Empty))];
+        }
+
+        Session.Load(loaded.Document, path);
+        return Full(command);
+    }
+
+    private IReadOnlyList<string> Save(BridgeCommand command, bool saveAs)
+    {
+        if (_dialogs is null)
+        {
+            return [Error(command.Id, ErrorCodes.InvalidAction, Strings.FilesUnavailable)];
+        }
+
+        var path = Session.FilePath;
+        if (saveAs || path is null)
+        {
+            path = _dialogs.PickSavePath(SuggestedFileName(Session.Project.Name));
+            if (path is null)
+            {
+                return Unchanged(command);
+            }
+        }
+
+        try
+        {
+            AutosaveService.WriteAtomically(path, ProjectLoader.Save(Session.Project));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            Session.SaveFailed = true;
+            var failed = BridgeJson.Write(MessageTypes.StatePatch, NextId(), null, Session.DocumentPatch());
+            return [failed, Error(command.Id, ErrorCodes.InvalidAction, Strings.SaveFailed(Path.GetFileName(path)))];
+        }
+
+        Session.MarkSaved(path);
+        return DocumentPatch(command);
+    }
+
+    // Before new or open, unsaved changes are dropped only if the person agrees. With no dialogs
+    // (tests, or a host without them) the autosave snapshots are the safety net.
+    private bool MayDiscard() => _dialogs is null || !Session.Editor.IsDirty || _dialogs.ConfirmDiscardChanges();
+
+    private static int ReadMinutes(string text)
+    {
+        var value = text.Trim();
+        double minutes;
+        try
+        {
+            minutes = value.Any(char.IsLetter)
+                ? QuantityParser.Parse(value, Dimension.Time).In(KnownUnits.Minute)
+                : QuantityParser.Parse(value, Dimension.None).Value;
+        }
+        catch (QuantityFormatException exception)
+        {
+            throw new EditException(Strings.AutosaveBadText(exception.Message));
+        }
+
+        if (minutes != Math.Round(minutes) || minutes is < AutosaveService.MinMinutes or > AutosaveService.MaxMinutes)
+        {
+            throw new EditException(Strings.AutosaveRange);
+        }
+
+        return (int)minutes;
+    }
+
+    private static string SuggestedFileName(string projectName)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var name = new string([.. projectName.Trim().Select(character => invalid.Contains(character) ? '_' : character)]);
+        return (name.Length == 0 ? Strings.UntitledProject : name) + ProjectExtension;
+    }
+
     private IReadOnlyList<string> Patch(BridgeCommand command, EditScope scope)
     {
         var patch = BridgeJson.Write(MessageTypes.StatePatch, NextId(), command.Id, Session.Patch(scope));
@@ -169,6 +334,13 @@ public sealed class BridgeDispatcher
         Solver?.Schedule(SolveSnapshot(), Session.Revision);
         return [patch];
     }
+
+    private IReadOnlyList<string> DocumentPatch(BridgeCommand command) =>
+        [BridgeJson.Write(MessageTypes.StatePatch, NextId(), command.Id, Session.DocumentPatch())];
+
+    // A cancelled dialog changes nothing; the reply still answers the command.
+    private IReadOnlyList<string> Unchanged(BridgeCommand command) =>
+        [BridgeJson.Write(MessageTypes.StatePatch, NextId(), command.Id, new StatePatchPayload(Session.Revision))];
 
     /// <summary>A copy of the circuit that later edits cannot touch, for a background solve.</summary>
     private ProjectDocument SolveSnapshot() => new()

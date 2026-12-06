@@ -76,6 +76,18 @@ internal static class Strings
 
     public static string HintIdle(string battery) => Format(nameof(HintIdle), battery);
 
+    public static string FilesUnavailable => Get(nameof(FilesUnavailable));
+
+    public static string AutosaveRange => Get(nameof(AutosaveRange));
+
+    public static string OpenUnreadable(string file) => Format(nameof(OpenUnreadable), file);
+
+    public static string OpenFailed(string file, string reason) => Format(nameof(OpenFailed), file, reason);
+
+    public static string SaveFailed(string file) => Format(nameof(SaveFailed), file);
+
+    public static string AutosaveBadText(string reason) => Format(nameof(AutosaveBadText), reason);
+
     public static string UnknownType(string type) => Format(nameof(UnknownType), type);
 
     public static string WrongVersion(string version) => Format(nameof(WrongVersion), version);
