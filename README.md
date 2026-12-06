@@ -22,12 +22,14 @@ This restart adopts the web UI as the product UI. The v0 XAML editor does not re
 
 ## Layout
 
-- `core/` — C# libraries: `Labz.Core` and `Labz.Bridge` (message contract). No WPF, WinForms or WebView2 (CORE-7).
+- `core/` — C# libraries: `Labz.Core` (units, engine, project file), `Labz.Bridge` (message contract) and `Labz.Modules.Circuits` (component library, validator, DC solver, energy). No WPF, WinForms or WebView2 (CORE-7).
 - `host/` — `Labz.Host`, the WPF window that hosts WebView2 and relays messages.
 - `web/` — React + TypeScript UI, built with Vite.
 - `schemas/` — message-contract schema, fixtures, and generated TypeScript types.
 - `tests/` — .NET tests.
 - `tools/` — repository tooling (the CI attribution guard).
+- `samples/` — sample projects, such as REF-1.
+- `docs/` — the restart plan, engine notes (`docs/engine.md`), the REF-1 reference values and the progress note.
 
 ## Build and test
 
