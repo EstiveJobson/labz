@@ -50,6 +50,17 @@ public static class QuantityFormatter
         return FormatScaled(unit.FromSi(quantity.Value), unit.Display, significantDigits);
     }
 
+    /// <summary>A plain number with a pt-BR comma and no prefix, such as 59.84 shown as "59,84".</summary>
+    public static string FormatNumber(double value, int significantDigits = DefaultSignificantDigits)
+    {
+        if (significantDigits < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(significantDigits), Strings.SignificantDigits());
+        }
+
+        return FormatBare(value, significantDigits);
+    }
+
     /// <summary>A ratio as a percentage with a pt-BR comma, such as 0,2368 shown as "23,68 %".</summary>
     public static string FormatPercent(double ratio, int significantDigits = DefaultSignificantDigits)
     {

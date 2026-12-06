@@ -206,6 +206,10 @@ public sealed class BridgeDispatcher
             case MessageTypes.CancelSolve:
                 var cancelled = Solver?.Cancel() ?? Session.Revision;
                 return [BridgeJson.Write(MessageTypes.SolveStatus, NextId(), command.Id, new SolveStatusPayload(cancelled, "cancelled"))];
+            case MessageTypes.SummarizeDiagnostics:
+                var samples = payload.GetProperty("samplesMs").EnumerateArray().Select(sample => sample.GetDouble()).ToList();
+                var summary = DiagnosticsSummary.Summarize(Text(payload, "kind"), samples);
+                return [BridgeJson.Write(MessageTypes.DiagnosticsSummary, NextId(), command.Id, summary)];
             default:
                 return [Error(command.Id, ErrorCodes.InvalidAction, Strings.ActionFailed)];
         }

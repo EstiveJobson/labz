@@ -76,6 +76,24 @@ internal static class Strings
 
     public static string HintIdle(string battery) => Format(nameof(HintIdle), battery);
 
+    public static string DiagSamples => Get(nameof(DiagSamples));
+
+    public static string DiagAverage => Get(nameof(DiagAverage));
+
+    public static string DiagP50 => Get(nameof(DiagP50));
+
+    public static string DiagP95 => Get(nameof(DiagP95));
+
+    public static string DiagP5 => Get(nameof(DiagP5));
+
+    public static string DiagMax => Get(nameof(DiagMax));
+
+    public static string DiagUnder50 => Get(nameof(DiagUnder50));
+
+    public static string DiagAtLeast30 => Get(nameof(DiagAtLeast30));
+
+    public static string DiagWorst => Get(nameof(DiagWorst));
+
     public static string FilesUnavailable => Get(nameof(FilesUnavailable));
 
     public static string AutosaveRange => Get(nameof(AutosaveRange));

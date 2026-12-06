@@ -176,6 +176,13 @@ public class QuantityTests
         Assert.Equal(text, QuantityFormatter.FormatPercent(ratio));
 
     [Theory]
+    [InlineData(59.84, "59,84")]
+    [InlineData(1500, "1500")]
+    [InlineData(0.5, "0,5")]
+    public void Plain_numbers_have_a_comma_and_no_prefix(double value, string text) =>
+        Assert.Equal(text, QuantityFormatter.FormatNumber(value));
+
+    [Theory]
     [InlineData(1e30)]
     [InlineData(1e-20)]
     public void Scientific_text_parses_back(double value)

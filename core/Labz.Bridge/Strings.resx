@@ -169,4 +169,31 @@
   <data name="AutosaveRange" xml:space="preserve">
     <value>O intervalo do salvamento automático deve ser um número inteiro de 1 a 60 minutos.</value>
   </data>
+  <data name="DiagSamples" xml:space="preserve">
+    <value>Amostras</value>
+  </data>
+  <data name="DiagAverage" xml:space="preserve">
+    <value>Média</value>
+  </data>
+  <data name="DiagP50" xml:space="preserve">
+    <value>p50</value>
+  </data>
+  <data name="DiagP95" xml:space="preserve">
+    <value>p95</value>
+  </data>
+  <data name="DiagP5" xml:space="preserve">
+    <value>p5</value>
+  </data>
+  <data name="DiagMax" xml:space="preserve">
+    <value>Máximo</value>
+  </data>
+  <data name="DiagUnder50" xml:space="preserve">
+    <value>Abaixo de 50 ms</value>
+  </data>
+  <data name="DiagAtLeast30" xml:space="preserve">
+    <value>Quadros com 30 fps ou mais</value>
+  </data>
+  <data name="DiagWorst" xml:space="preserve">
+    <value>Pior quadro</value>
+  </data>
 </root>
