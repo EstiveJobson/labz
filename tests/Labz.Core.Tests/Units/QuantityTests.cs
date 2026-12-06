@@ -168,6 +168,14 @@ public class QuantityTests
     }
 
     [Theory]
+    [InlineData(0.2368, "23,68 %")]
+    [InlineData(2.109, "210,9 %")]
+    [InlineData(0.5, "50 %")]
+    [InlineData(0, "0 %")]
+    public void Ratios_format_as_percentages_with_a_comma(double ratio, string text) =>
+        Assert.Equal(text, QuantityFormatter.FormatPercent(ratio));
+
+    [Theory]
     [InlineData(1e30)]
     [InlineData(1e-20)]
     public void Scientific_text_parses_back(double value)
