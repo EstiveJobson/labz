@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Labz.Host</AssemblyName>
+    <RootNamespace>Labz.Host</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\core\Labz.Bridge\Labz.Bridge.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <WebDistDir>$(MSBuildThisFileDirectory)..\..\web\dist\</WebDistDir>
+  </PropertyGroup>
+
+  <!-- The bundled web build is served from wwwroot/ through a WebView2 virtual host. Build web/ first (npm run build). -->
+  <ItemGroup Condition="Exists('$(WebDistDir)index.html')">
+    <Content Include="$(WebDistDir)**\*" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="RequireWebBuildInRelease" BeforeTargets="Build" Condition="'$(Configuration)' == 'Release' And !Exists('$(WebDistDir)index.html')">
+    <Error Text="web/dist/index.html is missing. Run 'npm ci' and 'npm run build' in web/ before a Release build of Labz.Host." />
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Labz.Host.Tests" />
+  </ItemGroup>
+
+</Project>
