@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\core\Labz.Core\Labz.Core.csproj" />
     <ProjectReference Include="..\..\core\Labz.Bridge\Labz.Bridge.csproj" />
+    <ProjectReference Include="..\..\core\Labz.Modules.Circuits\Labz.Modules.Circuits.csproj" />
     <ProjectReference Include="..\..\host\Labz.Host\Labz.Host.csproj" />
   </ItemGroup>
 
