@@ -8,6 +8,7 @@ obj/
 TestResults/
 *.nupkg
 packages/
+artifacts/
 
 # Rider / VS Code
 .idea/
@@ -25,9 +26,14 @@ dist-ssr/
 .vite/
 coverage/
 *.local
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
+
+# Playwright
+test-results/
+playwright-report/
 
 # Logs
 logs/
