@@ -5,7 +5,7 @@ Visual direction for the Part 2 web editor (plan section R3 in `docs/restart-pla
 ## Files
 
 - `tokens.css`: design tokens as CSS custom properties (`--lz-*`): colors, gradients, shadows, type, spacing, radii, layout sizes, motion and layers. The React app imports it once at the root.
-- `mockups/`: six static mockups, one screen each. Open any `.dc.html` file in a browser; it works offline. `support.js` is a small offline stand-in for the design-canvas runtime the files were drawn in, and `canvas.json` is that canvas's layout index.
+- `mockups/`: six static mockups, one screen each. Open any `.dc.html` file in a browser; it works offline. Each mockup links `../tokens.css` and takes every color from it, with no color literals of its own. `support.js` is a small offline stand-in for the design-canvas runtime the files were drawn in, and `canvas.json` is that canvas's layout index.
   - `Main.dc.html`: the editor with REF-1 in scenario A, R1 selected, L3A under the cursor.
   - `Symbols.dc.html`: the 10 component symbols, zoom levels, component states, wires and pins.
   - `Results.dc.html`: the three rating states, the energy summary for scenarios A, B and C, and the LED treated as open.
@@ -22,12 +22,12 @@ Calm and precise, closer to a lab instrument than a toy. Two references:
 - **Apple** (macOS, visionOS): restraint, generous spacing, soft depth through layered surfaces, precise type.
 - **Nothing**: a monochrome base, technical mono labels in caps, dot-matrix accents (the wordmark, the canvas grid) and one sharp accent.
 
-Dark theme first, and only dark in R3:
+Black theme first, and only black in R3:
 
-- Base: deep navy, `#0A1020`, never pure black. Surfaces step up in blue (`surface-1` to `surface-4`), separated by silver hairlines at 6–16% opacity.
+- Base: true black, `#000000`. Surfaces step up in neutral grey with no blue tint (`canvas` `#060606` to `surface-4` `#232323`, and `surface-selected` `#2E2E2E`), separated by silver hairlines at 7–26% opacity.
 - Text and icons: platinum (`text-1`), silver (`text-2`) and muted (`text-3`).
-- Accent: one cool blue (`#6EA8FF`) for selection and focus, and nothing else.
-- Status: amber for "atenção", restrained red for "excede a potência", blocking problems and errors. OK has no color of its own: platinum text, a check icon and a hairline border.
+- Accent: one vivid blue (`#4D9FFF`) for selection, focus rings, active tabs, links and the primary button, and nothing else.
+- Status: vivid amber (`#FFB224`) for "atenção", vivid red (`#FF6363`) for "excede a potência", blocking problems and errors. OK has no color of its own: platinum text, a check icon and a hairline border.
 - Metal: a two-stop vertical gradient and a 1px top highlight on raised chrome (top bar, cards, selected segment, primary button). No heavy chrome, no glass.
 
 ## Rules
@@ -54,10 +54,41 @@ Dark theme first, and only dark in R3:
 
 ### Accessibility
 
-- Text meets WCAG AA on every surface it is used on. `Tokens.dc.html` lists the ratios; the lowest text pair is `text-3` on `surface-4` at 5.0:1.
+- Text meets WCAG AA (4.5:1) on every surface in the theme. The table below lists every pair. The lowest are `danger` on `surface-selected` at 4.7:1 and `text-3` on `surface-selected` at 4.8:1. UI parts that carry meaning, such as the focus ring, wires and status icons, reach at least 4.7:1, above the 3:1 they need.
 - Keyboard focus is always visible: a 2px accent outline with a 2px offset in chrome, and a 2px ring outside the selection box on the canvas.
 - No meaning by color alone: each rating has an icon and a word, problems carry a number shared by the canvas marker and the list item, an unconnected pin has a ring, and an LED treated as open is dashed and labelled "aberto".
 - Real `button`, `input` and `label` elements, `aria-label` on icon-only buttons, and `role="radiogroup"` for the scenario switch.
+
+#### Contrast ratios
+
+Computed from `tokens.css` with the WCAG 2.x formula. Text and icons on each surface:
+
+| | `bg` | `canvas` | `field` | `surface-1` | `surface-2` | `surface-3` | `surface-4` | `surface-selected` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `text-1` | 17.9 | 17.3 | 16.9 | 16.5 | 15.7 | 14.7 | 13.4 | 11.6 |
+| `text-2` | 10.6 | 10.2 | 10.0 | 9.7 | 9.3 | 8.7 | 7.9 | 6.8 |
+| `text-3` | 7.5 | 7.2 | 7.0 | 6.9 | 6.5 | 6.1 | 5.6 | 4.8 |
+| `symbol` | 14.2 | 13.7 | 13.4 | 13.0 | 12.4 | 11.6 | 10.6 | 9.2 |
+| `canvas-wire` | 7.8 | 7.6 | 7.4 | 7.2 | 6.9 | 6.4 | 5.9 | 5.1 |
+| `accent` | 7.7 | 7.4 | 7.3 | 7.1 | 6.8 | 6.3 | 5.8 | 5.0 |
+| `warn` | 11.6 | 11.2 | 11.0 | 10.7 | 10.2 | 9.6 | 8.7 | 7.5 |
+| `danger` | 7.2 | 7.0 | 6.8 | 6.6 | 6.3 | 5.9 | 5.4 | 4.7 |
+| `danger-text` | 8.7 | 8.3 | 8.2 | 8.0 | 7.6 | 7.1 | 6.5 | 5.6 |
+
+Text on filled and tinted backgrounds:
+
+| Text | Background | Ratio |
+|---|---|---:|
+| `on-accent` | `accent-fill-top` | 7.7 |
+| `on-accent` | `accent-fill` | 6.3 |
+| `on-status` | `danger` | 7.2 |
+| `accent` | `accent-soft` | 5.6 |
+| `text-1` | `accent-soft` | 13.1 |
+| `warn` | `warn-soft` | 9.1 |
+| `danger` | `danger-soft` | 6.1 |
+| `danger-text` | `danger-soft` | 7.3 |
+| `text-1` | `danger-soft` | 15.1 |
+| `text-1` | `warn-soft` | 13.9 |
 
 ### Motion
 
