@@ -21,6 +21,29 @@ internal static class Strings
 
     public static string BadChoice(string id, string name, string choices) => Format(nameof(BadChoice), id, name, choices);
 
+    // Validator
+    public static string UnconnectedPin(string id, string pin) => Format(nameof(UnconnectedPin), id, pin);
+
+    public static string MissingGround() => Format(nameof(MissingGround));
+
+    public static string SourceShorted(string id) => Format(nameof(SourceShorted), id);
+
+    public static string SourceLoop(string ids) => Format(nameof(SourceLoop), ids);
+
+    public static string SelfLoop(string id) => Format(nameof(SelfLoop), id);
+
+    public static string LedWithoutResistor(string id, string ids) => Format(nameof(LedWithoutResistor), id, ids);
+
+    public static string Floating(string ids) => Format(nameof(Floating), ids);
+
+    public static string OutOfRangeBetween(string id, string name, string value, string min, string max) => Format(nameof(OutOfRangeBetween), id, name, value, min, max);
+
+    public static string OutOfRangePositive(string id, string name, string value) => Format(nameof(OutOfRangePositive), id, name, value);
+
+    public static string OutOfRangeNegative(string id, string name, string value) => Format(nameof(OutOfRangeNegative), id, name, value);
+
+    public static string OutOfRangeDepth(string id, string value) => Format(nameof(OutOfRangeDepth), id, value);
+
     internal static string Format(string name, params object[] args)
     {
         var template = Resources.GetString(name, CultureInfo.InvariantCulture)

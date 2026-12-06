@@ -59,4 +59,37 @@
   <data name="BadChoice" xml:space="preserve">
     <value>O valor de {0}.{1} deve ser um destes: {2}.</value>
   </data>
+  <data name="UnconnectedPin" xml:space="preserve">
+    <value>O pino {0}.{1} não está ligado.</value>
+  </data>
+  <data name="MissingGround" xml:space="preserve">
+    <value>O circuito não tem terra. Ligue um componente Terra ao circuito.</value>
+  </data>
+  <data name="SourceShorted" xml:space="preserve">
+    <value>A fonte {0} está em curto: seus terminais estão ligados sem resistência.</value>
+  </data>
+  <data name="SourceLoop" xml:space="preserve">
+    <value>Os componentes {0} formam um laço sem resistência (fontes de tensão, chaves fechadas ou indutores).</value>
+  </data>
+  <data name="SelfLoop" xml:space="preserve">
+    <value>Os dois terminais de {0} estão ligados no mesmo nó.</value>
+  </data>
+  <data name="LedWithoutResistor" xml:space="preserve">
+    <value>O LED {0} está ligado a uma fonte sem resistor em série ({1}).</value>
+  </data>
+  <data name="Floating" xml:space="preserve">
+    <value>Os componentes {0} não têm ligação com o terra.</value>
+  </data>
+  <data name="OutOfRangeBetween" xml:space="preserve">
+    <value>{0}.{1} = {2} está fora da faixa permitida (de {3} a {4}).</value>
+  </data>
+  <data name="OutOfRangePositive" xml:space="preserve">
+    <value>{0}.{1} = {2} deve ser maior que zero.</value>
+  </data>
+  <data name="OutOfRangeNegative" xml:space="preserve">
+    <value>{0}.{1} = {2} não pode ser negativo.</value>
+  </data>
+  <data name="OutOfRangeDepth" xml:space="preserve">
+    <value>A profundidade de descarga útil de {0} ({1}) deve ser maior que 0 e no máximo 1.</value>
+  </data>
 </root>
