@@ -1,4 +1,13 @@
-import type { BridgeMessage, CoreErrorEvent, PingCommand, PongEvent } from '../../../schemas/generated/bridge.v1';
+import type {
+  BridgeMessage,
+  CoreErrorEvent,
+  DiagnosticsSummaryEvent,
+  PongEvent,
+  SolveResultEvent,
+  SolveStatusEvent,
+  StateChangedEvent,
+  StatePatchEvent,
+} from '../../../schemas/generated/bridge.v1';
 import { ptBR } from '../i18n/pt-BR';
 import { checkMessageSize } from './limits';
 import type { WebViewLike } from './webview';
@@ -14,20 +23,53 @@ export class BridgeError extends Error {
   }
 }
 
-type Command = PingCommand;
-type Event = Exclude<BridgeMessage, Command>;
-type ReplyTo<C extends Command> = C extends PingCommand ? PongEvent : never;
+/** Every event the core sends. */
+export type CoreEvent =
+  | PongEvent
+  | CoreErrorEvent
+  | StateChangedEvent
+  | StatePatchEvent
+  | SolveResultEvent
+  | SolveStatusEvent
+  | DiagnosticsSummaryEvent;
+
+/** Every command the web sends. */
+export type Command = Exclude<BridgeMessage, CoreEvent>;
+export type CommandType = Command['type'];
+export type PayloadOf<T extends CommandType> = Extract<Command, { type: T }>['payload'];
+
+const eventTypes: ReadonlySet<string> = new Set<CoreEvent['type']>([
+  'pong',
+  'error',
+  'stateChanged',
+  'statePatch',
+  'solveResult',
+  'solveStatus',
+  'diagnosticsSummary',
+]);
+
+/**
+ * Commands that may open a host dialog (file pickers, "discard changes?"), so they wait for the
+ * person instead of timing out.
+ */
+const waitsForPerson: ReadonlySet<CommandType> = new Set<CommandType>(['newProject', 'openProject', 'saveProject', 'generateTestSchematic']);
 
 interface Pending {
-  expected: Event['type'];
-  resolve: (event: Event) => void;
+  resolve: (event: CoreEvent) => void;
   reject: (error: BridgeError) => void;
-  timer: ReturnType<typeof setTimeout>;
+  timer: ReturnType<typeof setTimeout> | undefined;
 }
 
 export interface BridgeClient {
   readonly available: boolean;
   ping(): Promise<PongEvent>;
+  /**
+   * Sends a command and resolves with the first event that replies to it (rejects on an error
+   * reply). Every event, replies included, also reaches the subscribers, in arrival order and
+   * before the promise settles.
+   */
+  request<T extends CommandType>(type: T, payload: PayloadOf<T>): Promise<CoreEvent>;
+  subscribe(listener: (event: CoreEvent) => void): () => void;
   dispose(): void;
 }
 
@@ -37,10 +79,11 @@ export interface BridgeClientOptions {
   onRefused?: (message: string) => void;
 }
 
-/** Talks to the core through WebView2. The core answers each command with an event whose replyTo is the command id. */
+/** Talks to the core through WebView2. The core answers each command with events whose replyTo is the command id. */
 export function createBridgeClient(webview: WebViewLike | undefined, options: BridgeClientOptions = {}): BridgeClient {
   const timeoutMs = options.timeoutMs ?? 5000;
   const pending = new Map<string, Pending>();
+  const listeners = new Set<(event: CoreEvent) => void>();
   let counter = 0;
 
   const onMessage = (event: { data: unknown }) => {
@@ -51,12 +94,16 @@ export function createBridgeClient(webview: WebViewLike | undefined, options: Br
     }
 
     const message = read.event;
-    if (!message?.replyTo) {
+    if (!message) {
       return;
     }
 
-    const entry = pending.get(message.replyTo);
-    if (!entry) {
+    for (const listener of listeners) {
+      listener(message);
+    }
+
+    const entry = message.replyTo === undefined ? undefined : pending.get(message.replyTo);
+    if (!entry || message.replyTo === undefined) {
       return;
     }
 
@@ -64,53 +111,66 @@ export function createBridgeClient(webview: WebViewLike | undefined, options: Br
     clearTimeout(entry.timer);
     if (message.type === 'error') {
       entry.reject(new BridgeError(message.payload.code, message.payload.message));
-    } else if (message.type === entry.expected) {
-      entry.resolve(message);
     } else {
-      entry.reject(new BridgeError('invalid_reply', ptBR.invalidReply));
+      entry.resolve(message);
     }
   };
 
   webview?.addEventListener('message', onMessage);
 
-  function send<C extends Command>(command: Omit<C, 'v' | 'id'>, expected: ReplyTo<C>['type']): Promise<ReplyTo<C>> {
+  function request<T extends CommandType>(type: T, payload: PayloadOf<T>): Promise<CoreEvent> {
     if (!webview) {
       return Promise.reject(new BridgeError('unavailable', ptBR.bridgeUnavailable));
     }
 
     counter += 1;
     const id = `web-${counter}`;
-    const text = JSON.stringify({ v: 1, id, ...command });
+    const text = JSON.stringify({ v: 1, type, id, payload });
     const refusal = checkMessageSize(text, 'outbound');
     if (refusal) {
       return Promise.reject(new BridgeError('too_large', refusal));
     }
 
-    return new Promise<ReplyTo<C>>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        pending.delete(id);
-        reject(new BridgeError('timeout', ptBR.timeout));
-      }, timeoutMs);
-      pending.set(id, { expected, resolve: resolve as (event: Event) => void, reject, timer });
+    return new Promise<CoreEvent>((resolve, reject) => {
+      const timer = waitsForPerson.has(type)
+        ? undefined
+        : setTimeout(() => {
+            pending.delete(id);
+            reject(new BridgeError('timeout', ptBR.timeout));
+          }, timeoutMs);
+      pending.set(id, { resolve, reject, timer });
       webview.postMessage(text);
     });
   }
 
   return {
     available: webview !== undefined,
-    ping: () => send<PingCommand>({ type: 'ping', payload: {} }, 'pong'),
+    ping: async () => {
+      const reply = await request('ping', {});
+      if (reply.type !== 'pong') {
+        throw new BridgeError('invalid_reply', ptBR.invalidReply);
+      }
+
+      return reply;
+    },
+    request,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     dispose: () => {
       webview?.removeEventListener('message', onMessage);
       for (const entry of pending.values()) {
         clearTimeout(entry.timer);
       }
       pending.clear();
+      listeners.clear();
     },
   };
 }
 
 /** Reads a core event. The host posts strings; anything else, or a non-contract shape, is ignored. */
-export function parseEvent(data: unknown): Event | undefined {
+export function parseEvent(data: unknown): CoreEvent | undefined {
   const read = readEvent(data);
   return 'event' in read ? read.event : undefined;
 }
@@ -119,7 +179,7 @@ export function parseEvent(data: unknown): Event | undefined {
  * Reads a core event and refuses a message over the 64 KiB cap before parsing it. The result is
  * the event, undefined for ignored input, or the pt-BR refusal.
  */
-export function readEvent(data: unknown): { event: Event | undefined } | { refused: string } {
+export function readEvent(data: unknown): { event: CoreEvent | undefined } | { refused: string } {
   if (typeof data !== 'string') {
     return { event: undefined };
   }
@@ -132,7 +192,7 @@ export function readEvent(data: unknown): { event: Event | undefined } | { refus
   return { event: parseText(data) };
 }
 
-function parseText(data: string): Event | undefined {
+function parseText(data: string): CoreEvent | undefined {
   let value: unknown;
   try {
     value = JSON.parse(data);
@@ -140,14 +200,18 @@ function parseText(data: string): Event | undefined {
     return undefined;
   }
 
-  if (typeof value !== 'object' || value === null) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return undefined;
   }
 
-  const candidate = value as Partial<Event>;
-  if (candidate.v !== 1 || (candidate.type !== 'pong' && candidate.type !== 'error')) {
+  const candidate = value as { v?: unknown; type?: unknown; payload?: unknown };
+  if (candidate.v !== 1 || typeof candidate.type !== 'string' || !eventTypes.has(candidate.type)) {
     return undefined;
   }
 
-  return candidate as Event;
+  if (typeof candidate.payload !== 'object' || candidate.payload === null) {
+    return undefined;
+  }
+
+  return candidate as CoreEvent;
 }
