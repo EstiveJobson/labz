@@ -1,4 +1,4 @@
-﻿# .NET / Visual Studio
+# .NET / Visual Studio
 bin/
 obj/
 .vs/
@@ -8,10 +8,31 @@ obj/
 TestResults/
 *.nupkg
 packages/
+
 # Rider / VS Code
 .idea/
 .vscode/
+
 # OS
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Node / Vite
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.local
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
