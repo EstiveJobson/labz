@@ -77,4 +77,8 @@
   <data name="Infinity" xml:space="preserve">
     <value>infinito</value>
   </data>
+  <!-- Engine -->
+  <data name="SingularSystem" xml:space="preserve">
+    <value>O sistema de equações do circuito não tem solução única.</value>
+  </data>
 </root>

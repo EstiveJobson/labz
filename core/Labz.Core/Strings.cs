@@ -33,6 +33,9 @@ internal static class Strings
 
     public static string Infinity() => Format(nameof(Infinity));
 
+    // Engine
+    public static string SingularSystem() => Format(nameof(SingularSystem));
+
     internal static string Format(string name, params object[] args)
     {
         var template = Resources.GetString(name, CultureInfo.InvariantCulture)
