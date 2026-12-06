@@ -156,7 +156,10 @@
         }
       },
       "labz.core": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "JsonSchema.Net": "[9.7.1, )"
+        }
       },
       "JsonSchema.Net": {
         "type": "CentralTransitive",
