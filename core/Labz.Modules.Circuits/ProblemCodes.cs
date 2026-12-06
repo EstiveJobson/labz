@@ -23,4 +23,6 @@ public static class ProblemCodes
     public const string NoConvergence = "no_convergence";
     public const string Singular = "singular";
     public const string LedOff = "led_off";
+    public const string UndeterminedNode = "undetermined_node";
+    public const string PowerBalance = "power_balance";
 }

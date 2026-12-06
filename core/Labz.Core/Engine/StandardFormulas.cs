@@ -14,6 +14,9 @@ public static class StandardFormulas
     /// <summary>The sum of every component power; zero for a consistent DC solution.</summary>
     public const string PowerBalance = "power.balance";
 
+    /// <summary>The sum of the powers absorbed by the load: every component that is not a source.</summary>
+    public const string PowerLoad = "power.load";
+
     /// <summary>A component parameter or usage value entered by the user.</summary>
     public const string InputParameter = "input.param";
 
@@ -24,7 +27,8 @@ public static class StandardFormulas
     {
         var registry = new FormulaRegistry();
         registry.Register(Formula.Solver(MnaDc));
-        registry.Register(Formula.Solver(PowerBalance));
+        registry.Register(Formula.Sum(PowerBalance));
+        registry.Register(Formula.Sum(PowerLoad));
         registry.Register(Formula.Input(InputParameter));
         registry.Register(Formula.Input(InputConstant));
         RegisterOhm(registry);

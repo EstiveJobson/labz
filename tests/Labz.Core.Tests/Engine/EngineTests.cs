@@ -40,13 +40,12 @@ public class EngineTests
     {
         var registry = StandardFormulas.Create();
 
-        foreach (var id in new[] { StandardFormulas.MnaDc, StandardFormulas.PowerBalance })
-        {
-            Assert.Equal(FormulaKind.Solver, registry.Get(id).Kind);
-        }
-
+        Assert.Equal(FormulaKind.Solver, registry.Get(StandardFormulas.MnaDc).Kind);
+        Assert.Equal(FormulaKind.Sum, registry.Get(StandardFormulas.PowerBalance).Kind);
+        Assert.Equal(FormulaKind.Sum, registry.Get(StandardFormulas.PowerLoad).Kind);
         Assert.Equal(FormulaKind.Input, registry.Get(StandardFormulas.InputParameter).Kind);
         Assert.Throws<InvalidOperationException>(() => registry.EvaluateWorking(StandardFormulas.MnaDc));
+        Assert.Throws<InvalidOperationException>(() => registry.EvaluateWorking(StandardFormulas.PowerBalance));
     }
 
     [Fact]

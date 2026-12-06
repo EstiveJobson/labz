@@ -16,6 +16,9 @@ public enum FormulaKind
 
     /// <summary>A value the user entered (a component parameter or a usage setting), recorded so results can trace to it.</summary>
     Input,
+
+    /// <summary>The sum of its input results, all in one unit (for example the power balance).</summary>
+    Sum,
 }
 
 /// <summary>
@@ -61,13 +64,16 @@ public sealed class Formula
     /// <summary>A formula that records a value entered by the user.</summary>
     public static Formula Input(string id) => new(id, FormulaKind.Input, [], null, null);
 
+    /// <summary>A formula whose result is the sum of its input results.</summary>
+    public static Formula Sum(string id) => new(id, FormulaKind.Sum, [], null, null);
+
     public string Id { get; }
 
     public FormulaKind Kind { get; }
 
     public IReadOnlyList<FormulaPort> Inputs { get; }
 
-    /// <summary>The output port of an expression formula; null for solver and input formulas.</summary>
+    /// <summary>The output port of an expression formula; null for solver, input and sum formulas.</summary>
     public FormulaPort? Output { get; }
 
     public Quantity Evaluate(params Quantity[] arguments) => Evaluate((IReadOnlyList<Quantity>)arguments);

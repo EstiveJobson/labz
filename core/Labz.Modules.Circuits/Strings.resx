@@ -92,4 +92,22 @@
   <data name="OutOfRangeDepth" xml:space="preserve">
     <value>A profundidade de descarga útil de {0} ({1}) deve ser maior que 0 e no máximo 1.</value>
   </data>
+  <data name="LedsNoConvergence" xml:space="preserve">
+    <value>O cálculo não convergiu: não foi possível definir quais LEDs conduzem ({0}).</value>
+  </data>
+  <data name="DiodesNoConvergence" xml:space="preserve">
+    <value>O cálculo não convergiu nos diodos {0}.</value>
+  </data>
+  <data name="Singular" xml:space="preserve">
+    <value>O circuito não tem solução única. Verifique as ligações e os valores.</value>
+  </data>
+  <data name="LedOff" xml:space="preserve">
+    <value>O LED {0} não conduz (polarização reversa ou tensão abaixo de Vf) e foi tratado como aberto.</value>
+  </data>
+  <data name="UndeterminedNodes" xml:space="preserve">
+    <value>A tensão dos nós {0} em relação ao terra fica indefinida: não há caminho em CC até o terra.</value>
+  </data>
+  <data name="PowerBalance" xml:space="preserve">
+    <value>O balanço de potência não fechou (sobra de {0}). O resultado não é confiável.</value>
+  </data>
 </root>

@@ -44,6 +44,19 @@ internal static class Strings
 
     public static string OutOfRangeDepth(string id, string value) => Format(nameof(OutOfRangeDepth), id, value);
 
+    // Solver
+    public static string LedsNoConvergence(string ids) => Format(nameof(LedsNoConvergence), ids);
+
+    public static string DiodesNoConvergence(string ids) => Format(nameof(DiodesNoConvergence), ids);
+
+    public static string Singular() => Format(nameof(Singular));
+
+    public static string LedOff(string id) => Format(nameof(LedOff), id);
+
+    public static string UndeterminedNodes(string nets) => Format(nameof(UndeterminedNodes), nets);
+
+    public static string PowerBalance(string value) => Format(nameof(PowerBalance), value);
+
     internal static string Format(string name, params object[] args)
     {
         var template = Resources.GetString(name, CultureInfo.InvariantCulture)
