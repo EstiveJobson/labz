@@ -26,6 +26,7 @@ public static class BridgeContract
         MessageTypes.SetUsage,
         MessageTypes.Undo,
         MessageTypes.Redo,
+        MessageTypes.RequestState,
         MessageTypes.NewProject,
         MessageTypes.OpenProject,
         MessageTypes.SaveProject,
@@ -74,6 +75,7 @@ public static class MessageTypes
     public const string SetUsage = "setUsage";
     public const string Undo = "undo";
     public const string Redo = "redo";
+    public const string RequestState = "requestState";
     public const string NewProject = "newProject";
     public const string OpenProject = "openProject";
     public const string SaveProject = "saveProject";

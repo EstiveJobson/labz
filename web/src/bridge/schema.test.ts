@@ -31,6 +31,7 @@ import type {
   StatePatchEvent,
   SummarizeDiagnosticsCommand,
   UndoCommand,
+  RequestStateCommand,
 } from '../../../schemas/generated/bridge.v1';
 
 const schemasDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'schemas');
@@ -545,6 +546,12 @@ const typedValid = {
     "id": "web-18",
     "payload": {}
   } satisfies UndoCommand,
+  'request-state.json': {
+    "v": 1,
+    "type": "requestState",
+    "id": "web-40",
+    "payload": {}
+  } satisfies RequestStateCommand,
 } satisfies Record<string, BridgeMessage>;
 
 interface Expectation {

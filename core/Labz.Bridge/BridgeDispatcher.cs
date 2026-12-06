@@ -171,6 +171,8 @@ public sealed class BridgeDispatcher
             case MessageTypes.Redo:
                 editor.Redo();
                 return Full(command);
+            case MessageTypes.RequestState:
+                return Full(command);
             case MessageTypes.NewProject:
                 if (!MayDiscard())
                 {

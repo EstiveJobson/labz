@@ -208,5 +208,11 @@
     "replyTo": "web-inbound-error",
     "failsSchema": false,
     "message": "O núcleo só aceita comandos. \"error\" é um evento."
+  },
+  "request-state-with-field.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-request-state-with-field",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
   }
 }

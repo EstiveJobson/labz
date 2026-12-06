@@ -157,6 +157,20 @@ public sealed class EditorBridgeTests
     }
 
     [Fact]
+    public void Request_state_resends_the_picture_without_changing_it()
+    {
+        var dispatcher = Open();
+        dispatcher.Handle(Command("rotateComponent", """{ "componentId": "R1" }"""));
+        var before = ProjectJson.Serialize(dispatcher.Session.Project);
+
+        var state = Single(dispatcher, Command("requestState", "{}"), MessageTypes.StateChanged)["payload"]!;
+
+        Assert.Equal(45, state["components"]!.AsArray().Count);
+        Assert.True(state["history"]!["canUndo"]!.GetValue<bool>());
+        Assert.Equal(before, ProjectJson.Serialize(dispatcher.Session.Project));
+    }
+
+    [Fact]
     public void Usage_edits_patch_the_usage_view()
     {
         var dispatcher = Open();

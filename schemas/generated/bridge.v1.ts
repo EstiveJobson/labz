@@ -15,6 +15,7 @@ export type BridgeMessage =
   | SetUsageCommand
   | UndoCommand
   | RedoCommand
+  | RequestStateCommand
   | NewProjectCommand
   | OpenProjectCommand
   | SaveProjectCommand
@@ -194,6 +195,16 @@ export interface UndoCommand {
 export interface RedoCommand {
   v: 1;
   type: 'redo';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Asks for the whole picture without changing anything, as after a page reload. Reply: stateChanged.
+ */
+export interface RequestStateCommand {
+  v: 1;
+  type: 'requestState';
   id: MessageId;
   replyTo?: MessageId;
   payload: {};
