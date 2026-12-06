@@ -125,4 +125,83 @@
   <data name="RatingExceededNote" xml:space="preserve">
     <value>{0} excede a potência: dissipa {1} e a potência nominal é {2}.</value>
   </data>
+  <!-- pt-BR labels of the library parameters, by parameter name (Param_<name>) and choice (Choice_<value>). -->
+  <data name="Param_resistance" xml:space="preserve">
+    <value>resistência</value>
+  </data>
+  <data name="Param_powerRating" xml:space="preserve">
+    <value>potência nominal</value>
+  </data>
+  <data name="Param_capacitance" xml:space="preserve">
+    <value>capacitância</value>
+  </data>
+  <data name="Param_initialVoltage" xml:space="preserve">
+    <value>tensão inicial</value>
+  </data>
+  <data name="Param_inductance" xml:space="preserve">
+    <value>indutância</value>
+  </data>
+  <data name="Param_initialCurrent" xml:space="preserve">
+    <value>corrente inicial</value>
+  </data>
+  <data name="Param_IS" xml:space="preserve">
+    <value>corrente de saturação</value>
+  </data>
+  <data name="Param_N" xml:space="preserve">
+    <value>fator de idealidade</value>
+  </data>
+  <data name="Param_RS" xml:space="preserve">
+    <value>resistência série</value>
+  </data>
+  <data name="Param_BV" xml:space="preserve">
+    <value>tensão de ruptura</value>
+  </data>
+  <data name="Param_forwardVoltage" xml:space="preserve">
+    <value>tensão direta</value>
+  </data>
+  <data name="Param_forwardCurrent" xml:space="preserve">
+    <value>corrente direta</value>
+  </data>
+  <data name="Param_color" xml:space="preserve">
+    <value>cor</value>
+  </data>
+  <data name="Param_voltage" xml:space="preserve">
+    <value>tensão</value>
+  </data>
+  <data name="Param_openCircuitVoltage" xml:space="preserve">
+    <value>tensão de circuito aberto</value>
+  </data>
+  <data name="Param_seriesResistance" xml:space="preserve">
+    <value>resistência série</value>
+  </data>
+  <data name="Param_ratedPower" xml:space="preserve">
+    <value>potência nominal</value>
+  </data>
+  <data name="Param_nominalVoltage" xml:space="preserve">
+    <value>tensão nominal</value>
+  </data>
+  <data name="Param_internalResistance" xml:space="preserve">
+    <value>resistência interna</value>
+  </data>
+  <data name="Param_capacity" xml:space="preserve">
+    <value>capacidade</value>
+  </data>
+  <data name="Param_usableDepthOfDischarge" xml:space="preserve">
+    <value>profundidade de descarga útil</value>
+  </data>
+  <data name="Param_state" xml:space="preserve">
+    <value>estado</value>
+  </data>
+  <data name="Param_Ron" xml:space="preserve">
+    <value>resistência fechada</value>
+  </data>
+  <data name="Param_Roff" xml:space="preserve">
+    <value>resistência aberta</value>
+  </data>
+  <data name="Choice_open" xml:space="preserve">
+    <value>aberta</value>
+  </data>
+  <data name="Choice_closed" xml:space="preserve">
+    <value>fechada</value>
+  </data>
 </root>

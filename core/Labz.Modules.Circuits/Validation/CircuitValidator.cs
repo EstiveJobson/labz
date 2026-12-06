@@ -130,7 +130,7 @@ public static class CircuitValidator
                 ProblemCodes.OutOfRange,
                 Strings.OutOfRangeBetween(
                     component.Id,
-                    name,
+                    Strings.ParameterLabel(name),
                     Show(component, name),
                     QuantityFormatter.Format(new Quantity(min, unit.Dimension), unit),
                     QuantityFormatter.Format(new Quantity(max, unit.Dimension), unit)),
@@ -142,7 +142,7 @@ public static class CircuitValidator
     {
         if (component.HasValue(name) && component.Value(name) <= 0)
         {
-            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangePositive(component.Id, name, Show(component, name)), [component.Id]));
+            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangePositive(component.Id, Strings.ParameterLabel(name), Show(component, name)), [component.Id]));
         }
     }
 
@@ -150,7 +150,7 @@ public static class CircuitValidator
     {
         if (component.HasValue(name) && component.Value(name) < 0)
         {
-            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangeNegative(component.Id, name, Show(component, name)), [component.Id]));
+            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangeNegative(component.Id, Strings.ParameterLabel(name), Show(component, name)), [component.Id]));
         }
     }
 

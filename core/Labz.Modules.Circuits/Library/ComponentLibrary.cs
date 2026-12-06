@@ -128,4 +128,10 @@ public static class ComponentLibrary
 
     public static ComponentDefinition Get(string type) =>
         TryGet(type, out var definition) ? definition : throw new KeyNotFoundException($"Unknown component type '{type}'.");
+
+    /// <summary>The pt-BR label of a library parameter, such as "resistência" for <c>resistance</c>.</summary>
+    public static string ParameterLabel(string name) => Strings.ParameterLabel(name);
+
+    /// <summary>The pt-BR label of a choice value, such as "aberta" for <c>open</c>.</summary>
+    public static string ChoiceLabel(string value) => Strings.ChoiceLabel(value);
 }

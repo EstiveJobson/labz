@@ -68,6 +68,11 @@ internal static class Strings
 
     public static string RatingExceededNote(string id, string power, string rating) => Format(nameof(RatingExceededNote), id, power, rating);
 
+    // Parameter and choice labels
+    public static string ParameterLabel(string name) => Format("Param_" + name);
+
+    public static string ChoiceLabel(string value) => Format("Choice_" + value);
+
     internal static string Format(string name, params object[] args)
     {
         var template = Resources.GetString(name, CultureInfo.InvariantCulture)
