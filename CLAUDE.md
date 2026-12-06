@@ -16,17 +16,16 @@ This restart adopts React + TypeScript in WebView2 as the product UI. The v0 XAM
 
 ### CORE-7
 
-Libraries under `core/`, and any bridge or message-contract assembly, must not reference WPF, WinForms, `System.Windows`, or WebView2. Only `host/` may reference those types. Restore an architecture test for this rule when the project skeleton lands.
+Libraries under `core/`, and any bridge or message-contract assembly, must not reference WPF, WinForms, `System.Windows`, or WebView2. Only `host/` may reference those types. `tests/Labz.Architecture.Tests` enforces this rule and fails if it does not reference a project under `core/`.
 
-## Planned layout
+## Layout
 
-These directories are the intended shape of the restart. They do not exist yet.
-
-- `core/` — C# units, circuit model, engine, and ngspice integration
-- `host/` — WPF or WinForms shell that hosts WebView2
+- `core/` — C# units, circuit model, engine, the bridge (message contract), and later ngspice integration
+- `host/` — WPF shell that hosts WebView2
 - `web/` — React + TypeScript UI
 - `schemas/` — versioned message-contract schemas, fixtures, and committed generated TypeScript types
-- `tests/` — automated tests
+- `tests/` — automated .NET tests (web tests live next to the code in `web/`)
+- `tools/` — repository tooling, such as the CI attribution guard
 
 Keep the contract between `core/` and `web/` versioned and explicit. Schemas, fixtures, and generated TypeScript types are shared between C# and the web UI, committed to the repo, and checked in CI so they stay up to date. Changes that break the contract belong in their own pull request, with tests.
 
@@ -34,7 +33,8 @@ Keep the contract between `core/` and `web/` versioned and explicit. Schemas, fi
 
 - The SDK is .NET 10, pinned to `10.0.100` in `global.json`, with `rollForward` set to `latestFeature`.
 - The app runs on Windows 10 or 11 with the WebView2 Runtime.
-- When CI is recreated, it should run on `windows-2025`. Use `global-json-file` for the SDK pin, and add a Node step once `web/` exists.
+- CI runs on `windows-2025` (`.github/workflows/ci.yml`), with `global-json-file` for the SDK pin and Node from `web/.nvmrc`.
+- `global.json` also selects Microsoft.Testing.Platform as the `dotnet test` runner.
 
 ## Previous work
 
@@ -45,7 +45,7 @@ The previous codebase lives on `archive/v0-main`. The WebView2 editor spike live
 - Always work on a new branch and open a pull request to `main`.
 - Never commit directly to `main`.
 - Never force-push to `main`.
-- Keep pull requests small and focused.
+- One part per PR, reviewable commit by commit.
 - Write or update tests with the change they cover.
 - Commit messages, pull request text, the README, and code comments are in English.
 - User-facing app text is in Brazilian Portuguese (pt-BR).
