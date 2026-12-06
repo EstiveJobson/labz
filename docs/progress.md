@@ -29,13 +29,21 @@ R3, core and host (in order):
 15. Open, save and autosave. CORE-4: `ProjectFilesTests.Save_new_and_reopen_restore_the_same_schematic`. CORE-5: `A_bad_file_is_refused_in_ptbr_and_the_project_stays`. CORE-9: `The_autosave_interval_is_saved_and_shown`, `An_interval_outside_1_to_60_minutes_is_refused`, `An_unsaved_project_keeps_its_last_20_snapshots`.
 16. Host: WPF dialogs, event pump, autosave timer. `HostWiringTests`.
 
+R3, web (steps 17–20):
+17. Core diagnostics summary (`DiagnosticsTests`). Web client for every command and event; editor store with parts and patches (`store.test.ts`, `client.test.ts`).
+18. React Flow 13 schematic: identity and `measured` kept during drags, drag reverts to the core state (BRG-3), `onlyRenderVisibleElements` on (`nodes.test.ts`, `moveSender.test.ts`, `flowProps.test.ts`).
+19. Results, problems, notes and properties panels. BRG-2: `brg2.test.tsx`. UI-1: `ui1.test.ts`.
+20. Diagnóstico menu (latency, frame times, 500-component schematic); `docs/decisions/r3-performance.md` with "notebook: pending".
+- Smoke run of the Release host: REF-1 opens and matches scenario A (R1 19,87 mA, LEDs 59,6 mW, autonomia 2,936 dias); a value edit updates results; an invalid value shows the pt-BR error; scenario C applies; the 500-component schematic loads and solves; auto-fit works.
+
 ## Remaining (acceptance IDs)
 - R3: the web side of CIR-1 to CIR-4, CIR-6 to CIR-11, CORE-4, CORE-5, BRG-2, BRG-3 (canvas returns to the last core state), UI-1, and the identity and `onlyRenderVisibleElements` web tests. Notebook: PRF-1, PRF-2, UI-2, the visual part of CIR-2.
 - R4: PKG-1, PKG-2, PKG-3, MVP-3. Notebook: MVP-1, MVP-2, the notebook part of PKG-1.
 
 ## Evidence so far
 - Local, after the follow-ups: web `check:generated`, lint, typecheck, Vitest (30 tests), build; tool tests (55); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (296 tests).
+- Local, after step 20: web lint, typecheck, Vitest (102 tests), build.
 - Local, after step 16: web `check:generated`, lint, typecheck, Vitest (55 tests); tool tests (55); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (all green).
 
 ## Next step
-R3 step 17 of the plan: the web foundation (tokens.css at the app root, Fontsource woff2 files and `OFL.txt` in `web/src/assets/fonts`, the app shell, the editor store with parts and patches, the UI-1 test). Then the React Flow canvas (step 18), panels (19), the Diagnóstico menu with the core summary (20, still to do in the core: `summarizeDiagnostics`), and R3 docs (21).
+R3 step 21: README (layout, how to run, the Diagnóstico menu). Then R4 (steps 22–26): log file with the PKG-2 scan, crash screens and emergency snapshot (PKG-3), Ctrl+S/Z/Y and version (drop the Ctrl+O/N hint), publish + zip + CI artifact (PKG-1), README user guide, regression checklist, MVP-3, final progress. Keep the PR a draft until then.
