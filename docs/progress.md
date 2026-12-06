@@ -1,36 +1,31 @@
-# Part 1 progress (R1 + R2)
+# Part 2 progress (R3 + R4)
 
-Branch: `chore/r1-foundation`. PR: https://github.com/EstiveJobson/labz/pull/12. Plan: `docs/restart-plan.md` (R1, R2 and §3 global rules).
+Branch: `feat/p2-mvp`. Plan: `docs/restart-plan.md` (R3, R4 and §3 global rules). Part 1 (R1 + R2) is merged in #12; its notebook checks (FND-5, FND-6, Release part of FND-7) are still Sérgio's.
 
-## Done (R1, foundation)
-- Solution skeleton: `Labz.sln`, `Directory.Build.props`, central package versions with lock files, `core/Labz.Core`.
-- Tests use xUnit v3 on Microsoft.Testing.Platform (`global.json` `test.runner`), because the .NET 10 SDK no longer runs it through VSTest.
-- Contract: `schemas/bridge.v1.json` (ping, pong, error), fixtures with `invalid/expected.json`, `core/Labz.Bridge` reader and dispatcher (FND-3, FND-7 size cap).
-- Web: Vite + React + TypeScript in `web/`, generated types in `schemas/generated/`, `check:generated` (FND-4).
-- Host: `host/Labz.Host` WPF + WebView2, virtual host `labz.example`, hardening, pt-BR screens (FND-5, FND-6, FND-7).
-- CORE-7 architecture test with negative tests; it now also covers `Labz.Modules.Circuits`.
-- CI (`ci.yml`, `attribution.yml`), attribution guard in `tools/attribution-guard`, PR template (FND-1, FND-8).
-- README line 17 fixed, layout and build steps (FND-2). CLAUDE.md says WPF and "One part per PR, reviewable commit by commit".
+## Decisions for this part
+- Fonts: JetBrains Mono and Doto woff2 files plus `OFL.txt` are copied from the Fontsource npm packages (`npm pack`) into `web/src/assets/fonts/`. No runtime dependency.
+- Events over 64 KiB: `stateChanged` and `solveResult` carry an optional, additive `part {index, count, revision}`. The core splits arrays so each message is at most 65,536 bytes, and the web applies the parts together.
+- Packaging stays framework-dependent (.NET 10 runtime and WebView2 Runtime, no SDK).
+- Order of commits: Part 1 follow-ups, then R3, then R4. They are not interleaved.
 
-## Done (R2, core engine)
-- Units (CORE-1 to CORE-3): `core/Labz.Core/Units`, tests in `tests/Labz.Core.Tests/Units/QuantityTests.cs`.
-- Formula registry, result store with `FindUntraced`, dense LU solver (CORE-6 groundwork): `core/Labz.Core/Engine`.
-- Project file 0.1 with schema, strict load, numeric version check and 0.0 migration (CORE-4 file level, CORE-5): `core/Labz.Core/Project`.
-- Circuits module `core/Labz.Modules.Circuits`:
-  - component library, model and project mapper; the REF-1 model round-trips (CORE-4);
-  - validator (CIR-4);
-  - MNA DC solver with islands, diodes and the ENG-1 LED rule (CIR-5, CIR-11, ENG-1);
-  - power rating and energy (CIR-7 to CIR-10).
-- Docs: `docs/engine.md` (result ids, solver, ENG-1 decision and limits, pt-BR split, typed project document) and `docs/reference/ref-1.md` (old SPEC §9.1–9.4 and §9.6, quoted unchanged).
-- Fixed a CI failure: lock files of projects that reference `Labz.Core` were stale after it gained JsonSchema.Net.
+## Done
+Part 1 follow-ups (one commit each):
+1. Attribution guard checks author, committer, message, PR title and body; new trailer, `-assisted`, assistance and pt-BR rules. `tools/attribution-guard/check-attribution.test.mjs` (55 tests, including a temp-repo commit whose author is the Cursor Agent identity).
+2. `QuantityFormatter` falls back to scientific notation with a comma outside T..p. `QuantityTests.Values_outside_the_prefix_range_use_scientific_notation_with_a_comma`, `Double_epsilon_is_scientific_with_a_comma`, `Bare_values_use_the_same_scientific_fallback`.
+3. Power balance. `PowerBalanceTests` (BalanceLimit bands, forced imbalance with the pt-BR message).
+4. pt-BR parameter labels in problem messages. `ParameterLabelTests`, updated `ValidatorTests` and `MappingTests`.
+5. Web 64 KiB cap, shared `schemas/bridge.limits.json`. `web/src/bridge/limits.test.ts`, `BridgeContractTests.Limits_match_the_file_shared_with_the_web`.
+6. CORE-7 on MSBuild-evaluated projects. `EvaluatedProjectTests` (variable from Directory.Build.props, imported .props, Directory.Build.props package, Directory.Build.targets framework reference, project reference through a variable).
+7. `node --test "tools/**/*.test.mjs"` in README and CI.
+8. "64 KiB" text; the non-finite error echoes the whole input. `QuantityTests.Non_finite_message_echoes_the_input_with_sign_and_unit`.
+9. Design docs: Problems mockup split into "com terra" and "sem terra", "canvas" removed from pt-BR mockup text, fonts location in the design README.
 
-## Remaining
-- Notebook checks (manual, on Sérgio's Windows notebook): FND-5, FND-6 and the Release part of FND-7.
+## Remaining (acceptance IDs)
+- R3: CIR-1, CIR-2, CIR-3, CIR-4 (UI), CIR-6 to CIR-11 (UI), CORE-4, CORE-5, CORE-8, CORE-9, BRG-1 to BRG-4, UI-1. Notebook: PRF-1, PRF-2, UI-2, the visual part of CIR-2.
+- R4: PKG-1, PKG-2, PKG-3, MVP-3. Notebook: MVP-1, MVP-2, the notebook part of PKG-1.
 
-## Evidence
-- Local: web check:generated, lint, typecheck, Vitest (23 tests), build; `node --test tools/` (21 tests); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (228 tests); locked restore passes.
-- Local smoke run of the Release host: the page showed "Núcleo conectado", core 0.1.0, contract 1. A malformed message and a 70,000-byte message each came back as a pt-BR `error` event, and `location.href` to another site stayed on `https://labz.example/index.html`. This was read through a local debugging port, not by hand, so the notebook checks still apply.
-- The PR body lists every acceptance ID with its test or CI run.
+## Evidence so far
+- Local, after the follow-ups: web `check:generated`, lint, typecheck, Vitest (30 tests), build; tool tests (55); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (296 tests).
 
 ## Next step
-Run the notebook checks listed in the PR. Then Part 2 (R3) starts on its own branch, per `docs/restart-plan.md`.
+R3 step 10 of the plan: the contract additions (schema, fixtures, `expected.json`, generated types, `BridgeContract` lists and C# rejection tests), then geometry (`Labz.Modules.Circuits/Drawing`).
