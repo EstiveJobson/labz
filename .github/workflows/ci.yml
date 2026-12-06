@@ -36,7 +36,7 @@ jobs:
           npm run build
 
       - name: Tool tests
-        run: node --test tools/
+        run: node --test "tools/**/*.test.mjs"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6

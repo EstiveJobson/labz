@@ -44,7 +44,7 @@ npm run typecheck
 npm test
 npm run build
 cd ..
-node --test tools/
+node --test "tools/**/*.test.mjs"
 dotnet build -c Release
 dotnet test -c Release
 ```
