@@ -1,0 +1,177 @@
+/*
+ * LABZ design tokens, dark theme (the only theme in R3).
+ *
+ * Import once at the app root, for example `import '../../docs/design/tokens.css'`,
+ * or copy it into web/src when Part 2 starts and keep this file as the reference.
+ * Every token has the `--lz-` prefix. Components read tokens; they do not hard-code colors.
+ *
+ * Rules that ride with these tokens (see README.md):
+ * - Shadows, gradients and blur are for static chrome only, never for canvas nodes or wires.
+ * - Only transform and opacity animate. Durations drop to 0 with prefers-reduced-motion.
+ * - Red means "excede a potência" or an error. Amber means "atenção". Blue means selection and focus.
+ *   Each of them always comes with an icon and text, never color alone.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Color: base and surfaces (darkest to lightest) ---------- */
+  --lz-color-bg: #0a1020; /* window background */
+  --lz-color-canvas: #0b1222; /* schematic canvas */
+  --lz-color-field: #0a1222; /* text inputs, search, segmented track */
+  --lz-color-surface-1: #0e1729; /* side panels, results panel */
+  --lz-color-surface-2: #111a2e; /* list items, cards at rest */
+  --lz-color-surface-3: #16213a; /* raised cards, active tab, secondary button */
+  --lz-color-surface-4: #1b2844; /* menus, tooltips */
+  --lz-color-surface-selected: #25365a; /* selected segment, hovered menu item */
+
+  /* Hairlines: the silver edge that separates layers */
+  --lz-color-hairline-subtle: rgba(200, 212, 232, 0.06); /* table rows */
+  --lz-color-hairline: rgba(200, 212, 232, 0.1); /* panel and card borders */
+  --lz-color-hairline-strong: rgba(200, 212, 232, 0.16); /* controls, popovers */
+  --lz-color-highlight: rgba(255, 255, 255, 0.05); /* 1px top highlight on raised chrome */
+
+  /* ---------- Color: text and icons (WCAG AA on every surface above) ---------- */
+  --lz-color-text-1: #e7ecf3; /* platinum: primary text, readouts. 12.3:1 on surface-4 */
+  --lz-color-text-2: #aeb9cb; /* silver: secondary text, icons. 7.4:1 on surface-4 */
+  --lz-color-text-3: #8b98ae; /* muted: labels, hints. 5.0:1 on surface-4 */
+  --lz-color-symbol: #c9d3e3; /* canvas symbols and the wordmark */
+
+  /* ---------- Color: accent (selection and focus only) ---------- */
+  --lz-color-accent: #6ea8ff; /* outlines, focus ring, accent text. 6.1:1 on surface-4 */
+  --lz-color-accent-fill: #4c8df6; /* primary button fill, gradient bottom */
+  --lz-color-accent-fill-top: #5b9bff; /* primary button fill, gradient top */
+  --lz-color-on-accent: #06101f; /* text on the primary button. 5.9:1 */
+  --lz-color-accent-soft: #15284a; /* active menu trigger, selected chip */
+  --lz-color-accent-wash: rgba(110, 168, 255, 0.07); /* selection fill on the canvas */
+  --lz-color-accent-row: rgba(110, 168, 255, 0.08); /* selected table row */
+  --lz-color-focus-ring: #6ea8ff;
+  --lz-focus-glow: 0 0 0 3px rgba(110, 168, 255, 0.18); /* focused text field, chrome only */
+
+  /* ---------- Color: status ---------- */
+  /* OK has no color of its own: platinum text, a check icon and a hairline border. */
+  --lz-color-ok-border: rgba(231, 236, 243, 0.24);
+  --lz-color-warn: #f0b448; /* "atenção" */
+  --lz-color-warn-soft: #2a2112;
+  --lz-color-warn-border: rgba(240, 180, 72, 0.45);
+  --lz-color-danger: #ff7a7a; /* "excede a potência", blocking problems, errors */
+  --lz-color-danger-text: #ff9a9a; /* danger text on surface-1 and darker */
+  --lz-color-danger-soft: #2a1620;
+  --lz-color-danger-border: rgba(255, 122, 122, 0.45);
+  --lz-color-info-soft: #16213a; /* non-blocking notes, such as the LED treated as open */
+
+  /* ---------- Canvas (flat: no shadow, blur or filter) ---------- */
+  --lz-canvas-grid-size: 20px; /* one grid step; pins sit on it, symbol bodies are 80px */
+  --lz-canvas-grid-dot: rgba(174, 185, 203, 0.18);
+  --lz-canvas-symbol: #c9d3e3;
+  --lz-canvas-wire: #8fa0ba;
+  --lz-canvas-wire-hover: #c9d3e3;
+  --lz-canvas-hover-outline: rgba(231, 236, 243, 0.32);
+  --lz-canvas-drag-origin: rgba(174, 185, 203, 0.35); /* dashed outline left at the drag origin */
+  --lz-canvas-stroke: 1.5px; /* symbols and wires, zoom 75% to 150% and above */
+  --lz-canvas-stroke-far: 3px; /* below 75% zoom, in canvas units */
+  --lz-canvas-stroke-active: 2px; /* hovered or selected wire */
+  --lz-canvas-pin-radius: 3.5px;
+  --lz-canvas-junction-radius: 3px;
+  --lz-canvas-label-size: 11px;
+  --lz-canvas-label-size-far: 20px; /* ids only, below 75% zoom */
+  --lz-canvas-zoom-far: 0.75; /* level-of-detail thresholds, switched only when crossed */
+  --lz-canvas-zoom-near: 1.5;
+
+  /* ---------- Gradients (static chrome only) ---------- */
+  --lz-gradient-chrome: linear-gradient(180deg, #131d33, #0e1729); /* top bar, window bars */
+  --lz-gradient-raised: linear-gradient(180deg, #16213a, #131d33); /* KPI cards */
+  --lz-gradient-panel: linear-gradient(180deg, #111a2e, #0f1829); /* grouped panels */
+  --lz-gradient-selected: linear-gradient(180deg, #25365a, #1b2844); /* selected segment */
+  --lz-gradient-primary: linear-gradient(180deg, #5b9bff, #4c8df6); /* primary button */
+
+  /* ---------- Shadows (static chrome only) ---------- */
+  --lz-shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --lz-shadow-tooltip: 0 6px 16px rgba(2, 6, 16, 0.45);
+  --lz-shadow-popover: 0 12px 32px rgba(2, 6, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* ---------- Typography ---------- */
+  /* UI: Segoe UI Variable ships with Windows 11; Windows 10 falls back to Segoe UI. */
+  --lz-font-ui: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Readouts and labels: JetBrains Mono (OFL 1.1), bundled locally in Part 2. */
+  --lz-font-mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  /* Dot matrix: Doto (OFL 1.1), bundled locally. Only at 20px and up, never for readouts. */
+  --lz-font-dot: 'Doto', 'JetBrains Mono', ui-monospace, monospace;
+
+  --lz-text-label: 10.5px; /* mono, uppercase, --lz-tracking-label */
+  --lz-text-caption: 11.5px;
+  --lz-text-small: 12px;
+  --lz-text-body: 13px;
+  --lz-text-emphasis: 13.5px; /* project name */
+  --lz-text-title: 17px; /* panel titles, empty and error states */
+  --lz-text-readout: 19px; /* KPI values, mono */
+  --lz-text-display: 26px; /* selected component id, mono */
+  --lz-text-heading: 28px;
+
+  --lz-weight-regular: 400;
+  --lz-weight-medium: 500;
+  --lz-weight-semibold: 600;
+  --lz-weight-bold: 700;
+
+  --lz-leading-tight: 1.25;
+  --lz-leading-body: 1.5;
+  --lz-tracking-label: 0.14em;
+  --lz-tracking-wordmark: 0.2em;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --lz-space-1: 4px;
+  --lz-space-2: 8px;
+  --lz-space-3: 12px;
+  --lz-space-4: 16px;
+  --lz-space-5: 20px;
+  --lz-space-6: 24px;
+  --lz-space-8: 32px;
+  --lz-space-10: 40px;
+  --lz-space-12: 48px;
+
+  /* ---------- Radii ---------- */
+  --lz-radius-xs: 5px; /* badges, chips, problem numbers */
+  --lz-radius-sm: 7px; /* segments, tabs, menu items */
+  --lz-radius-md: 8px; /* inputs, buttons, tooltips */
+  --lz-radius-lg: 10px; /* cards, palette tiles, segmented track */
+  --lz-radius-xl: 12px; /* panels, menus */
+  --lz-radius-2xl: 14px; /* grouped sections */
+  --lz-radius-pill: 999px;
+
+  /* ---------- Layout ---------- */
+  --lz-topbar-height: 56px;
+  --lz-palette-width: 232px;
+  --lz-properties-width: 304px;
+  --lz-problems-width: 420px;
+  --lz-control-height: 34px;
+  --lz-control-height-sm: 28px;
+  --lz-icon-button: 32px;
+
+  /* ---------- Motion ---------- */
+  --lz-duration-fast: 150ms; /* hover, selection outline, value change */
+  --lz-duration-base: 200ms; /* menus, tabs, tooltips */
+  --lz-duration-slow: 250ms; /* panels opening or closing */
+  --lz-ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* default */
+  --lz-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1); /* small overshoot: menus, selection pop */
+  --lz-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* indeterminate progress */
+  --lz-shift-sm: 2px; /* readout change: fade plus 2px rise */
+  --lz-shift-md: 8px; /* panel and menu entrance */
+
+  /* ---------- Layers ---------- */
+  --lz-z-canvas: 0;
+  --lz-z-canvas-overlay: 10;
+  --lz-z-panel: 20;
+  --lz-z-menu: 30;
+  --lz-z-toast: 40;
+  --lz-z-modal: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lz-duration-fast: 0ms;
+    --lz-duration-base: 0ms;
+    --lz-duration-slow: 0ms;
+    --lz-shift-sm: 0px;
+    --lz-shift-md: 0px;
+  }
+}
