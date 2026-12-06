@@ -1,7 +1,9 @@
 using System.Text;
 using System.Text.Json;
 using Labz.Core;
+using Labz.Core.Modules;
 using Labz.Core.Project;
+using Labz.Modules.Circuits;
 using Labz.Modules.Circuits.Editing;
 using Labz.Modules.Circuits.Model;
 
@@ -19,6 +21,7 @@ public sealed class BridgeDispatcher
 
     private readonly Lock _gate = new();
     private readonly Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? _faultInjection;
+    private readonly Func<CircuitModel, CancellationToken, ModuleCalculation> _calculate;
     private long _nextId;
 
     public BridgeDispatcher(BridgeSession? session = null)
@@ -26,16 +29,35 @@ public sealed class BridgeDispatcher
     {
     }
 
-    // Tests use the fault hook to prove an unexpected exception never escapes.
+    /// <summary>
+    /// A dispatcher that also recalculates in the background after each edit and sends
+    /// <c>solveStatus</c> and <c>solveResult</c> through <paramref name="publish"/>.
+    /// </summary>
+    public BridgeDispatcher(BridgeSession? session, Action<string>? publish, TimeSpan? solveDelay = null)
+        : this(session, null, publish, solveDelay, null)
+    {
+    }
+
+    // Tests use the fault hook to prove an unexpected exception never escapes, and the calculation
+    // hook to stand in for a slow solve.
     internal BridgeDispatcher(
         BridgeSession? session,
-        Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? faultInjection)
+        Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? faultInjection,
+        Action<string>? publish = null,
+        TimeSpan? solveDelay = null,
+        Func<CircuitModel, CancellationToken, ModuleCalculation>? calculate = null)
     {
         Session = session ?? new BridgeSession();
         _faultInjection = faultInjection;
+        var module = new CircuitsModule();
+        _calculate = calculate ?? ((model, token) => module.Calculate(model, token));
+        Solver = publish is null ? null : new SolveService(publish, solveDelay, _calculate);
     }
 
     public BridgeSession Session { get; }
+
+    /// <summary>The background solver, or null when there is no publisher to send results through.</summary>
+    public SolveService? Solver { get; }
 
     /// <summary>Handles one message from the web UI. Safe to call from any thread.</summary>
     public IReadOnlyList<string> Handle(string? text)
@@ -119,6 +141,15 @@ public sealed class BridgeDispatcher
             case MessageTypes.GenerateTestSchematic:
                 Session.Load(Session.TestSchematicDocument(payload.GetProperty("count").GetInt32()), null);
                 return Full(command);
+            case MessageTypes.RequestSolve when Solver is null:
+                var solved = SolveService.Solve(SolveSnapshot(), Session.Revision, _calculate, CancellationToken.None);
+                return [BridgeJson.Write(MessageTypes.SolveResult, NextId(), command.Id, solved)];
+            case MessageTypes.RequestSolve:
+                Solver.Schedule(SolveSnapshot(), Session.Revision, immediate: true);
+                return [BridgeJson.Write(MessageTypes.SolveStatus, NextId(), command.Id, new SolveStatusPayload(Session.Revision, "scheduled"))];
+            case MessageTypes.CancelSolve:
+                var cancelled = Solver?.Cancel() ?? Session.Revision;
+                return [BridgeJson.Write(MessageTypes.SolveStatus, NextId(), command.Id, new SolveStatusPayload(cancelled, "cancelled"))];
             default:
                 return [Error(command.Id, ErrorCodes.InvalidAction, Strings.ActionFailed)];
         }
@@ -130,12 +161,28 @@ public sealed class BridgeDispatcher
 
         // A patch has no parts. One that would pass the cap, such as a merge of two large nets,
         // is answered with the whole picture instead, which can be split.
-        return Encoding.UTF8.GetByteCount(patch) <= BridgeContract.MaxMessageBytes ? [patch] : Full(command);
+        if (Encoding.UTF8.GetByteCount(patch) > BridgeContract.MaxMessageBytes)
+        {
+            return Full(command);
+        }
+
+        Solver?.Schedule(SolveSnapshot(), Session.Revision);
+        return [patch];
     }
+
+    /// <summary>A copy of the circuit that later edits cannot touch, for a background solve.</summary>
+    private ProjectDocument SolveSnapshot() => new()
+    {
+        Id = Session.Project.Id,
+        Name = Session.Project.Name,
+        CreatedAt = Session.Project.CreatedAt,
+        Modules = new ProjectModules { Circuits = CircuitCloner.Clone(Session.Project.Modules.Circuits) },
+    };
 
     private IReadOnlyList<string> Full(BridgeCommand command)
     {
         var state = Session.FullState();
+        Solver?.Schedule(SolveSnapshot(), Session.Revision);
         return MessageSplitter.Write(
             MessageTypes.StateChanged,
             NextId,

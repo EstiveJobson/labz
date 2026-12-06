@@ -36,6 +36,46 @@ internal static class Strings
 
     public static string TestSchematicName(int count) => Format(nameof(TestSchematicName), count);
 
+    public static string CardEnergyPerDay => Get(nameof(CardEnergyPerDay));
+
+    public static string CardChargePerDay => Get(nameof(CardChargePerDay));
+
+    public static string CardAutonomy => Get(nameof(CardAutonomy));
+
+    public static string CardRuntime => Get(nameof(CardRuntime));
+
+    public static string CardChargeCurrent => Get(nameof(CardChargeCurrent));
+
+    public static string CardRecharge => Get(nameof(CardRecharge));
+
+    public static string CardNotApplicable => Get(nameof(CardNotApplicable));
+
+    public static string HintNoDischarge => Get(nameof(HintNoDischarge));
+
+    public static string HintNoCharge => Get(nameof(HintNoCharge));
+
+    public static string HintNeedLoadHours => Get(nameof(HintNeedLoadHours));
+
+    public static string HintNeedSunHours => Get(nameof(HintNeedSunHours));
+
+    public static string BalanceClosed => Get(nameof(BalanceClosed));
+
+    public static string BalanceOpen => Get(nameof(BalanceOpen));
+
+    public static string CardLabelFor(string label, string battery) => Format(nameof(CardLabelFor), label, battery);
+
+    public static string HintLoadHours(string battery, string hours) => Format(nameof(HintLoadHours), battery, hours);
+
+    public static string HintSunHours(string panel, string hours) => Format(nameof(HintSunHours), panel, hours);
+
+    public static string HintUsable(string amount) => Format(nameof(HintUsable), amount);
+
+    public static string HintUntilUsable(string amount) => Format(nameof(HintUntilUsable), amount);
+
+    public static string HintInto(string battery) => Format(nameof(HintInto), battery);
+
+    public static string HintIdle(string battery) => Format(nameof(HintIdle), battery);
+
     public static string UnknownType(string type) => Format(nameof(UnknownType), type);
 
     public static string WrongVersion(string version) => Format(nameof(WrongVersion), version);

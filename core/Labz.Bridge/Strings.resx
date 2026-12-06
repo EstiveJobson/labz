@@ -91,4 +91,64 @@
   <data name="StatusNeverSaved" xml:space="preserve">
     <value>Ainda não salvo</value>
   </data>
+  <data name="CardEnergyPerDay" xml:space="preserve">
+    <value>Energia por dia</value>
+  </data>
+  <data name="CardChargePerDay" xml:space="preserve">
+    <value>Carga por dia</value>
+  </data>
+  <data name="CardAutonomy" xml:space="preserve">
+    <value>Autonomia</value>
+  </data>
+  <data name="CardRuntime" xml:space="preserve">
+    <value>Uso contínuo</value>
+  </data>
+  <data name="CardChargeCurrent" xml:space="preserve">
+    <value>Corrente de carga</value>
+  </data>
+  <data name="CardRecharge" xml:space="preserve">
+    <value>Tempo de recarga</value>
+  </data>
+  <data name="CardLabelFor" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="CardNotApplicable" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="HintLoadHours" xml:space="preserve">
+    <value>{0}, {1} de uso por dia</value>
+  </data>
+  <data name="HintSunHours" xml:space="preserve">
+    <value>{0}, {1} de sol pico</value>
+  </data>
+  <data name="HintUsable" xml:space="preserve">
+    <value>{0} úteis</value>
+  </data>
+  <data name="HintUntilUsable" xml:space="preserve">
+    <value>Até {0} úteis</value>
+  </data>
+  <data name="HintInto" xml:space="preserve">
+    <value>Entrando em {0}</value>
+  </data>
+  <data name="HintNoDischarge" xml:space="preserve">
+    <value>Sem descarga neste cenário</value>
+  </data>
+  <data name="HintNoCharge" xml:space="preserve">
+    <value>Sem carga neste cenário</value>
+  </data>
+  <data name="HintNeedLoadHours" xml:space="preserve">
+    <value>Informe as horas de uso por dia</value>
+  </data>
+  <data name="HintNeedSunHours" xml:space="preserve">
+    <value>Informe as horas de sol pico do painel</value>
+  </data>
+  <data name="HintIdle" xml:space="preserve">
+    <value>{0} parada neste cenário</value>
+  </data>
+  <data name="BalanceClosed" xml:space="preserve">
+    <value>Balanço de potência fecha</value>
+  </data>
+  <data name="BalanceOpen" xml:space="preserve">
+    <value>Balanço de potência não fecha</value>
+  </data>
 </root>

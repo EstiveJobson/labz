@@ -67,3 +67,30 @@ public sealed record StatePatchPayload(
     IReadOnlyList<WireView>? Wires = null,
     IReadOnlyList<string>? RemovedWireIds = null,
     IReadOnlyList<ProblemView>? Problems = null);
+
+public sealed record QuantityView(string ResultId, string Display);
+
+public sealed record RatingView(string Status, string Label, QuantityView Usage, QuantityView Nominal);
+
+public sealed record ResultRowView(string ComponentId, QuantityView? Voltage, QuantityView? Current, QuantityView? Power, RatingView? Rating);
+
+public sealed record NodeResultView(string NetId, QuantityView Voltage);
+
+public sealed record EnergyCardView(string Id, string Label, string Value, string Hint, bool Applies, string? ResultId);
+
+public sealed record BalanceView(bool Closed, string Label, string Display, string ResultId);
+
+public sealed record NoteView(string Code, string Message, IReadOnlyList<string> ComponentIds);
+
+public sealed record SolveResultPayload(
+    long Revision,
+    PartView? Part,
+    string Status,
+    IReadOnlyList<ResultRowView> Components,
+    IReadOnlyList<NodeResultView> Nodes,
+    IReadOnlyList<EnergyCardView> Cards,
+    BalanceView? Balance,
+    IReadOnlyList<NoteView> Notes,
+    IReadOnlyList<string> LedsOff);
+
+public sealed record SolveStatusPayload(long Revision, string State);
