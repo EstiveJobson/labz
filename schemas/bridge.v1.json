@@ -55,7 +55,7 @@
       }
     },
     "error": {
-      "title": "ErrorEvent",
+      "title": "CoreErrorEvent",
       "description": "Event. The core refused a message. The message text is pt-BR and ready to show.",
       "type": "object",
       "additionalProperties": false,
