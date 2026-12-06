@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "moveComponent",
+  "id": "web-move-component-missing-y",
+  "payload": {
+    "componentId": "R1",
+    "x": 0
+  }
+}

@@ -45,7 +45,9 @@ public class BridgeContractTests
         using var schema = JsonDocument.Parse(BridgeSchema.Text);
         var types = schema.RootElement.GetProperty("$defs").EnumerateObject()
             .Where(def => def.Value.TryGetProperty("properties", out var properties)
-                && properties.TryGetProperty("type", out _))
+                && properties.TryGetProperty("type", out var type)
+                && type.ValueKind == JsonValueKind.Object
+                && type.TryGetProperty("const", out _))
             .Select(def => def.Value.GetProperty("properties").GetProperty("type").GetProperty("const").GetString()!)
             .Order(StringComparer.Ordinal);
 
@@ -94,6 +96,39 @@ public class BridgeContractTests
         {
             Assert.Contains(Expected, entry => entry.Value!["code"]!.GetValue<string>() == code);
         }
+    }
+
+    // BRG-1: every message type beyond the R1 health pair has at least one invalid fixture of its own type.
+    [Fact]
+    public void Every_message_type_has_an_invalid_fixture()
+    {
+        var typed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.GetFiles(RepoPaths.Fixtures("invalid"), "*.json"))
+        {
+            if (Path.GetFileName(file) == "expected.json")
+            {
+                continue;
+            }
+
+            try
+            {
+                // JsonDocument tolerates duplicate keys, which some fixtures use on purpose.
+                using var message = JsonDocument.Parse(File.ReadAllText(file));
+                if (message.RootElement.ValueKind == JsonValueKind.Object
+                    && message.RootElement.TryGetProperty("type", out var type)
+                    && type.ValueKind == JsonValueKind.String)
+                {
+                    typed.Add(type.GetString()!);
+                }
+            }
+            catch (JsonException)
+            {
+                // Malformed fixtures have no type to count.
+            }
+        }
+
+        var missing = BridgeContract.AllTypes.Where(type => !typed.Contains(type)).ToList();
+        Assert.True(missing.Count == 0, "No invalid fixture for: " + string.Join(", ", missing));
     }
 
     // FND-3: every invalid fixture is refused with its code and a pt-BR message, with no state change and no crash.

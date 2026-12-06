@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "setAutosaveInterval",
+  "id": "web-25",
+  "payload": {
+    "text": "5 min"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "undo",
+  "id": "web-undo-with-steps",
+  "payload": {
+    "steps": 2
+  }
+}

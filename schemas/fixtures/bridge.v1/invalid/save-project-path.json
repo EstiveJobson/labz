@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "saveProject",
+  "id": "web-save-project-path",
+  "payload": {
+    "path": "C:\\x.labz.json"
+  }
+}

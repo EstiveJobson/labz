@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "redo",
+  "id": "web-redo-with-steps",
+  "payload": {
+    "steps": 2
+  }
+}

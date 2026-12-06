@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "type": "solveResult",
+  "id": "web-inbound-solve-result",
+  "payload": {
+    "revision": 4,
+    "status": "ok",
+    "components": [
+      {
+        "componentId": "R1",
+        "voltage": {
+          "resultId": "R1.V",
+          "display": "2,98 V"
+        },
+        "current": {
+          "resultId": "R1.I",
+          "display": "19,87 mA"
+        },
+        "power": {
+          "resultId": "R1.P",
+          "display": "59,21 mW"
+        },
+        "rating": {
+          "status": "ok",
+          "label": "OK",
+          "usage": {
+            "resultId": "R1.rating",
+            "display": "23,68 %"
+          },
+          "nominal": {
+            "resultId": "R1.powerRating",
+            "display": "250 mW"
+          }
+        }
+      }
+    ],
+    "nodes": [
+      {
+        "netId": "N1",
+        "voltage": {
+          "resultId": "node.N1.V",
+          "display": "11,98 V"
+        }
+      }
+    ],
+    "cards": [
+      {
+        "id": "energyPerDay",
+        "label": "Energia por dia",
+        "value": "14,3 Wh/dia",
+        "hint": "Bateria, 6 h de uso",
+        "applies": true,
+        "resultId": "BAT1.energy.Wh_day"
+      },
+      {
+        "id": "recharge",
+        "label": "Recarga",
+        "value": "—",
+        "hint": "Sem carga neste cenário",
+        "applies": false
+      }
+    ],
+    "balance": {
+      "closed": true,
+      "label": "Balanço de potência fecha",
+      "display": "0 W",
+      "resultId": "balance.P"
+    },
+    "notes": [],
+    "ledsOff": []
+  }
+}

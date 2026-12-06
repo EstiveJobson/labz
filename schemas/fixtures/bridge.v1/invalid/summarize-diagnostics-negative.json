@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "summarizeDiagnostics",
+  "id": "web-summarize-diagnostics-negative",
+  "payload": {
+    "kind": "latency",
+    "samplesMs": [
+      -1
+    ]
+  }
+}

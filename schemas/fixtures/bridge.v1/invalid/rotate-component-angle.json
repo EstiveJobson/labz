@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "rotateComponent",
+  "id": "web-rotate-component-angle",
+  "payload": {
+    "componentId": "R1",
+    "angle": 45
+  }
+}

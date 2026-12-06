@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "setParam",
+  "id": "web-16",
+  "payload": {
+    "componentId": "R1",
+    "name": "resistance",
+    "text": "4,7 kΩ"
+  }
+}

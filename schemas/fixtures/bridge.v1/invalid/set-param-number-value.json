@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "setParam",
+  "id": "web-set-param-number-value",
+  "payload": {
+    "componentId": "R1",
+    "name": "resistance",
+    "text": 4700
+  }
+}

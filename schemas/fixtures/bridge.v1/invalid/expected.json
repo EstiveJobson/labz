@@ -1,46 +1,212 @@
 {
   "malformed.txt": {
-    "code": "malformed_json", "replyTo": null, "failsSchema": false,
+    "code": "malformed_json",
+    "replyTo": null,
+    "failsSchema": false,
     "message": "A mensagem não é um JSON válido."
   },
   "trailing-comma.txt": {
-    "code": "malformed_json", "replyTo": null, "failsSchema": false,
+    "code": "malformed_json",
+    "replyTo": null,
+    "failsSchema": false,
     "message": "A mensagem não é um JSON válido."
   },
   "duplicate-property.json": {
-    "code": "malformed_json", "replyTo": null, "failsSchema": false,
+    "code": "malformed_json",
+    "replyTo": null,
+    "failsSchema": false,
     "message": "A mensagem não é um JSON válido."
   },
   "unknown-type.json": {
-    "code": "unknown_type", "replyTo": "web-bad-type", "failsSchema": true,
+    "code": "unknown_type",
+    "replyTo": "web-bad-type",
+    "failsSchema": true,
     "message": "O tipo de mensagem \"explode\" não faz parte do contrato."
   },
   "wrong-version.json": {
-    "code": "wrong_version", "replyTo": "web-bad-version", "failsSchema": true,
+    "code": "wrong_version",
+    "replyTo": "web-bad-version",
+    "failsSchema": true,
     "message": "A versão 2 não é suportada. Use a versão 1 do contrato."
   },
   "version-not-number.json": {
-    "code": "wrong_version", "replyTo": "web-version-type", "failsSchema": true,
+    "code": "wrong_version",
+    "replyTo": "web-version-type",
+    "failsSchema": true,
     "message": "O campo v não é um número. Use o número 1."
   },
   "missing-version.json": {
-    "code": "schema_invalid", "replyTo": "web-no-version", "failsSchema": true,
+    "code": "schema_invalid",
+    "replyTo": "web-no-version",
+    "failsSchema": true,
     "message": "A mensagem não segue o contrato da interface."
   },
   "id-too-long.json": {
-    "code": "schema_invalid", "replyTo": null, "failsSchema": true,
+    "code": "schema_invalid",
+    "replyTo": null,
+    "failsSchema": true,
     "message": "A mensagem não segue o contrato da interface."
   },
   "extra-payload-field.json": {
-    "code": "schema_invalid", "replyTo": "web-extra", "failsSchema": true,
+    "code": "schema_invalid",
+    "replyTo": "web-extra",
+    "failsSchema": true,
     "message": "A mensagem não segue o contrato da interface."
   },
   "not-an-object.json": {
-    "code": "schema_invalid", "replyTo": null, "failsSchema": true,
+    "code": "schema_invalid",
+    "replyTo": null,
+    "failsSchema": true,
     "message": "A mensagem não segue o contrato da interface."
   },
   "inbound-event.json": {
-    "code": "invalid_action", "replyTo": "web-event", "failsSchema": false,
+    "code": "invalid_action",
+    "replyTo": "web-event",
+    "failsSchema": false,
     "message": "O núcleo só aceita comandos. \"pong\" é um evento."
+  },
+  "add-component-out-of-range.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-add-component-out-of-range",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "move-component-missing-y.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-move-component-missing-y",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "rotate-component-angle.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-rotate-component-angle",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "delete-component-empty-id.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-delete-component-empty-id",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "connect-pins-missing-to.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-connect-pins-missing-to",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "delete-wire-number.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-delete-wire-number",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "set-param-number-value.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-set-param-number-value",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "set-usage-missing-text.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-set-usage-missing-text",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "undo-with-steps.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-undo-with-steps",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "redo-with-steps.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-redo-with-steps",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "new-project-with-name.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-new-project-with-name",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "open-project-unknown-example.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-open-project-unknown-example",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "save-project-path.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-save-project-path",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "request-solve-with-field.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-request-solve-with-field",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "cancel-solve-with-field.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-cancel-solve-with-field",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "set-autosave-number.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-set-autosave-number",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "generate-test-schematic-too-many.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-generate-test-schematic-too-many",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "summarize-diagnostics-negative.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-summarize-diagnostics-negative",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "inbound-state-changed.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-state-changed",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"stateChanged\" é um evento."
+  },
+  "inbound-state-patch.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-state-patch",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"statePatch\" é um evento."
+  },
+  "inbound-solve-result.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-solve-result",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"solveResult\" é um evento."
+  },
+  "inbound-solve-status.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-solve-status",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"solveStatus\" é um evento."
+  },
+  "inbound-diagnostics-summary.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-diagnostics-summary",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"diagnosticsSummary\" é um evento."
+  },
+  "inbound-error.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-error",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"error\" é um evento."
   }
 }

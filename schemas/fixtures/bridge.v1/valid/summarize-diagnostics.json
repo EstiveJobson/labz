@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "type": "summarizeDiagnostics",
+  "id": "web-27",
+  "payload": {
+    "kind": "latency",
+    "samplesMs": [
+      0.5,
+      0.6,
+      0.9
+    ]
+  }
+}

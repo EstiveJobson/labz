@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "deleteComponent",
+  "id": "web-13",
+  "payload": {
+    "componentId": "R1"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "deleteWire",
+  "id": "web-15",
+  "payload": {
+    "wireId": "N1:R1.1"
+  }
+}

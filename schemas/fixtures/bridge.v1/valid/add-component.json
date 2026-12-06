@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "addComponent",
+  "id": "web-10",
+  "payload": {
+    "componentType": "resistor",
+    "x": 200,
+    "y": 100
+  }
+}

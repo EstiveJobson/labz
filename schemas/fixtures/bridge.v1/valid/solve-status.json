@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "solveStatus",
+  "id": "core-31",
+  "replyTo": "web-31",
+  "payload": {
+    "revision": 4,
+    "state": "running"
+  }
+}
