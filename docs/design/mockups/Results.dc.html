@@ -4,59 +4,60 @@
 <meta charset="utf-8">
 <title>LABZ · Resultados e energia</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="../tokens.css">
 </head>
 <body>
 <x-dc>
 <helmet>
 <style>
-body{margin:0;background:#0A1020}
+body{margin:0;background:var(--lz-color-bg)}
 .m{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
-.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8B98AE;margin:0}
-.s{fill:none;stroke:#C9D3E3;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.w{fill:none;stroke:#8FA0BA;stroke-width:1.5}
-.tv{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:#8B98AE}
-.pan{padding:18px;border-radius:14px;background:linear-gradient(180deg,#111A2E,#0F1829);border:1px solid rgba(200,212,232,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);display:flex;flex-direction:column;gap:12px}
-.kpi{padding:10px 12px;border-radius:10px;background:linear-gradient(180deg,#16213A,#131D33);border:1px solid rgba(200,212,232,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lz-color-text-3);margin:0}
+.s{fill:none;stroke:var(--lz-color-symbol);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.w{fill:none;stroke:var(--lz-canvas-wire);stroke-width:1.5}
+.tv{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:var(--lz-color-text-3)}
+.pan{padding:18px;border-radius:14px;background:var(--lz-gradient-panel);border:1px solid var(--lz-color-hairline);box-shadow:var(--lz-shadow-highlight);display:flex;flex-direction:column;gap:12px}
+.kpi{padding:10px 12px;border-radius:10px;background:var(--lz-gradient-raised);border:1px solid var(--lz-color-hairline);box-shadow:var(--lz-shadow-highlight)}
 .kpi .v{margin:6px 0 2px;font-size:18px}
-.kpi .h{margin:0;font-size:11.5px;color:#8B98AE}
-.na{background:#111A2E;border-style:dashed;box-shadow:none}
-.na .v{color:#8B98AE}
+.kpi .h{margin:0;font-size:11.5px;color:var(--lz-color-text-3)}
+.na{background:var(--lz-color-surface-2);border-style:dashed;box-shadow:none}
+.na .v{color:var(--lz-color-text-3)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12.5px}
-.kv span:nth-child(odd){color:#8B98AE}
+.kv span:nth-child(odd){color:var(--lz-color-text-3)}
 .kv span:nth-child(even){text-align:right}
 .note{margin:0;font-size:12.5px;line-height:1.5;padding:10px 12px;border-radius:8px}
 </style>
 </helmet>
-<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px; background: #0A1020; color: #E7ECF3; font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px; background: var(--lz-color-bg); color: var(--lz-color-text-1); font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
 
 <div style="display: flex; align-items: baseline; gap: 24px">
   <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.01em">Resultados</h1>
-  <p style="margin: 0; color: #8B98AE; font-size: 12.5px">Todo número chega pronto do núcleo, como texto. A interface só alinha, nunca calcula nem formata.</p>
+  <p style="margin: 0; color: var(--lz-color-text-3); font-size: 12.5px">Todo número chega pronto do núcleo, como texto. A interface só alinha, nunca calcula nem formata.</p>
 </div>
 
 <section style="display: flex; flex-direction: column; gap: 12px">
   <p class="lbl">Situação da potência · R1 com três valores</p>
   <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
     <div class="pan">
-      <div style="display: flex; justify-content: space-between; align-items: center"><span><span class="m" style="font-weight: 600">R1</span> <span class="m" style="color: #8B98AE">150 Ω</span></span>
-        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; border: 1px solid rgba(231,236,243,.24); font-size: 12px"><svg width="11" height="11" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#E7ECF3" stroke-width="1.5" stroke-linecap="round"/></svg>OK</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center"><span><span class="m" style="font-weight: 600">R1</span> <span class="m" style="color: var(--lz-color-text-3)">150 Ω</span></span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--lz-color-ok-border); font-size: 12px"><svg width="11" height="11" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-1)"/></svg>OK</span></div>
       <div class="kv"><span>Potência</span><span class="m">59,21 mW</span><span>Nominal</span><span class="m">0,25 W</span><span>Uso da nominal</span><span class="m">23,7%</span></div>
-      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(200,212,232,.10)"><div style="width: 23.7%; height: 4px; border-radius: 2px; background: #C9D3E3"></div></div>
-      <p style="margin: 0; font-size: 12px; color: #8B98AE">Abaixo de 50% da nominal. Sem aviso.</p>
+      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: var(--lz-color-hairline)"><div style="width: 23.7%; height: 4px; border-radius: 2px; background: var(--lz-color-symbol)"></div></div>
+      <p style="margin: 0; font-size: 12px; color: var(--lz-color-text-3)">Abaixo de 50% da nominal. Sem aviso.</p>
     </div>
-    <div class="pan" style="border-color: rgba(240,180,72,.30)">
-      <div style="display: flex; justify-content: space-between; align-items: center"><span><span class="m" style="font-weight: 600">R1</span> <span class="m" style="color: #8B98AE">56 Ω</span></span>
-        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; background: #2A2112; border: 1px solid rgba(240,180,72,.45); color: #F0B448; font-size: 12px"><svg width="12" height="11" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1L11 10H1Z" fill="none" stroke="#F0B448" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 4.2V6.6" stroke="#F0B448" stroke-width="1.4" stroke-linecap="round"/></svg>atenção</span></div>
+    <div class="pan" style="border-color: var(--lz-color-warn-border)">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span><span class="m" style="font-weight: 600">R1</span> <span class="m" style="color: var(--lz-color-text-3)">56 Ω</span></span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; background: var(--lz-color-warn-soft); border: 1px solid var(--lz-color-warn-border); color: var(--lz-color-warn); font-size: 12px"><svg width="12" height="11" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1L11 10H1Z" fill="none" stroke-width="1.4" stroke-linejoin="round" style="stroke:var(--lz-color-warn)"/><path d="M6 4.2V6.6" stroke-width="1.4" stroke-linecap="round" style="stroke:var(--lz-color-warn)"/></svg>atenção</span></div>
       <div class="kv"><span>Potência</span><span class="m">155,1 mW</span><span>Nominal</span><span class="m">0,25 W</span><span>Uso da nominal</span><span class="m">62,0%</span></div>
-      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(200,212,232,.10)"><div style="width: 62%; height: 4px; border-radius: 2px; background: #F0B448"></div></div>
-      <p class="note" style="background: #2A2112; color: #E7ECF3">R1 está acima de 50% da potência nominal (155,1 mW de 0,25 W): atenção.</p>
+      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: var(--lz-color-hairline)"><div style="width: 62%; height: 4px; border-radius: 2px; background: var(--lz-color-warn)"></div></div>
+      <p class="note" style="background: var(--lz-color-warn-soft); color: var(--lz-color-text-1)">R1 está acima de 50% da potência nominal (155,1 mW de 0,25 W): atenção.</p>
     </div>
-    <div class="pan" style="border-color: rgba(255,122,122,.34)">
-      <div style="display: flex; justify-content: space-between; align-items: center"><span><span class="m" style="font-weight: 600">R1</span> <span class="m" style="color: #8B98AE">15 Ω</span></span>
-        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; background: #2A1620; border: 1px solid rgba(255,122,122,.45); color: #FF7A7A; font-size: 12px"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><path d="M3.5 1h4L10 3.5v4L7.5 10h-4L1 7.5v-4Z" fill="none" stroke="#FF7A7A" stroke-width="1.3"/><path d="M4 4l3 3M7 4l-3 3" stroke="#FF7A7A" stroke-width="1.3" stroke-linecap="round"/></svg>excede a potência</span></div>
+    <div class="pan" style="border-color: var(--lz-color-danger-border)">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span><span class="m" style="font-weight: 600">R1</span> <span class="m" style="color: var(--lz-color-text-3)">15 Ω</span></span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; background: var(--lz-color-danger-soft); border: 1px solid var(--lz-color-danger-border); color: var(--lz-color-danger); font-size: 12px"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><path d="M3.5 1h4L10 3.5v4L7.5 10h-4L1 7.5v-4Z" fill="none" stroke-width="1.3" style="stroke:var(--lz-color-danger)"/><path d="M4 4l3 3M7 4l-3 3" stroke-width="1.3" stroke-linecap="round" style="stroke:var(--lz-color-danger)"/></svg>excede a potência</span></div>
       <div class="kv"><span>Potência</span><span class="m">527,3 mW</span><span>Nominal</span><span class="m">0,25 W</span><span>Uso da nominal</span><span class="m">210,9%</span></div>
-      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(200,212,232,.10)"><div style="width: 100%; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg,#FF7A7A 0 8px,#B94A52 8px 12px)"></div></div>
-      <p class="note" style="background: #2A1620; color: #E7ECF3">R1 excede a potência: dissipa 527,3 mW e a potência nominal é 0,25 W.</p>
+      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: var(--lz-color-hairline)"><div style="width: 100%; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg,var(--lz-color-danger) 0 8px,var(--lz-color-danger-dim) 8px 12px)"></div></div>
+      <p class="note" style="background: var(--lz-color-danger-soft); color: var(--lz-color-text-1)">R1 excede a potência: dissipa 527,3 mW e a potência nominal é 0,25 W.</p>
     </div>
   </div>
 </section>
@@ -67,25 +68,25 @@ body{margin:0;background:#0A1020}
   <p class="lbl">Resumo de energia por cenário</p>
   <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
     <div style="display: flex; flex-direction: column; gap: 8px">
-      <p style="margin: 0; font-size: 13px"><span class="m" style="font-weight: 600">A</span> · Noite <span class="m" style="color: #8B98AE; font-size: 11px">S1 aberta · S2 fechada</span></p>
+      <p style="margin: 0; font-size: 13px"><span class="m" style="font-weight: 600">A</span> · Noite <span class="m" style="color: var(--lz-color-text-3); font-size: 11px">S1 aberta · S2 fechada</span></p>
       <div class="kpi"><p class="lbl">Energia por dia</p><p class="m v">14,30 Wh/dia</p><p class="h">Bateria, 6 h de uso</p></div>
       <div class="kpi"><p class="lbl">Autonomia</p><p class="m v">2,936 dias</p><p class="h">42,00 Wh úteis</p></div>
       <div class="kpi"><p class="lbl">Uso contínuo</p><p class="m v">17,62 h</p><p class="h">3,500 Ah úteis</p></div>
       <div class="kpi na"><p class="lbl">Recarga</p><p class="m v">—</p><p class="h">Sem carga neste cenário</p></div>
     </div>
     <div style="display: flex; flex-direction: column; gap: 8px">
-      <p style="margin: 0; font-size: 13px"><span class="m" style="font-weight: 600">B</span> · Dia, só carga <span class="m" style="color: #8B98AE; font-size: 11px">S1 fechada · S2 aberta</span></p>
+      <p style="margin: 0; font-size: 13px"><span class="m" style="font-weight: 600">B</span> · Dia, só carga <span class="m" style="color: var(--lz-color-text-3); font-size: 11px">S1 fechada · S2 aberta</span></p>
       <div class="kpi"><p class="lbl">Carga por dia</p><p class="m v">70,59 Wh/dia</p><p class="h">PV1, 5 h de sol pleno</p></div>
       <div class="kpi"><p class="lbl">Corrente de carga</p><p class="m v">1,176 A</p><p class="h">Entrando em BAT1</p></div>
       <div class="kpi"><p class="lbl">Tempo de recarga</p><p class="m v">2,975 h</p><p class="h">Até 3,500 Ah úteis</p></div>
       <div class="kpi na"><p class="lbl">Autonomia</p><p class="m v">—</p><p class="h">Sem carga ligada</p></div>
     </div>
     <div style="display: flex; flex-direction: column; gap: 8px">
-      <p style="margin: 0; font-size: 13px"><span class="m" style="font-weight: 600">C</span> · Dia com carga <span class="m" style="color: #8B98AE; font-size: 11px">S1 e S2 fechadas</span></p>
+      <p style="margin: 0; font-size: 13px"><span class="m" style="font-weight: 600">C</span> · Dia com carga <span class="m" style="color: var(--lz-color-text-3); font-size: 11px">S1 e S2 fechadas</span></p>
       <div class="kpi"><p class="lbl">Carga por dia</p><p class="m v">58,44 Wh/dia</p><p class="h">PV1, 5 h de sol pleno</p></div>
       <div class="kpi"><p class="lbl">Corrente de carga</p><p class="m v">974,0 mA</p><p class="h">Entrando em BAT1</p></div>
       <div class="kpi"><p class="lbl">Tempo de recarga</p><p class="m v">3,593 h</p><p class="h">Até 3,500 Ah úteis</p></div>
-      <div class="kpi"><p class="lbl">Balanço de potência</p><p class="m v">21,25 W</p><p class="h" style="display: flex; align-items: center; gap: 6px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#AEB9CB" stroke-width="1.5" stroke-linecap="round"/></svg>Fecha: fonte = perdas + carga</p></div>
+      <div class="kpi"><p class="lbl">Balanço de potência</p><p class="m v">21,25 W</p><p class="h" style="display: flex; align-items: center; gap: 6px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-2)"/></svg>Fecha: fonte = perdas + carga</p></div>
     </div>
   </div>
 </section>
@@ -93,17 +94,17 @@ body{margin:0;background:#0A1020}
 <section class="pan">
   <p class="lbl">LED não conduz</p>
   <div style="display: flex; gap: 16px; align-items: stretch">
-    <svg width="150" height="230" viewBox="0 0 150 230" role="img" aria-label="Ramo 1 com quatro LEDs, todos abertos" style="flex-shrink: 0; border-radius: 10px; background-color: #0B1222; background-image: radial-gradient(circle, rgba(174,185,203,.16) 1px, transparent 1.3px); background-size: 20px 20px; background-position: -10px -10px; border: 1px solid rgba(200,212,232,.08)">
+    <svg width="150" height="230" viewBox="0 0 150 230" role="img" aria-label="Ramo 1 com quatro LEDs, todos abertos" style="flex-shrink: 0; border-radius: 10px; background-color: var(--lz-color-canvas); background-image: radial-gradient(circle, var(--lz-canvas-grid-dot) 1px, transparent 1.3px); background-size: 20px 20px; background-position: -10px -10px; border: 1px solid var(--lz-color-hairline-subtle)">
       <path class="w" d="M0 10H150M40 10V20M40 210V220H150"/>
       <path class="s" d="M40 20V30M40 54V60"/><rect class="s" x="33" y="30" width="14" height="24" rx="1.5"/>
-      <g fill="none" stroke="#8B98AE" stroke-width="1.5" stroke-linecap="round"><path d="M40 60V72M40 88V100M32 88H48"/><path d="M32 72L40 88L48 72Z" stroke-dasharray="3 2.5"/><path d="M40 100V112M40 128V140M32 128H48"/><path d="M32 112L40 128L48 112Z" stroke-dasharray="3 2.5"/><path d="M40 140V152M40 168V180M32 168H48"/><path d="M32 152L40 168L48 152Z" stroke-dasharray="3 2.5"/><path d="M40 180V192M40 208V210M32 208H48"/><path d="M32 192L40 208L48 192Z" stroke-dasharray="3 2.5"/></g>
+      <g fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-3)"><path d="M40 60V72M40 88V100M32 88H48"/><path d="M32 72L40 88L48 72Z" stroke-dasharray="3 2.5"/><path d="M40 100V112M40 128V140M32 128H48"/><path d="M32 112L40 128L48 112Z" stroke-dasharray="3 2.5"/><path d="M40 140V152M40 168V180M32 168H48"/><path d="M32 152L40 168L48 152Z" stroke-dasharray="3 2.5"/><path d="M40 180V192M40 208V210M32 208H48"/><path d="M32 192L40 208L48 192Z" stroke-dasharray="3 2.5"/></g>
       <text class="tv" x="56" y="46">R1</text><text class="tv" x="56" y="84">L1A</text><text class="tv" x="56" y="124">L1B</text><text class="tv" x="56" y="164">L1C</text><text class="tv" x="56" y="204">L1D</text>
-      <rect x="88" y="73" width="50" height="16" rx="8" fill="none" stroke="rgba(200,212,232,.30)"/><text class="tv" x="113" y="85" text-anchor="middle" style="font-size:10px">aberto</text>
+      <rect x="88" y="73" width="50" height="16" rx="8" fill="none" style="stroke:var(--lz-color-hairline-bold)"/><text class="tv" x="113" y="85" text-anchor="middle" style="font-size:10px">aberto</text>
     </svg>
     <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-      <p class="note" style="display: flex; gap: 10px; background: #16213A; border: 1px solid rgba(200,212,232,.12); color: #E7ECF3"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#AEB9CB" stroke-width="1.3"/><path d="M8 7v4M8 4.6v.1" stroke="#AEB9CB" stroke-width="1.5" stroke-linecap="round"/></svg>O LED L1A não conduz (polarização reversa ou tensão abaixo de Vf) e foi tratado como aberto.</p>
+      <p class="note" style="display: flex; gap: 10px; background: var(--lz-color-surface-3); border: 1px solid var(--lz-color-hairline); color: var(--lz-color-text-1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="8" cy="8" r="6.5" fill="none" stroke-width="1.3" style="stroke:var(--lz-color-text-2)"/><path d="M8 7v4M8 4.6v.1" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-2)"/></svg>O LED L1A não conduz (polarização reversa ou tensão abaixo de Vf) e foi tratado como aberto.</p>
       <div class="kv" style="padding: 0 2px"><span>L1A · corrente</span><span class="m">0 A</span><span>L1B · corrente</span><span class="m">0 A</span><span>Ramo 1 · potência</span><span class="m">0 W</span></div>
-      <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #AEB9CB">Não bloqueia o cálculo. O símbolo fica tracejado com o rótulo “aberto”, e o aviso entra na aba Notas, nunca em Problemas.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.55; color: var(--lz-color-text-2)">Não bloqueia o cálculo. O símbolo fica tracejado com o rótulo “aberto”, e o aviso entra na aba Notas, nunca em Problemas.</p>
     </div>
   </div>
 </section>

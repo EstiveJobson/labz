@@ -4,57 +4,58 @@
 <meta charset="utf-8">
 <title>LABZ · Editor principal</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="../tokens.css">
 </head>
 <body>
 <x-dc>
 <helmet>
 <style>
-body{margin:0;background:#0A1020}
+body{margin:0;background:var(--lz-color-bg)}
 .m{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8B98AE;margin:0}
+.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lz-color-text-3);margin:0}
 button,input{font:inherit;color:inherit}
-button:focus-visible,input:focus-visible{outline:2px solid #6EA8FF;outline-offset:2px}
-.s{fill:none;stroke:#C9D3E3;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.w{fill:none;stroke:#8FA0BA;stroke-width:1.5}
-.t{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:#AEB9CB}
-.tv{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:#8B98AE}
-.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:10px;border:1px solid rgba(200,212,232,.08);background:#121C31;font-size:12px;color:#AEB9CB;cursor:grab}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lz-color-accent);outline-offset:2px}
+.s{fill:none;stroke:var(--lz-color-symbol);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.w{fill:none;stroke:var(--lz-canvas-wire);stroke-width:1.5}
+.t{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:var(--lz-color-text-2)}
+.tv{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:var(--lz-color-text-3)}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:10px;border:1px solid var(--lz-color-hairline-subtle);background:var(--lz-color-surface-2);font-size:12px;color:var(--lz-color-text-2);cursor:grab}
 .tile svg{width:40px;height:24px}
-.row{display:grid;grid-template-columns:minmax(96px,1.2fr) repeat(3,minmax(64px,1fr)) 96px;gap:10px;align-items:center;padding:0 16px;height:34px;font-size:12.5px;border-top:1px solid rgba(200,212,232,.06)}
-.num{text-align:right;color:#E7ECF3}
+.row{display:grid;grid-template-columns:minmax(96px,1.2fr) repeat(3,minmax(64px,1fr)) 96px;gap:10px;align-items:center;padding:0 16px;height:34px;font-size:12.5px;border-top:1px solid var(--lz-color-hairline-subtle)}
+.num{text-align:right;color:var(--lz-color-text-1)}
 </style>
 </helmet>
-<div style="min-height: 900px; display: flex; flex-direction: column; background: #0A1020; color: #E7ECF3; font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
+<div style="min-height: 900px; display: flex; flex-direction: column; background: var(--lz-color-bg); color: var(--lz-color-text-1); font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
 
-<header style="height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: linear-gradient(180deg,#131D33,#0E1729); border-bottom: 1px solid rgba(200,212,232,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); flex-wrap: wrap">
-  <svg width="58" height="16" viewBox="0 0 58 16" role="img" aria-label="LABZ"><g fill="#C9D3E3"><circle cx="2" cy="2" r="1.3"/><circle cx="2" cy="5" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="2" cy="11" r="1.3"/><circle cx="2" cy="14" r="1.3"/><circle cx="5" cy="14" r="1.3"/><circle cx="8" cy="14" r="1.3"/><circle cx="17" cy="2" r="1.3"/><circle cx="14" cy="5" r="1.3"/><circle cx="20" cy="5" r="1.3"/><circle cx="14" cy="8" r="1.3"/><circle cx="17" cy="8" r="1.3"/><circle cx="20" cy="8" r="1.3"/><circle cx="14" cy="11" r="1.3"/><circle cx="20" cy="11" r="1.3"/><circle cx="14" cy="14" r="1.3"/><circle cx="20" cy="14" r="1.3"/><circle cx="28" cy="2" r="1.3"/><circle cx="31" cy="2" r="1.3"/><circle cx="28" cy="5" r="1.3"/><circle cx="34" cy="5" r="1.3"/><circle cx="28" cy="8" r="1.3"/><circle cx="31" cy="8" r="1.3"/><circle cx="28" cy="11" r="1.3"/><circle cx="34" cy="11" r="1.3"/><circle cx="28" cy="14" r="1.3"/><circle cx="31" cy="14" r="1.3"/><circle cx="42" cy="2" r="1.3"/><circle cx="45" cy="2" r="1.3"/><circle cx="48" cy="2" r="1.3"/><circle cx="48" cy="5" r="1.3"/><circle cx="45" cy="8" r="1.3"/><circle cx="42" cy="11" r="1.3"/><circle cx="42" cy="14" r="1.3"/><circle cx="45" cy="14" r="1.3"/><circle cx="48" cy="14" r="1.3"/></g><circle cx="55" cy="14" r="1.6" fill="#6EA8FF"/></svg>
-  <div style="width: 1px; height: 24px; background: rgba(200,212,232,.12)"></div>
+<header style="height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: var(--lz-gradient-chrome); border-bottom: 1px solid var(--lz-color-hairline); box-shadow: var(--lz-shadow-highlight); flex-wrap: wrap">
+  <svg width="58" height="16" viewBox="0 0 58 16" role="img" aria-label="LABZ"><g style="fill:var(--lz-color-symbol)"><circle cx="2" cy="2" r="1.3"/><circle cx="2" cy="5" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="2" cy="11" r="1.3"/><circle cx="2" cy="14" r="1.3"/><circle cx="5" cy="14" r="1.3"/><circle cx="8" cy="14" r="1.3"/><circle cx="17" cy="2" r="1.3"/><circle cx="14" cy="5" r="1.3"/><circle cx="20" cy="5" r="1.3"/><circle cx="14" cy="8" r="1.3"/><circle cx="17" cy="8" r="1.3"/><circle cx="20" cy="8" r="1.3"/><circle cx="14" cy="11" r="1.3"/><circle cx="20" cy="11" r="1.3"/><circle cx="14" cy="14" r="1.3"/><circle cx="20" cy="14" r="1.3"/><circle cx="28" cy="2" r="1.3"/><circle cx="31" cy="2" r="1.3"/><circle cx="28" cy="5" r="1.3"/><circle cx="34" cy="5" r="1.3"/><circle cx="28" cy="8" r="1.3"/><circle cx="31" cy="8" r="1.3"/><circle cx="28" cy="11" r="1.3"/><circle cx="34" cy="11" r="1.3"/><circle cx="28" cy="14" r="1.3"/><circle cx="31" cy="14" r="1.3"/><circle cx="42" cy="2" r="1.3"/><circle cx="45" cy="2" r="1.3"/><circle cx="48" cy="2" r="1.3"/><circle cx="48" cy="5" r="1.3"/><circle cx="45" cy="8" r="1.3"/><circle cx="42" cy="11" r="1.3"/><circle cx="42" cy="14" r="1.3"/><circle cx="45" cy="14" r="1.3"/><circle cx="48" cy="14" r="1.3"/></g><circle cx="55" cy="14" r="1.6" style="fill:var(--lz-color-accent)"/></svg>
+  <div style="width: 1px; height: 24px; background: var(--lz-color-hairline)"></div>
   <div style="display: flex; flex-direction: column; min-width: 0">
     <span style="font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px">REF-1 painel solar, bateria e LEDs</span>
-    <span style="font-size: 11.5px; color: #8B98AE; display: flex; align-items: center; gap: 6px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#AEB9CB" stroke-width="1.5" stroke-linecap="round"/></svg>Salvo · cópia automática a cada 2 min</span>
+    <span style="font-size: 11.5px; color: var(--lz-color-text-3); display: flex; align-items: center; gap: 6px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-2)"/></svg>Salvo · cópia automática a cada 2 min</span>
   </div>
   <div style="display: flex; gap: 4px">
-    <button aria-label="Desfazer (Ctrl+Z)" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4L2 7l3 3M2.5 7H10a3.5 3.5 0 010 7H8" fill="none" stroke="#AEB9CB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button aria-label="Refazer (Ctrl+Y)" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 4l3 3-3 3M13.5 7H6a3.5 3.5 0 000 7h2" fill="none" stroke="#AEB9CB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button aria-label="Desfazer (Ctrl+Z)" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4L2 7l3 3M2.5 7H10a3.5 3.5 0 010 7H8" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--lz-color-text-2)"/></svg></button>
+    <button aria-label="Refazer (Ctrl+Y)" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 4l3 3-3 3M13.5 7H6a3.5 3.5 0 000 7h2" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--lz-color-text-2)"/></svg></button>
   </div>
   <div style="flex: 1"></div>
   <div style="display: flex; align-items: center; gap: 12px">
     <p class="lbl">Cenário</p>
-    <div role="radiogroup" aria-label="Cenário" style="display: flex; padding: 3px; gap: 2px; border-radius: 10px; background: #0A1222; border: 1px solid rgba(200,212,232,.10)">
-      <button role="radio" aria-checked="true" style="height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid rgba(200,212,232,.22); background: linear-gradient(180deg,#25365A,#1B2844); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); display: flex; gap: 8px; align-items: center"><span class="m" style="font-weight: 600">A</span><span>Noite</span></button>
-      <button role="radio" aria-checked="false" style="height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: #AEB9CB; display: flex; gap: 8px; align-items: center"><span class="m">B</span><span>Dia, só carga</span></button>
-      <button role="radio" aria-checked="false" style="height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: #AEB9CB; display: flex; gap: 8px; align-items: center"><span class="m">C</span><span>Dia com carga</span></button>
+    <div role="radiogroup" aria-label="Cenário" style="display: flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--lz-color-field); border: 1px solid var(--lz-color-hairline)">
+      <button role="radio" aria-checked="true" style="height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--lz-color-hairline-bold); background: var(--lz-gradient-selected); box-shadow: var(--lz-shadow-highlight-strong); display: flex; gap: 8px; align-items: center"><span class="m" style="font-weight: 600">A</span><span>Noite</span></button>
+      <button role="radio" aria-checked="false" style="height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--lz-color-text-2); display: flex; gap: 8px; align-items: center"><span class="m">B</span><span>Dia, só carga</span></button>
+      <button role="radio" aria-checked="false" style="height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--lz-color-text-2); display: flex; gap: 8px; align-items: center"><span class="m">C</span><span>Dia com carga</span></button>
     </div>
-    <span class="m" style="font-size: 11.5px; color: #8B98AE">S1 aberta · S2 fechada</span>
+    <span class="m" style="font-size: 11.5px; color: var(--lz-color-text-3)">S1 aberta · S2 fechada</span>
   </div>
   <div style="flex: 1"></div>
-  <button aria-haspopup="menu" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(200,212,232,.14); background: #121C31; display: flex; gap: 8px; align-items: center; color: #AEB9CB">Diagnóstico<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="#AEB9CB" stroke-width="1.5"/></svg></button>
+  <button aria-haspopup="menu" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--lz-color-hairline-strong); background: var(--lz-color-surface-2); display: flex; gap: 8px; align-items: center; color: var(--lz-color-text-2)">Diagnóstico<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke-width="1.5" style="stroke:var(--lz-color-text-2)"/></svg></button>
 </header>
 
 <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
 
-<aside aria-label="Componentes" style="flex: 0 0 232px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: #0E1729; border-right: 1px solid rgba(200,212,232,.08)">
-  <label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 8px; background: #0A1222; border: 1px solid rgba(200,212,232,.10); color: #8B98AE"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#8B98AE" stroke-width="1.4"/><path d="M9.2 9.2L12.5 12.5" stroke="#8B98AE" stroke-width="1.4" stroke-linecap="round"/></svg><input placeholder="Buscar componente" aria-label="Buscar componente" style="border: 0; background: transparent; outline: none; width: 100%; color: #E7ECF3"></label>
+<aside aria-label="Componentes" style="flex: 0 0 232px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--lz-color-surface-1); border-right: 1px solid var(--lz-color-hairline-subtle)">
+  <label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 8px; background: var(--lz-color-field); border: 1px solid var(--lz-color-hairline); color: var(--lz-color-text-3)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke-width="1.4" style="stroke:var(--lz-color-text-3)"/><path d="M9.2 9.2L12.5 12.5" stroke-width="1.4" stroke-linecap="round" style="stroke:var(--lz-color-text-3)"/></svg><input placeholder="Buscar componente" aria-label="Buscar componente" style="border: 0; background: transparent; outline: none; width: 100%; color: var(--lz-color-text-1)"></label>
   <section style="display: flex; flex-direction: column; gap: 8px"><p class="lbl">Fontes</p>
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
       <button class="tile"><svg viewBox="-4 -14 88 28" aria-hidden="true"><path class="s" d="M0 0H32M48 0H80M32-12V12M42-12V12"/><path class="s" d="M37-6V6M47-6V6" stroke-width="3"/></svg>Bateria</button>
@@ -73,40 +74,40 @@ button:focus-visible,input:focus-visible{outline:2px solid #6EA8FF;outline-offse
     </div></section>
   <section style="display: flex; flex-direction: column; gap: 8px"><p class="lbl">Controle e ligação</p>
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-      <button class="tile"><svg viewBox="-4 -18 88 28" aria-hidden="true"><path class="s" d="M0 0H24M56 0H80M26-1L54-15"/><circle cx="24" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><circle cx="56" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/></svg>Chave</button>
+      <button class="tile"><svg viewBox="-4 -18 88 28" aria-hidden="true"><path class="s" d="M0 0H24M56 0H80M26-1L54-15"/><circle cx="24" cy="0" r="2.5" stroke-width="1.5" style="fill:var(--lz-color-canvas);stroke:var(--lz-color-symbol)"/><circle cx="56" cy="0" r="2.5" stroke-width="1.5" style="fill:var(--lz-color-canvas);stroke:var(--lz-color-symbol)"/></svg>Chave</button>
       <button class="tile"><svg viewBox="-24 -2 48 32" aria-hidden="true"><path class="s" d="M0 0V12M-14 12H14M-9 18H9M-4 24H4"/></svg>Terra</button>
-      <button class="tile" style="border-color: rgba(200,212,232,.14)"><svg viewBox="-4 -14 88 28" aria-hidden="true"><path class="w" d="M4 8H40V-8H76"/><circle cx="4" cy="8" r="3" fill="#8FA0BA"/><circle cx="76" cy="-8" r="3" fill="#8FA0BA"/></svg>Fio <span class="m" style="font-size: 10.5px; color: #8B98AE">W</span></button>
+      <button class="tile" style="border-color: var(--lz-color-hairline-strong)"><svg viewBox="-4 -14 88 28" aria-hidden="true"><path class="w" d="M4 8H40V-8H76"/><circle cx="4" cy="8" r="3" style="fill:var(--lz-canvas-wire)"/><circle cx="76" cy="-8" r="3" style="fill:var(--lz-canvas-wire)"/></svg>Fio <span class="m" style="font-size: 10.5px; color: var(--lz-color-text-3)">W</span></button>
     </div></section>
-  <p style="margin: auto 0 0; font-size: 11.5px; line-height: 1.5; color: #8B98AE">Arraste para o canvas ou selecione e pressione Enter.</p>
+  <p style="margin: auto 0 0; font-size: 11.5px; line-height: 1.5; color: var(--lz-color-text-3)">Arraste para o canvas ou selecione e pressione Enter.</p>
 </aside>
 
 <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-  <div aria-label="Esquema" style="position: relative; flex: 1; min-height: 520px; overflow: hidden; background-color: #0B1222; background-image: radial-gradient(circle, rgba(174,185,203,.18) 1px, transparent 1.3px); background-size: 20px 20px; background-position: -10px -10px">
+  <div aria-label="Esquema" style="position: relative; flex: 1; min-height: 520px; overflow: hidden; background-color: var(--lz-color-canvas); background-image: radial-gradient(circle, var(--lz-canvas-grid-dot) 1px, transparent 1.3px); background-size: 20px 20px; background-position: -10px -10px">
     <svg width="880" height="520" viewBox="0 0 880 520" role="img" aria-label="Esquema REF-1 no cenário A" style="position: absolute; left: 0; top: 0">
       <defs>
         <g id="res"><path class="s" d="M0 0H22M58 0H80"/><rect class="s" x="22" y="-7" width="36" height="14" rx="1.5"/></g>
         <g id="led"><path class="s" d="M0 0H30M50 0H80M50-10V10M30-10L50 0L30 10Z"/><path class="s" d="M38-14l6-6M44-20h-3M44-20v3M46-12l6-6M52-18h-3M52-18v3"/></g>
       </defs>
       <path class="w" d="M80 100H140M220 100H360M300 100V180M440 100H880M80 180V460H880M300 260V460M500 420V460M580 420V460M660 420V460M740 420V460M820 420V460"/>
-      <g fill="#8FA0BA"><circle cx="300" cy="100" r="3"/><circle cx="500" cy="100" r="3"/><circle cx="580" cy="100" r="3"/><circle cx="660" cy="100" r="3"/><circle cx="740" cy="100" r="3"/><circle cx="820" cy="100" r="3"/><circle cx="190" cy="460" r="3"/><circle cx="300" cy="460" r="3"/><circle cx="500" cy="460" r="3"/><circle cx="580" cy="460" r="3"/><circle cx="660" cy="460" r="3"/><circle cx="740" cy="460" r="3"/><circle cx="820" cy="460" r="3"/></g>
+      <g style="fill:var(--lz-canvas-wire)"><circle cx="300" cy="100" r="3"/><circle cx="500" cy="100" r="3"/><circle cx="580" cy="100" r="3"/><circle cx="660" cy="100" r="3"/><circle cx="740" cy="100" r="3"/><circle cx="820" cy="100" r="3"/><circle cx="190" cy="460" r="3"/><circle cx="300" cy="460" r="3"/><circle cx="500" cy="460" r="3"/><circle cx="580" cy="460" r="3"/><circle cx="660" cy="460" r="3"/><circle cx="740" cy="460" r="3"/><circle cx="820" cy="460" r="3"/></g>
       <g transform="translate(80 100) rotate(90)"><path class="s" d="M0 0H22M58 0H80M36-8V8"/><circle class="s" cx="40" cy="0" r="18"/><path class="s" d="M44-4V4" stroke-width="3"/><path class="s" d="M14-22l8 8M19-14h3v-3"/></g>
       <text class="t" x="52" y="136" text-anchor="end">PV1</text><text class="tv" x="52" y="150" text-anchor="end">18 V</text>
-      <g transform="translate(140 100)"><path class="s" d="M0 0H24M56 0H80M26-1L54-15"/><circle cx="24" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><circle cx="56" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/></g>
+      <g transform="translate(140 100)"><path class="s" d="M0 0H24M56 0H80M26-1L54-15"/><circle cx="24" cy="0" r="2.5" stroke-width="1.5" style="fill:var(--lz-color-canvas);stroke:var(--lz-color-symbol)"/><circle cx="56" cy="0" r="2.5" stroke-width="1.5" style="fill:var(--lz-color-canvas);stroke:var(--lz-color-symbol)"/></g>
       <text class="t" x="180" y="74" text-anchor="middle">S1</text><text class="tv" x="180" y="124" text-anchor="middle">aberta</text>
       <g transform="translate(300 180) rotate(90)"><path class="s" d="M0 0H32M48 0H80M32-12V12M42-12V12"/><path class="s" d="M37-6V6M47-6V6" stroke-width="3"/><path class="s" d="M22-18h6M25-21v6"/></g>
       <text class="t" x="284" y="216" text-anchor="end">BAT1</text><text class="tv" x="284" y="230" text-anchor="end">12 V</text>
-      <g transform="translate(360 100)"><path class="s" d="M0 0H24M56 0H80M26 0H54"/><circle cx="24" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><circle cx="56" cy="0" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/></g>
+      <g transform="translate(360 100)"><path class="s" d="M0 0H24M56 0H80M26 0H54"/><circle cx="24" cy="0" r="2.5" stroke-width="1.5" style="fill:var(--lz-color-canvas);stroke:var(--lz-color-symbol)"/><circle cx="56" cy="0" r="2.5" stroke-width="1.5" style="fill:var(--lz-color-canvas);stroke:var(--lz-color-symbol)"/></g>
       <text class="t" x="400" y="80" text-anchor="middle">S2</text><text class="tv" x="400" y="124" text-anchor="middle">fechada</text>
       <g transform="translate(190 460)"><path class="s" d="M0 0V12M-14 12H14M-9 18H9M-4 24H4"/></g>
-      <rect x="487" y="94" width="26" height="92" rx="6" fill="rgba(110,168,255,.07)" stroke="#6EA8FF" stroke-width="1.5"/>
-      <rect x="647" y="174" width="26" height="92" rx="6" fill="none" stroke="rgba(231,236,243,.32)"/>
+      <rect x="487" y="94" width="26" height="92" rx="6" stroke-width="1.5" style="fill:var(--lz-color-accent-wash);stroke:var(--lz-color-accent)"/>
+      <rect x="647" y="174" width="26" height="92" rx="6" fill="none" style="stroke:var(--lz-canvas-hover-outline)"/>
       <use href="#res" transform="translate(500 100) rotate(90)"/><use href="#led" transform="translate(500 180) rotate(90)"/><use href="#led" transform="translate(500 260) rotate(90)"/><use href="#led" transform="translate(500 340) rotate(90)"/>
       <use href="#res" transform="translate(580 100) rotate(90)"/><use href="#led" transform="translate(580 180) rotate(90)"/><use href="#led" transform="translate(580 260) rotate(90)"/><use href="#led" transform="translate(580 340) rotate(90)"/>
       <use href="#res" transform="translate(660 100) rotate(90)"/><use href="#led" transform="translate(660 180) rotate(90)"/><use href="#led" transform="translate(660 260) rotate(90)"/><use href="#led" transform="translate(660 340) rotate(90)"/>
       <use href="#res" transform="translate(740 100) rotate(90)"/><use href="#led" transform="translate(740 180) rotate(90)"/><use href="#led" transform="translate(740 260) rotate(90)"/><use href="#led" transform="translate(740 340) rotate(90)"/>
       <use href="#res" transform="translate(820 100) rotate(90)"/><use href="#led" transform="translate(820 180) rotate(90)"/><use href="#led" transform="translate(820 260) rotate(90)"/><use href="#led" transform="translate(820 340) rotate(90)"/>
-      <g fill="#0B1222" stroke="#6EA8FF" stroke-width="1.5"><circle cx="500" cy="100" r="3.5"/><circle cx="500" cy="180" r="3.5"/></g>
-      <text class="t" x="516" y="134" fill="#E7ECF3" style="fill:#E7ECF3">R1</text><text class="tv" x="516" y="148">150 Ω</text>
+      <g stroke-width="1.5" style="fill:var(--lz-color-canvas);stroke:var(--lz-color-accent)"><circle cx="500" cy="100" r="3.5"/><circle cx="500" cy="180" r="3.5"/></g>
+      <text class="t" x="516" y="134" style="fill:var(--lz-color-text-1);fill:var(--lz-color-text-1)">R1</text><text class="tv" x="516" y="148">150 Ω</text>
       <text class="t" x="596" y="134">R2</text><text class="tv" x="596" y="148">150 Ω</text>
       <text class="t" x="676" y="134">R3</text><text class="tv" x="676" y="148">150 Ω</text>
       <text class="t" x="756" y="134">R4</text><text class="tv" x="756" y="148">150 Ω</text>
@@ -116,68 +117,68 @@ button:focus-visible,input:focus-visible{outline:2px solid #6EA8FF;outline-offse
       <text class="tv" x="688" y="224">L3A</text><text class="tv" x="688" y="304">L3B</text><text class="tv" x="688" y="384">L3C</text>
       <text class="tv" x="768" y="224">L4A</text><text class="tv" x="768" y="304">L4B</text><text class="tv" x="768" y="384">L4C</text>
     </svg>
-    <div role="tooltip" style="position: absolute; left: 712px; top: 196px; padding: 8px 10px; border-radius: 8px; background: #1B2844; border: 1px solid rgba(200,212,232,.16); box-shadow: 0 6px 16px rgba(2,6,16,.45); display: flex; flex-direction: column; gap: 2px; font-size: 12px">
+    <div role="tooltip" style="position: absolute; left: 712px; top: 196px; padding: 8px 10px; border-radius: 8px; background: var(--lz-color-surface-4); border: 1px solid var(--lz-color-hairline-strong); box-shadow: var(--lz-shadow-tooltip); display: flex; flex-direction: column; gap: 2px; font-size: 12px">
       <span><span class="m" style="font-weight: 600">L3A</span> · LED branco</span>
-      <span class="m" style="color: #AEB9CB">19,87 mA · 59,60 mW</span>
+      <span class="m" style="color: var(--lz-color-text-2)">19,87 mA · 59,60 mW</span>
     </div>
-    <div style="position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; background: rgba(14,23,41,.92); border: 1px solid rgba(200,212,232,.10); font-size: 11.5px; color: #8B98AE"><span class="m">45</span> componentes · grade de 20 px</div>
-    <div style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(14,23,41,.92); border: 1px solid rgba(200,212,232,.10)">
-      <button aria-label="Diminuir zoom" style="width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: #AEB9CB">−</button>
-      <span class="m" style="min-width: 48px; text-align: center; font-size: 12px; color: #E7ECF3">100%</span>
-      <button aria-label="Aumentar zoom" style="width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: #AEB9CB">+</button>
-      <div style="width: 1px; height: 18px; background: rgba(200,212,232,.12)"></div>
-      <button style="height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: #AEB9CB; font-size: 12px">Ajustar</button>
+    <div style="position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--lz-color-overlay); border: 1px solid var(--lz-color-hairline); font-size: 11.5px; color: var(--lz-color-text-3)"><span class="m">45</span> componentes · grade de 20 px</div>
+    <div style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--lz-color-overlay); border: 1px solid var(--lz-color-hairline)">
+      <button aria-label="Diminuir zoom" style="width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: var(--lz-color-text-2)">−</button>
+      <span class="m" style="min-width: 48px; text-align: center; font-size: 12px; color: var(--lz-color-text-1)">100%</span>
+      <button aria-label="Aumentar zoom" style="width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: var(--lz-color-text-2)">+</button>
+      <div style="width: 1px; height: 18px; background: var(--lz-color-hairline)"></div>
+      <button style="height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--lz-color-text-2); font-size: 12px">Ajustar</button>
     </div>
   </div>
 
-  <section aria-label="Resultados" style="flex-shrink: 0; display: flex; flex-wrap: wrap; background: #0E1729; border-top: 1px solid rgba(200,212,232,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.03)">
+  <section aria-label="Resultados" style="flex-shrink: 0; display: flex; flex-wrap: wrap; background: var(--lz-color-surface-1); border-top: 1px solid var(--lz-color-hairline); box-shadow: var(--lz-shadow-highlight)">
     <div style="flex: 999 1 456px; min-width: 0">
       <div role="tablist" style="display: flex; gap: 4px; padding: 10px 12px 8px; align-items: center">
-        <button role="tab" aria-selected="true" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid rgba(200,212,232,.16); background: #16213A; font-weight: 600">Resultados</button>
-        <button role="tab" aria-selected="false" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: #AEB9CB">Problemas <span class="m" style="color: #8B98AE">0</span></button>
-        <button role="tab" aria-selected="false" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: #AEB9CB">Notas <span class="m" style="color: #8B98AE">0</span></button>
-        <span style="margin-left: auto; font-size: 11.5px; color: #8B98AE; display: flex; gap: 6px; align-items: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: #AEB9CB"></span>Atualizado</span>
+        <button role="tab" aria-selected="true" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--lz-color-hairline-strong); background: var(--lz-color-surface-3); font-weight: 600">Resultados</button>
+        <button role="tab" aria-selected="false" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--lz-color-text-2)">Problemas <span class="m" style="color: var(--lz-color-text-3)">0</span></button>
+        <button role="tab" aria-selected="false" style="height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--lz-color-text-2)">Notas <span class="m" style="color: var(--lz-color-text-3)">0</span></button>
+        <span style="margin-left: auto; font-size: 11.5px; color: var(--lz-color-text-3); display: flex; gap: 6px; align-items: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: var(--lz-color-text-2)"></span>Atualizado</span>
       </div>
       <div class="row lbl" style="height: 28px; border-top: 0; font-size: 10px"><span>Componente</span><span style="text-align: right">Tensão</span><span style="text-align: right">Corrente</span><span style="text-align: right">Potência</span><span>Situação</span></div>
-      <div class="row"><span><span class="m" style="font-weight: 600">BAT1</span> <span style="color: #8B98AE">Bateria</span></span><span class="m num">11,98 V</span><span class="m num">198,7 mA</span><span class="m num">2,380 W</span><span style="color: #8B98AE">—</span></div>
-      <div class="row"><span><span class="m" style="font-weight: 600">PV1</span> <span style="color: #8B98AE">Painel solar</span></span><span class="m num">18,00 V</span><span class="m num">0 A</span><span class="m num">0 W</span><span style="color: #8B98AE">—</span></div>
-      <div class="row" style="background: rgba(110,168,255,.08); box-shadow: inset 2px 0 0 #6EA8FF"><span><span class="m" style="font-weight: 600">R1</span> <span style="color: #8B98AE">Resistor</span></span><span class="m num">2,980 V</span><span class="m num">19,87 mA</span><span class="m num">59,21 mW</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(231,236,243,.24); width: fit-content; font-size: 11.5px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#E7ECF3" stroke-width="1.5" stroke-linecap="round"/></svg>OK</span></div>
-      <div class="row"><span><span class="m" style="font-weight: 600">L1A</span> <span style="color: #8B98AE">LED</span></span><span class="m num">3,000 V</span><span class="m num">19,87 mA</span><span class="m num">59,60 mW</span><span style="color: #8B98AE">—</span></div>
+      <div class="row"><span><span class="m" style="font-weight: 600">BAT1</span> <span style="color: var(--lz-color-text-3)">Bateria</span></span><span class="m num">11,98 V</span><span class="m num">198,7 mA</span><span class="m num">2,380 W</span><span style="color: var(--lz-color-text-3)">—</span></div>
+      <div class="row"><span><span class="m" style="font-weight: 600">PV1</span> <span style="color: var(--lz-color-text-3)">Painel solar</span></span><span class="m num">18,00 V</span><span class="m num">0 A</span><span class="m num">0 W</span><span style="color: var(--lz-color-text-3)">—</span></div>
+      <div class="row" style="background: var(--lz-color-accent-row); box-shadow: inset 2px 0 0 var(--lz-color-accent)"><span><span class="m" style="font-weight: 600">R1</span> <span style="color: var(--lz-color-text-3)">Resistor</span></span><span class="m num">2,980 V</span><span class="m num">19,87 mA</span><span class="m num">59,21 mW</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--lz-color-ok-border); width: fit-content; font-size: 11.5px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-1)"/></svg>OK</span></div>
+      <div class="row"><span><span class="m" style="font-weight: 600">L1A</span> <span style="color: var(--lz-color-text-3)">LED</span></span><span class="m num">3,000 V</span><span class="m num">19,87 mA</span><span class="m num">59,60 mW</span><span style="color: var(--lz-color-text-3)">—</span></div>
     </div>
-    <div style="flex: 1 1 420px; box-sizing: border-box; padding: 12px 16px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border-left: 1px solid rgba(200,212,232,.08)">
-      <div style="padding: 10px 12px; border-radius: 10px; background: linear-gradient(180deg,#16213A,#131D33); border: 1px solid rgba(200,212,232,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.05)"><p class="lbl">Energia por dia</p><p class="m" style="margin: 6px 0 2px; font-size: 19px">14,30 Wh/dia</p><p style="margin: 0; font-size: 11.5px; color: #8B98AE">Bateria, 6 h de uso</p></div>
-      <div style="padding: 10px 12px; border-radius: 10px; background: linear-gradient(180deg,#16213A,#131D33); border: 1px solid rgba(200,212,232,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.05)"><p class="lbl">Autonomia</p><p class="m" style="margin: 6px 0 2px; font-size: 19px">2,936 dias</p><p style="margin: 0; font-size: 11.5px; color: #8B98AE">42,00 Wh úteis</p></div>
-      <div style="padding: 10px 12px; border-radius: 10px; background: linear-gradient(180deg,#16213A,#131D33); border: 1px solid rgba(200,212,232,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.05)"><p class="lbl">Uso contínuo</p><p class="m" style="margin: 6px 0 2px; font-size: 19px">17,62 h</p><p style="margin: 0; font-size: 11.5px; color: #8B98AE">3,500 Ah úteis</p></div>
-      <div style="padding: 10px 12px; border-radius: 10px; background: #111A2E; border: 1px dashed rgba(200,212,232,.14)"><p class="lbl">Recarga</p><p class="m" style="margin: 6px 0 2px; font-size: 19px; color: #8B98AE">—</p><p style="margin: 0; font-size: 11.5px; color: #8B98AE">Sem carga neste cenário</p></div>
-      <p style="grid-column: 1 / -1; margin: 2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #AEB9CB"><svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#AEB9CB" stroke-width="1.5" stroke-linecap="round"/></svg>Balanço de potência fecha <span class="m" style="margin-left: auto; color: #E7ECF3">2,384 W</span></p>
+    <div style="flex: 1 1 420px; box-sizing: border-box; padding: 12px 16px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border-left: 1px solid var(--lz-color-hairline-subtle)">
+      <div style="padding: 10px 12px; border-radius: 10px; background: var(--lz-gradient-raised); border: 1px solid var(--lz-color-hairline); box-shadow: var(--lz-shadow-highlight)"><p class="lbl">Energia por dia</p><p class="m" style="margin: 6px 0 2px; font-size: 19px">14,30 Wh/dia</p><p style="margin: 0; font-size: 11.5px; color: var(--lz-color-text-3)">Bateria, 6 h de uso</p></div>
+      <div style="padding: 10px 12px; border-radius: 10px; background: var(--lz-gradient-raised); border: 1px solid var(--lz-color-hairline); box-shadow: var(--lz-shadow-highlight)"><p class="lbl">Autonomia</p><p class="m" style="margin: 6px 0 2px; font-size: 19px">2,936 dias</p><p style="margin: 0; font-size: 11.5px; color: var(--lz-color-text-3)">42,00 Wh úteis</p></div>
+      <div style="padding: 10px 12px; border-radius: 10px; background: var(--lz-gradient-raised); border: 1px solid var(--lz-color-hairline); box-shadow: var(--lz-shadow-highlight)"><p class="lbl">Uso contínuo</p><p class="m" style="margin: 6px 0 2px; font-size: 19px">17,62 h</p><p style="margin: 0; font-size: 11.5px; color: var(--lz-color-text-3)">3,500 Ah úteis</p></div>
+      <div style="padding: 10px 12px; border-radius: 10px; background: var(--lz-color-surface-2); border: 1px dashed var(--lz-color-hairline-strong)"><p class="lbl">Recarga</p><p class="m" style="margin: 6px 0 2px; font-size: 19px; color: var(--lz-color-text-3)">—</p><p style="margin: 0; font-size: 11.5px; color: var(--lz-color-text-3)">Sem carga neste cenário</p></div>
+      <p style="grid-column: 1 / -1; margin: 2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--lz-color-text-2)"><svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-2)"/></svg>Balanço de potência fecha <span class="m" style="margin-left: auto; color: var(--lz-color-text-1)">2,384 W</span></p>
     </div>
   </section>
 </main>
 
-<aside aria-label="Propriedades" style="flex: 1 1 288px; max-width: 320px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 20px; background: #0E1729; border-left: 1px solid rgba(200,212,232,.08)">
+<aside aria-label="Propriedades" style="flex: 1 1 288px; max-width: 320px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 20px; background: var(--lz-color-surface-1); border-left: 1px solid var(--lz-color-hairline-subtle)">
   <div>
     <p class="lbl">Selecionado</p>
     <h2 class="m" style="margin: 6px 0 0; font-size: 26px; font-weight: 500; letter-spacing: -.01em">R1</h2>
-    <p style="margin: 2px 0 0; color: #AEB9CB">Resistor · ramo 1 de 10</p>
+    <p style="margin: 2px 0 0; color: var(--lz-color-text-2)">Resistor · ramo 1 de 10</p>
   </div>
   <section style="display: flex; flex-direction: column; gap: 12px">
     <p class="lbl">Valores</p>
-    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #AEB9CB">Resistência
-      <input class="m" value="150 Ω" style="height: 36px; padding: 0 12px; border-radius: 8px; background: #0A1222; border: 1px solid #6EA8FF; box-shadow: 0 0 0 3px rgba(110,168,255,.18); color: #E7ECF3; outline: none">
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--lz-color-text-2)">Resistência
+      <input class="m" value="150 Ω" style="height: 36px; padding: 0 12px; border-radius: 8px; background: var(--lz-color-field); border: 1px solid var(--lz-color-accent); box-shadow: var(--lz-focus-glow); color: var(--lz-color-text-1); outline: none">
     </label>
-    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #AEB9CB">Potência nominal
-      <input class="m" value="0,25 W" style="height: 36px; padding: 0 12px; border-radius: 8px; background: #0A1222; border: 1px solid rgba(200,212,232,.14); color: #E7ECF3">
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--lz-color-text-2)">Potência nominal
+      <input class="m" value="0,25 W" style="height: 36px; padding: 0 12px; border-radius: 8px; background: var(--lz-color-field); border: 1px solid var(--lz-color-hairline-strong); color: var(--lz-color-text-1)">
     </label>
-    <p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: #8B98AE">Digite com unidade: <span class="m">4,7 kΩ</span>, <span class="m">100 nF</span>. Enter aplica, Esc desfaz.</p>
+    <p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--lz-color-text-3)">Digite com unidade: <span class="m">4,7 kΩ</span>, <span class="m">100 nF</span>. Enter aplica, Esc desfaz.</p>
   </section>
-  <section style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: linear-gradient(180deg,#16213A,#121C31); border: 1px solid rgba(200,212,232,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.05)">
+  <section style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--lz-gradient-raised); border: 1px solid var(--lz-color-hairline); box-shadow: var(--lz-shadow-highlight)">
     <p class="lbl">Resultado</p>
-    <div style="display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 12.5px"><span style="color: #8B98AE">Tensão</span><span class="m num">2,980 V</span><span style="color: #8B98AE">Corrente</span><span class="m num">19,87 mA</span><span style="color: #8B98AE">Potência</span><span class="m num">59,21 mW</span><span style="color: #8B98AE">Uso da nominal</span><span class="m num">23,7%</span></div>
-    <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(231,236,243,.24); width: fit-content; font-size: 12px; margin-top: 4px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#E7ECF3" stroke-width="1.5" stroke-linecap="round"/></svg>OK · abaixo de 50% da nominal</span>
+    <div style="display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 12.5px"><span style="color: var(--lz-color-text-3)">Tensão</span><span class="m num">2,980 V</span><span style="color: var(--lz-color-text-3)">Corrente</span><span class="m num">19,87 mA</span><span style="color: var(--lz-color-text-3)">Potência</span><span class="m num">59,21 mW</span><span style="color: var(--lz-color-text-3)">Uso da nominal</span><span class="m num">23,7%</span></div>
+    <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--lz-color-ok-border); width: fit-content; font-size: 12px; margin-top: 4px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--lz-color-text-1)"/></svg>OK · abaixo de 50% da nominal</span>
   </section>
   <div style="display: flex; gap: 8px; margin-top: auto">
-    <button style="flex: 1; height: 34px; border-radius: 8px; border: 1px solid rgba(200,212,232,.14); background: #16213A">Girar 90°</button>
-    <button style="flex: 1; height: 34px; border-radius: 8px; border: 1px solid rgba(200,212,232,.14); background: transparent; color: #AEB9CB">Excluir</button>
+    <button style="flex: 1; height: 34px; border-radius: 8px; border: 1px solid var(--lz-color-hairline-strong); background: var(--lz-color-surface-3)">Girar 90°</button>
+    <button style="flex: 1; height: 34px; border-radius: 8px; border: 1px solid var(--lz-color-hairline-strong); background: transparent; color: var(--lz-color-text-2)">Excluir</button>
   </div>
 </aside>
 

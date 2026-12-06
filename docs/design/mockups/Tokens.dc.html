@@ -4,58 +4,60 @@
 <meta charset="utf-8">
 <title>LABZ · Tokens</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="../tokens.css">
 </head>
 <body>
 <x-dc>
 <helmet>
 <style>
-body{margin:0;background:#0A1020}
+body{margin:0;background:var(--lz-color-bg)}
 .m{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
-.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8B98AE;margin:0}
-.pan{padding:18px;border-radius:14px;background:linear-gradient(180deg,#111A2E,#0F1829);border:1px solid rgba(200,212,232,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);display:flex;flex-direction:column;gap:12px;min-width:0}
-.sw{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#AEB9CB}
-.sw i{display:block;height:44px;border-radius:8px;border:1px solid rgba(200,212,232,.14)}
-.sw b{font-weight:500;color:#E7ECF3;font-size:12px}
-.ty{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(200,212,232,.06)}
-.ty span:first-child{font-size:11px;color:#8B98AE}
-.mo{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:12px;padding:6px 0;border-top:1px solid rgba(200,212,232,.06)}
-.mo span:first-child{color:#E7ECF3}
-.mo span:last-child{color:#AEB9CB}
+.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lz-color-text-3);margin:0}
+.pan{padding:18px;border-radius:14px;background:var(--lz-gradient-panel);border:1px solid var(--lz-color-hairline);box-shadow:var(--lz-shadow-highlight);display:flex;flex-direction:column;gap:12px;min-width:0}
+.sw{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--lz-color-text-2)}
+.sw i{display:block;height:44px;border-radius:8px;border:1px solid var(--lz-color-hairline-strong)}
+.sw b{font-weight:500;color:var(--lz-color-text-1);font-size:12px}
+.ty{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid var(--lz-color-hairline-subtle)}
+.ty span:first-child{font-size:11px;color:var(--lz-color-text-3)}
+.mo{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:12px;padding:6px 0;border-top:1px solid var(--lz-color-hairline-subtle)}
+.mo span:first-child{color:var(--lz-color-text-1)}
+.mo span:last-child{color:var(--lz-color-text-2)}
 </style>
 </helmet>
-<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px; background: #0A1020; color: #E7ECF3; font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px; background: var(--lz-color-bg); color: var(--lz-color-text-1); font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
 
 <div style="display: flex; align-items: baseline; gap: 24px">
   <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.01em">Tokens</h1>
-  <p class="m" style="margin: 0; color: #8B98AE; font-size: 12px">docs/design/tokens.css · prefixo --lz-</p>
+  <p class="m" style="margin: 0; color: var(--lz-color-text-3); font-size: 12px">docs/design/tokens.css · prefixo --lz-</p>
 </div>
 
 <div style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0">
 <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
   <section class="pan">
     <p class="lbl">Base e superfícies</p>
-    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px">
-      <div class="sw"><i style="background: #0A1020"></i><b>bg</b><span class="m">#0A1020</span></div>
-      <div class="sw"><i style="background: #0B1222"></i><b>canvas</b><span class="m">#0B1222</span></div>
-      <div class="sw"><i style="background: #0E1729"></i><b>surface-1</b><span class="m">#0E1729</span></div>
-      <div class="sw"><i style="background: #111A2E"></i><b>surface-2</b><span class="m">#111A2E</span></div>
-      <div class="sw"><i style="background: #16213A"></i><b>surface-3</b><span class="m">#16213A</span></div>
-      <div class="sw"><i style="background: #1B2844"></i><b>surface-4</b><span class="m">#1B2844</span></div>
-      <div class="sw"><i style="background: linear-gradient(180deg,#131D33,#0E1729); box-shadow: inset 0 1px 0 rgba(255,255,255,.06)"></i><b>chrome</b><span class="m">gradiente</span></div>
+    <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px">
+      <div class="sw"><i style="background: var(--lz-color-bg)"></i><b>bg</b><span class="m">#000000</span></div>
+      <div class="sw"><i style="background: var(--lz-color-canvas)"></i><b>canvas</b><span class="m">#060606</span></div>
+      <div class="sw"><i style="background: var(--lz-color-surface-1)"></i><b>surface-1</b><span class="m">#0E0E0E</span></div>
+      <div class="sw"><i style="background: var(--lz-color-surface-2)"></i><b>surface-2</b><span class="m">#141414</span></div>
+      <div class="sw"><i style="background: var(--lz-color-surface-3)"></i><b>surface-3</b><span class="m">#1B1B1B</span></div>
+      <div class="sw"><i style="background: var(--lz-color-surface-4)"></i><b>surface-4</b><span class="m">#232323</span></div>
+      <div class="sw"><i style="background: var(--lz-color-surface-selected)"></i><b>selected</b><span class="m">#2E2E2E</span></div>
+      <div class="sw"><i style="background: var(--lz-gradient-chrome); box-shadow: var(--lz-shadow-highlight-strong)"></i><b>chrome</b><span class="m">gradiente</span></div>
     </div>
   </section>
   <section class="pan">
-    <p class="lbl">Texto, traço e estados · contraste sobre surface-4</p>
+    <p class="lbl">Texto, traço e estados · contraste sobre surface-selected, o pior caso</p>
     <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px">
-      <div class="sw"><i style="background: #E7ECF3"></i><b>text-1</b><span class="m">12,3:1</span></div>
-      <div class="sw"><i style="background: #AEB9CB"></i><b>text-2</b><span class="m">7,4:1</span></div>
-      <div class="sw"><i style="background: #8B98AE"></i><b>text-3</b><span class="m">5,0:1</span></div>
-      <div class="sw"><i style="background: #8FA0BA"></i><b>wire</b><span class="m">5,5:1</span></div>
-      <div class="sw"><i style="background: #6EA8FF"></i><b>accent</b><span class="m">6,1:1</span></div>
-      <div class="sw"><i style="background: #F0B448"></i><b>warn</b><span class="m">7,9:1</span></div>
-      <div class="sw"><i style="background: #FF7A7A"></i><b>danger</b><span class="m">5,8:1</span></div>
+      <div class="sw"><i style="background: var(--lz-color-text-1)"></i><b>text-1</b><span class="m">11,6:1</span></div>
+      <div class="sw"><i style="background: var(--lz-color-text-2)"></i><b>text-2</b><span class="m">6,8:1</span></div>
+      <div class="sw"><i style="background: var(--lz-color-text-3)"></i><b>text-3</b><span class="m">4,8:1</span></div>
+      <div class="sw"><i style="background: var(--lz-canvas-wire)"></i><b>wire</b><span class="m">5,1:1</span></div>
+      <div class="sw"><i style="background: var(--lz-color-accent)"></i><b>accent</b><span class="m">5,0:1</span></div>
+      <div class="sw"><i style="background: var(--lz-color-warn)"></i><b>warn</b><span class="m">7,5:1</span></div>
+      <div class="sw"><i style="background: var(--lz-color-danger)"></i><b>danger</b><span class="m">4,7:1</span></div>
     </div>
-    <p style="margin: 0; font-size: 12px; color: #AEB9CB; line-height: 1.5">Azul só para seleção e foco. Âmbar só para “atenção”. Vermelho só para “excede a potência” e erros. OK não tem cor própria: texto platina, ícone de check e borda fina.</p>
+    <p style="margin: 0; font-size: 12px; color: var(--lz-color-text-2); line-height: 1.5">Azul para seleção, foco, abas ativas, links e o botão principal. Âmbar só para “atenção”. Vermelho só para “excede a potência” e erros. OK não tem cor própria: texto platina, ícone de check e borda fina.</p>
   </section>
   <section class="pan" style="flex: 1">
     <p class="lbl">Tipografia</p>
@@ -65,7 +67,7 @@ body{margin:0;background:#0A1020}
       <div class="ty"><span>readout 19 · mono</span><span class="m" style="font-size: 19px">14,30 Wh/dia</span></div>
       <div class="ty"><span>title 17</span><span style="font-size: 17px; font-weight: 600">Ponte indisponível</span></div>
       <div class="ty"><span>body 13</span><span>Digite com unidade e pressione Enter para aplicar.</span></div>
-      <div class="ty"><span>label 10,5 · mono</span><span class="lbl" style="color: #AEB9CB">Energia por dia</span></div>
+      <div class="ty"><span>label 10,5 · mono</span><span class="lbl" style="color: var(--lz-color-text-2)">Energia por dia</span></div>
     </div>
   </section>
 </div>
@@ -74,26 +76,26 @@ body{margin:0;background:#0A1020}
   <section class="pan">
     <p class="lbl">Espaço · base de 4 px</p>
     <div style="display: flex; align-items: flex-end; gap: 14px">
-      <div class="sw" style="align-items: center"><i style="width: 4px; height: 4px; background: #6EA8FF; border: 0"></i><span class="m">4</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 8px; height: 8px; background: #6EA8FF; border: 0"></i><span class="m">8</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 12px; height: 12px; background: #6EA8FF; border: 0"></i><span class="m">12</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 16px; height: 16px; background: #6EA8FF; border: 0"></i><span class="m">16</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 20px; height: 20px; background: #6EA8FF; border: 0"></i><span class="m">20</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 24px; height: 24px; background: #6EA8FF; border: 0"></i><span class="m">24</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 32px; height: 32px; background: #6EA8FF; border: 0"></i><span class="m">32</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 40px; height: 40px; background: #6EA8FF; border: 0"></i><span class="m">40</span></div>
-      <div class="sw" style="align-items: center"><i style="width: 48px; height: 48px; background: #6EA8FF; border: 0"></i><span class="m">48</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 4px; height: 4px; background: var(--lz-color-accent); border: 0"></i><span class="m">4</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 8px; height: 8px; background: var(--lz-color-accent); border: 0"></i><span class="m">8</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 12px; height: 12px; background: var(--lz-color-accent); border: 0"></i><span class="m">12</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 16px; height: 16px; background: var(--lz-color-accent); border: 0"></i><span class="m">16</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 20px; height: 20px; background: var(--lz-color-accent); border: 0"></i><span class="m">20</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 24px; height: 24px; background: var(--lz-color-accent); border: 0"></i><span class="m">24</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 32px; height: 32px; background: var(--lz-color-accent); border: 0"></i><span class="m">32</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 40px; height: 40px; background: var(--lz-color-accent); border: 0"></i><span class="m">40</span></div>
+      <div class="sw" style="align-items: center"><i style="width: 48px; height: 48px; background: var(--lz-color-accent); border: 0"></i><span class="m">48</span></div>
     </div>
   </section>
   <section class="pan">
     <p class="lbl">Raios</p>
     <div style="display: flex; gap: 14px">
-      <div class="sw"><i style="width: 52px; border-radius: 5px; background: #16213A"></i><span class="m">xs 5</span></div>
-      <div class="sw"><i style="width: 52px; border-radius: 7px; background: #16213A"></i><span class="m">sm 7</span></div>
-      <div class="sw"><i style="width: 52px; border-radius: 8px; background: #16213A"></i><span class="m">md 8</span></div>
-      <div class="sw"><i style="width: 52px; border-radius: 10px; background: #16213A"></i><span class="m">lg 10</span></div>
-      <div class="sw"><i style="width: 52px; border-radius: 12px; background: #16213A"></i><span class="m">xl 12</span></div>
-      <div class="sw"><i style="width: 52px; border-radius: 14px; background: #16213A"></i><span class="m">2xl 14</span></div>
+      <div class="sw"><i style="width: 52px; border-radius: 5px; background: var(--lz-color-surface-3)"></i><span class="m">xs 5</span></div>
+      <div class="sw"><i style="width: 52px; border-radius: 7px; background: var(--lz-color-surface-3)"></i><span class="m">sm 7</span></div>
+      <div class="sw"><i style="width: 52px; border-radius: 8px; background: var(--lz-color-surface-3)"></i><span class="m">md 8</span></div>
+      <div class="sw"><i style="width: 52px; border-radius: 10px; background: var(--lz-color-surface-3)"></i><span class="m">lg 10</span></div>
+      <div class="sw"><i style="width: 52px; border-radius: 12px; background: var(--lz-color-surface-3)"></i><span class="m">xl 12</span></div>
+      <div class="sw"><i style="width: 52px; border-radius: 14px; background: var(--lz-color-surface-3)"></i><span class="m">2xl 14</span></div>
     </div>
   </section>
   <section class="pan" style="flex: 1">
@@ -107,8 +109,8 @@ body{margin:0;background:#0A1020}
       <div class="mo"><span>Movimento reduzido</span><span class="m">todas as durações = 0</span></div>
     </div>
     <div style="display: flex; gap: 12px; margin-top: auto">
-      <div class="sw" style="flex: 1"><svg viewBox="0 0 100 60" width="100%" height="60" aria-hidden="true" style="background:#0B1222;border-radius:8px"><path d="M8 52C30 8 40 8 92 8" fill="none" stroke="#6EA8FF" stroke-width="1.5"/></svg><span class="m">ease-out (.22,1,.36,1)</span></div>
-      <div class="sw" style="flex: 1"><svg viewBox="0 0 100 60" width="100%" height="60" aria-hidden="true" style="background:#0B1222;border-radius:8px"><path d="M8 52C38 -4 60 2 92 8" fill="none" stroke="#6EA8FF" stroke-width="1.5"/></svg><span class="m">spring (.34,1.36,.64,1)</span></div>
+      <div class="sw" style="flex: 1"><svg viewBox="0 0 100 60" width="100%" height="60" aria-hidden="true" style="background:var(--lz-color-canvas);border-radius:8px"><path d="M8 52C30 8 40 8 92 8" fill="none" stroke-width="1.5" style="stroke:var(--lz-color-accent)"/></svg><span class="m">ease-out (.22,1,.36,1)</span></div>
+      <div class="sw" style="flex: 1"><svg viewBox="0 0 100 60" width="100%" height="60" aria-hidden="true" style="background:var(--lz-color-canvas);border-radius:8px"><path d="M8 52C38 -4 60 2 92 8" fill="none" stroke-width="1.5" style="stroke:var(--lz-color-accent)"/></svg><span class="m">spring (.34,1.36,.64,1)</span></div>
     </div>
   </section>
 </div>
