@@ -28,6 +28,18 @@ public class BridgeContractTests
     }
 
     [Fact]
+    public void Limits_match_the_file_shared_with_the_web()
+    {
+        using var limits = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "schemas", "bridge.limits.json")));
+        Assert.Equal(BridgeContract.MaxMessageBytes, limits.RootElement.GetProperty("maxMessageBytes").GetInt32());
+        Assert.Equal(BridgeContract.MaxIdLength, limits.RootElement.GetProperty("maxIdLength").GetInt32());
+
+        using var schema = JsonDocument.Parse(BridgeSchema.Text);
+        var messageId = schema.RootElement.GetProperty("$defs").GetProperty("messageId");
+        Assert.Equal(BridgeContract.MaxIdLength, messageId.GetProperty("maxLength").GetInt32());
+    }
+
+    [Fact]
     public void Known_types_match_the_schema()
     {
         using var schema = JsonDocument.Parse(BridgeSchema.Text);

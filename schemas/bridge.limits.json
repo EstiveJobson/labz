@@ -1,0 +1,5 @@
+{
+  "$comment": "Limits of the bridge.v1 contract, shared by the C# core (BridgeContract) and the web UI (bridge/limits.ts). Tests on both sides read this file.",
+  "maxMessageBytes": 65536,
+  "maxIdLength": 64
+}

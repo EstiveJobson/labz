@@ -6,7 +6,7 @@ public static class BridgeContract
     /// <summary>Envelope version (<c>v</c>) this core speaks.</summary>
     public const int Version = 1;
 
-    /// <summary>Largest inbound message accepted, in UTF-8 bytes.</summary>
+    /// <summary>Largest message accepted, in UTF-8 bytes. Shared with the web in <c>schemas/bridge.limits.json</c>.</summary>
     public const int MaxMessageBytes = 64 * 1024;
 
     /// <summary>Longest message id allowed by the schema.</summary>
