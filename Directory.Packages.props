@@ -3,6 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.1" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>

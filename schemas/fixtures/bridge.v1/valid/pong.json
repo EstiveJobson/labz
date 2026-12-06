@@ -1,0 +1,1 @@
+{ "v": 1, "type": "pong", "id": "core-1", "replyTo": "web-1", "payload": { "coreVersion": "0.1.0", "contractVersion": 1 } }

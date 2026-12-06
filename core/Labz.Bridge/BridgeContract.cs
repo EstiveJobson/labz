@@ -1,0 +1,48 @@
+namespace Labz.Bridge;
+
+/// <summary>Constants of the versioned message contract in <c>schemas/bridge.v1.json</c>.</summary>
+public static class BridgeContract
+{
+    /// <summary>Envelope version (<c>v</c>) this core speaks.</summary>
+    public const int Version = 1;
+
+    /// <summary>Largest inbound message accepted, in UTF-8 bytes.</summary>
+    public const int MaxMessageBytes = 64 * 1024;
+
+    /// <summary>Longest message id allowed by the schema.</summary>
+    public const int MaxIdLength = 64;
+
+    /// <summary>Message types the web UI may send to the core.</summary>
+    public static IReadOnlyList<string> Commands { get; } = [MessageTypes.Ping];
+
+    /// <summary>Message types the core sends to the web UI.</summary>
+    public static IReadOnlyList<string> Events { get; } = [MessageTypes.Pong, MessageTypes.Error];
+
+    /// <summary>Every message type in the contract.</summary>
+    public static IReadOnlyList<string> AllTypes { get; } = [.. Commands, .. Events];
+
+    public static bool IsCommand(string type) => Commands.Contains(type, StringComparer.Ordinal);
+
+    public static bool IsKnown(string type) => AllTypes.Contains(type, StringComparer.Ordinal);
+}
+
+/// <summary>Message type names.</summary>
+public static class MessageTypes
+{
+    public const string Ping = "ping";
+    public const string Pong = "pong";
+    public const string Error = "error";
+}
+
+/// <summary>Error codes carried by the <c>error</c> event.</summary>
+public static class ErrorCodes
+{
+    public const string MalformedJson = "malformed_json";
+    public const string UnknownType = "unknown_type";
+    public const string WrongVersion = "wrong_version";
+    public const string SchemaInvalid = "schema_invalid";
+    public const string InvalidAction = "invalid_action";
+
+    public static IReadOnlyList<string> All { get; } =
+        [MalformedJson, UnknownType, WrongVersion, SchemaInvalid, InvalidAction];
+}
