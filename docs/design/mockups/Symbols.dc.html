@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LABZ · Símbolos e estados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#0A1020}
+.m{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8B98AE;margin:0}
+.s{fill:none;stroke:#C9D3E3;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.w{fill:none;stroke:#8FA0BA;stroke-width:1.5}
+.t{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:#E7ECF3}
+.tv{font-family:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace;font-size:11px;fill:#8B98AE}
+.card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:#0B1222;border:1px solid rgba(200,212,232,.10);background-image:radial-gradient(circle,rgba(174,185,203,.14) 1px,transparent 1.3px);background-size:20px 20px;background-position:-10px -10px}
+.card svg{width:100%;height:76px}
+.cap{display:flex;justify-content:space-between;font-size:12.5px;color:#E7ECF3}
+.cap span:last-child{color:#8B98AE;font-size:11px}
+.pan{padding:18px;border-radius:14px;background:linear-gradient(180deg,#111A2E,#0F1829);border:1px solid rgba(200,212,232,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);display:flex;flex-direction:column;gap:12px}
+.st{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#AEB9CB}
+.st svg{width:100%;height:96px;border-radius:10px;background:#0B1222;border:1px solid rgba(200,212,232,.08)}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px; background: #0A1020; color: #E7ECF3; font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-size: 13px">
+
+<div style="display: flex; align-items: baseline; gap: 24px">
+  <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.01em">Símbolos</h1>
+  <p class="m" style="margin: 0; color: #8B98AE; font-size: 12px">traço 1,5 px · corpo de 80 px · pinos na grade de 20 px · rótulos em mono 11 px</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Bateria BAT1 12 V"><path class="s" d="M0 0H32M48 0H80M32-12V12M42-12V12"/><path class="s" d="M37-6V6M47-6V6" stroke-width="3"/><path class="s" d="M22-14h6M25-17v6"/><text class="t" x="40" y="-20" text-anchor="middle">BAT1</text><text class="tv" x="40" y="26" text-anchor="middle">12 V</text></svg><div class="cap"><span>Bateria</span><span class="m">+ −</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Painel solar PV1 18 V"><path class="s" d="M0 0H22M58 0H80M36-8V8"/><circle class="s" cx="40" cy="0" r="18"/><path class="s" d="M44-4V4" stroke-width="3"/><path class="s" d="M10-26l8 8M15-18h3v-3"/><text class="t" x="80" y="-14" text-anchor="end">PV1</text><text class="tv" x="40" y="30" text-anchor="middle">18 V</text></svg><div class="cap"><span>Painel solar</span><span class="m">+ −</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Resistor R1 150 ohms"><path class="s" d="M0 0H22M58 0H80"/><rect class="s" x="22" y="-7" width="36" height="14" rx="1.5"/><text class="t" x="40" y="-16" text-anchor="middle">R1</text><text class="tv" x="40" y="24" text-anchor="middle">150 Ω</text></svg><div class="cap"><span>Resistor</span><span class="m">1 2</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Capacitor C1 100 nF"><path class="s" d="M0 0H36M44 0H80M36-12V12M44-12V12"/><text class="t" x="40" y="-20" text-anchor="middle">C1</text><text class="tv" x="40" y="26" text-anchor="middle">100 nF</text></svg><div class="cap"><span>Capacitor</span><span class="m">1 2</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Indutor IND1 10 mH"><path class="s" d="M0 0H16a6 6 0 0112 0a6 6 0 0112 0a6 6 0 0112 0a6 6 0 0112 0H80"/><text class="t" x="40" y="-16" text-anchor="middle">IND1</text><text class="tv" x="40" y="20" text-anchor="middle">10 mH</text></svg><div class="cap"><span>Indutor</span><span class="m">1 2</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Diodo D1"><path class="s" d="M0 0H30M50 0H80M50-10V10M30-10L50 0L30 10Z"/><text class="t" x="40" y="-18" text-anchor="middle">D1</text><text class="tv" x="40" y="26" text-anchor="middle">1N4007</text></svg><div class="cap"><span>Diodo</span><span class="m">A K</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="LED L1A 3 V"><path class="s" d="M0 0H30M50 0H80M50-10V10M30-10L50 0L30 10Z"/><path class="s" d="M38-14l6-6M44-20h-3M44-20v3M46-12l6-6M52-18h-3M52-18v3"/><text class="t" x="16" y="-14" text-anchor="middle">L1A</text><text class="tv" x="40" y="26" text-anchor="middle">3 V</text></svg><div class="cap"><span>LED</span><span class="m">A K</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Chave S1 aberta e S2 fechada"><path class="s" d="M0-6H24M56-6H80M26-7L52-19"/><circle cx="24" cy="-6" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><circle cx="56" cy="-6" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><path class="s" d="M0 16H24M56 16H80M26 16H54"/><circle cx="24" cy="16" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><circle cx="56" cy="16" r="2.5" fill="#0B1222" stroke="#C9D3E3" stroke-width="1.5"/><text class="tv" x="-4" y="-2" text-anchor="end">aberta</text><text class="tv" x="-4" y="20" text-anchor="end">fechada</text></svg><div class="cap"><span>Chave</span><span class="m">1 2</span></div></div>
+  <div class="card"><svg viewBox="-60 -20 120 64" role="img" aria-label="Terra GND"><path class="s" d="M0-8V12M-14 12H14M-9 18H9M-4 24H4"/><text class="t" x="12" y="2">GND</text></svg><div class="cap"><span>Terra</span><span class="m">g</span></div></div>
+  <div class="card"><svg viewBox="-20 -34 120 64" role="img" aria-label="Fio com junção"><path class="w" d="M0 10H40V-14H80M40 10H80"/><circle cx="40" cy="10" r="3" fill="#8FA0BA"/><text class="tv" x="40" y="28" text-anchor="middle">junção</text></svg><div class="cap"><span>Fio</span><span class="m">W</span></div></div>
+</div>
+
+<div style="display: grid; grid-template-columns: 400px minmax(0, 1fr) 340px; gap: 16px; flex: 1; min-height: 0">
+
+  <section class="pan">
+    <p class="lbl">Zoom e nível de detalhe</p>
+    <div style="display: grid; grid-template-columns: 0.7fr 1fr 1.3fr; gap: 8px; align-items: end">
+      <div class="st"><svg viewBox="-10 -10 60 120" role="img" aria-label="Zoom 50%"><g transform="scale(.5)"><path class="s" style="stroke-width:3" d="M40 0V44M40 116V160M40 160V196M40 196V236M26 236H54L40 216Z"/><rect class="s" style="stroke-width:3" x="33" y="44" width="14" height="72" rx="2"/><text class="t" x="56" y="90" style="font-size:20px">R1</text></g></svg><span class="m">50%</span></div>
+      <div class="st"><svg viewBox="-10 -10 80 120" role="img" aria-label="Zoom 100%"><path class="s" d="M20 0V22M20 58V80"/><rect class="s" x="13" y="22" width="14" height="36" rx="1.5"/><path class="s" d="M20 80V96M10 96H30L20 86ZM10 86H30"/><text class="t" x="34" y="38">R1</text><text class="tv" x="34" y="52">150 Ω</text></svg><span class="m">100%</span></div>
+      <div class="st"><svg viewBox="-10 -10 100 120" role="img" aria-label="Zoom 200%"><g transform="scale(2)"><path class="s" d="M10 0V11M10 29V40"/><rect class="s" x="3" y="11" width="14" height="18" rx="1.5"/><text class="t" x="20" y="18">R1</text><text class="tv" x="20" y="30">150 Ω</text></g></svg><span class="m">200%</span></div>
+    </div>
+    <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #AEB9CB">Três níveis trocados só ao cruzar o limite, nunca a cada quadro: abaixo de 75% somem os valores e o traço vai a 3 px de canvas; de 75% a 150% é o desenho padrão; acima de 150% o desenho só escala.</p>
+  </section>
+
+  <section class="pan">
+    <p class="lbl">Estados do componente</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="Padrão"><path class="s" d="M40 0V22M40 58V80"/><rect class="s" x="33" y="22" width="14" height="36" rx="1.5"/><text class="t" x="56" y="38">R1</text><text class="tv" x="56" y="52">150 Ω</text></svg>Padrão</div>
+      <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="Sob o cursor"><rect x="27" y="-4" width="26" height="88" rx="6" fill="none" stroke="rgba(231,236,243,.32)"/><path class="s" d="M40 0V22M40 58V80"/><rect class="s" x="33" y="22" width="14" height="36" rx="1.5"/><text class="t" x="60" y="38">R1</text><text class="tv" x="60" y="52">150 Ω</text></svg>Sob o cursor · contorno 32%</div>
+      <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="Selecionado"><rect x="27" y="-4" width="26" height="88" rx="6" fill="rgba(110,168,255,.07)" stroke="#6EA8FF" stroke-width="1.5"/><path class="s" d="M40 0V22M40 58V80"/><rect class="s" x="33" y="22" width="14" height="36" rx="1.5"/><g fill="#0B1222" stroke="#6EA8FF" stroke-width="1.5"><circle cx="40" cy="0" r="3.5"/><circle cx="40" cy="80" r="3.5"/></g><text class="t" x="60" y="38">R1</text><text class="tv" x="60" y="52">150 Ω</text></svg>Selecionado · azul + pinos</div>
+      <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="Foco do teclado"><rect x="22" y="-7" width="36" height="94" rx="9" fill="none" stroke="#6EA8FF" stroke-width="2"/><rect x="27" y="-2" width="26" height="84" rx="5" fill="rgba(110,168,255,.07)" stroke="#6EA8FF" stroke-width="1"/><path class="s" d="M40 0V22M40 58V80"/><rect class="s" x="33" y="22" width="14" height="36" rx="1.5"/><text class="t" x="64" y="38">R1</text><text class="tv" x="64" y="52">150 Ω</text></svg>Foco do teclado · anel de 2 px</div>
+      <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="Arrastando"><rect x="-13" y="-4" width="26" height="88" rx="6" fill="none" stroke="rgba(174,185,203,.35)" stroke-dasharray="3 3"/><path d="M0 0V-6H80V0" fill="none" stroke="#6EA8FF" stroke-width="1.5" stroke-opacity=".6"/><rect x="67" y="-4" width="26" height="88" rx="6" fill="rgba(110,168,255,.07)" stroke="#6EA8FF" stroke-width="1.5"/><path class="s" d="M80 0V22M80 58V80"/><rect class="s" x="73" y="22" width="14" height="36" rx="1.5"/><path d="M80 80V86" stroke="#6EA8FF" stroke-width="1"/><text class="t" x="100" y="38">R1</text></svg>Arrastando · origem tracejada</div>
+      <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="LED tratado como aberto"><path class="s" d="M40 0V30M40 50V80M30 50H50"/><path d="M30 30L40 50L50 30Z" fill="none" stroke="#8B98AE" stroke-width="1.5" stroke-dasharray="3 2.5"/><text class="t" x="58" y="36">L3A</text><rect x="56" y="44" width="50" height="17" rx="8.5" fill="none" stroke="rgba(200,212,232,.30)"/><text class="tv" x="81" y="56" text-anchor="middle" style="font-size:10px">aberto</text></svg>Não conduz · tracejado + rótulo</div>
+    </div>
+    <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #AEB9CB">Nenhum estado usa sombra, desfoque ou filtro no canvas: só traço, preenchimento de 7% e opacidade. Cada estado tem forma própria além da cor.</p>
+  </section>
+
+  <section class="pan">
+    <p class="lbl">Fios e pinos</p>
+    <div style="display: grid; grid-template-columns: 116px 1fr; gap: 10px 12px; align-items: center; font-size: 12px; color: #AEB9CB">
+      <svg width="116" height="28" viewBox="0 0 116 28" aria-hidden="true" style="background:#0B1222;border-radius:6px"><path class="w" d="M8 14H108"/></svg><span>Fio · 1,5 px prata</span>
+      <svg width="116" height="28" viewBox="0 0 116 28" aria-hidden="true" style="background:#0B1222;border-radius:6px"><path d="M8 14H108" stroke="#C9D3E3" stroke-width="2"/></svg><span>Fio sob o cursor · 2 px</span>
+      <svg width="116" height="28" viewBox="0 0 116 28" aria-hidden="true" style="background:#0B1222;border-radius:6px"><path d="M8 14H108" stroke="#6EA8FF" stroke-width="2"/><g fill="#0B1222" stroke="#6EA8FF" stroke-width="1.5"><rect x="5" y="11" width="6" height="6"/><rect x="105" y="11" width="6" height="6"/></g></svg><span>Fio selecionado · alças nas pontas</span>
+      <svg width="116" height="28" viewBox="0 0 116 28" aria-hidden="true" style="background:#0B1222;border-radius:6px"><path d="M8 20H58V8H108" fill="none" stroke="#6EA8FF" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="108" cy="8" r="6" fill="none" stroke="#6EA8FF"/></svg><span>Desenhando · pino de destino com anel</span>
+      <svg width="116" height="28" viewBox="0 0 116 28" aria-hidden="true" style="background:#0B1222;border-radius:6px"><path class="w" d="M8 14H108M58 14V28"/><circle cx="58" cy="14" r="3" fill="#8FA0BA"/></svg><span>Junção · ponto cheio</span>
+      <svg width="116" height="28" viewBox="0 0 116 28" aria-hidden="true" style="background:#0B1222;border-radius:6px"><path class="s" d="M8 14H58"/><circle cx="62" cy="14" r="4" fill="#0B1222" stroke="#FF7A7A" stroke-width="1.5"/></svg><span>Pino solto · anel vermelho + nº do problema</span>
+    </div>
+  </section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
