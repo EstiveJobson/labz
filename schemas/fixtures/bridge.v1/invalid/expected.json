@@ -1,0 +1,46 @@
+{
+  "malformed.txt": {
+    "code": "malformed_json", "replyTo": null, "failsSchema": false,
+    "message": "A mensagem não é um JSON válido."
+  },
+  "trailing-comma.txt": {
+    "code": "malformed_json", "replyTo": null, "failsSchema": false,
+    "message": "A mensagem não é um JSON válido."
+  },
+  "duplicate-property.json": {
+    "code": "malformed_json", "replyTo": null, "failsSchema": false,
+    "message": "A mensagem não é um JSON válido."
+  },
+  "unknown-type.json": {
+    "code": "unknown_type", "replyTo": "web-bad-type", "failsSchema": true,
+    "message": "O tipo de mensagem \"explode\" não faz parte do contrato."
+  },
+  "wrong-version.json": {
+    "code": "wrong_version", "replyTo": "web-bad-version", "failsSchema": true,
+    "message": "A versão 2 não é suportada. Use a versão 1 do contrato."
+  },
+  "version-not-number.json": {
+    "code": "wrong_version", "replyTo": "web-version-type", "failsSchema": true,
+    "message": "O campo v não é um número. Use o número 1."
+  },
+  "missing-version.json": {
+    "code": "schema_invalid", "replyTo": "web-no-version", "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "id-too-long.json": {
+    "code": "schema_invalid", "replyTo": null, "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "extra-payload-field.json": {
+    "code": "schema_invalid", "replyTo": "web-extra", "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "not-an-object.json": {
+    "code": "schema_invalid", "replyTo": null, "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "inbound-event.json": {
+    "code": "invalid_action", "replyTo": "web-event", "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"pong\" é um evento."
+  }
+}

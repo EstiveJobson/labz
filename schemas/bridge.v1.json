@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://labz.example/schemas/bridge.v1.json",
+  "title": "BridgeMessage",
+  "description": "LABZ message contract v1 between the web UI and the C# core. Commands go from the web UI to the core; events go from the core to the web UI.",
+  "oneOf": [
+    { "$ref": "#/$defs/ping" },
+    { "$ref": "#/$defs/pong" },
+    { "$ref": "#/$defs/error" }
+  ],
+  "$defs": {
+    "messageId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "ping": {
+      "title": "PingCommand",
+      "description": "Command. Health check; the core answers with pong.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "ping" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "pong": {
+      "title": "PongEvent",
+      "description": "Event. Reply to ping with the core and contract versions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "pong" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coreVersion", "contractVersion"],
+          "properties": {
+            "coreVersion": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "contractVersion": { "const": 1 }
+          }
+        }
+      }
+    },
+    "error": {
+      "title": "CoreErrorEvent",
+      "description": "Event. The core refused a message. The message text is pt-BR and ready to show.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "id", "payload"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "error" },
+        "id": { "$ref": "#/$defs/messageId" },
+        "replyTo": { "$ref": "#/$defs/messageId" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": {
+              "enum": ["malformed_json", "unknown_type", "wrong_version", "schema_invalid", "invalid_action"]
+            },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

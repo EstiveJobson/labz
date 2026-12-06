@@ -1,0 +1,1 @@
+{ "v": 1, "type": "error", "id": "core-2", "replyTo": "web-2", "payload": { "code": "unknown_type", "message": "O tipo de mensagem \"explode\" não faz parte do contrato." } }

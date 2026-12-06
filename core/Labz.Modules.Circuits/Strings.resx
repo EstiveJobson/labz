@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!-- Neutral resources hold the pt-BR text shown to the user (NeutralLanguage is pt-BR). -->
+  <!-- Units -->
+  <data name="UnknownType" xml:space="preserve">
+    <value>O componente {0} tem o tipo desconhecido "{1}".</value>
+  </data>
+  <data name="WrongPins" xml:space="preserve">
+    <value>Os pinos do componente {0} devem ser: {1}.</value>
+  </data>
+  <data name="UnknownParameter" xml:space="preserve">
+    <value>O componente {0} não tem o parâmetro "{1}".</value>
+  </data>
+  <data name="MissingParameter" xml:space="preserve">
+    <value>Falta o valor de "{1}" no componente {0}.</value>
+  </data>
+  <data name="BadValue" xml:space="preserve">
+    <value>Valor inválido em {0}.{1}: {2}</value>
+  </data>
+  <data name="BadChoice" xml:space="preserve">
+    <value>O valor de {0}.{1} deve ser um destes: {2}.</value>
+  </data>
+  <data name="UnconnectedPin" xml:space="preserve">
+    <value>O pino {0}.{1} não está ligado.</value>
+  </data>
+  <data name="MissingGround" xml:space="preserve">
+    <value>O circuito não tem terra. Ligue um componente Terra ao circuito.</value>
+  </data>
+  <data name="SourceShorted" xml:space="preserve">
+    <value>A fonte {0} está em curto: seus terminais estão ligados sem resistência.</value>
+  </data>
+  <data name="SourceLoop" xml:space="preserve">
+    <value>Os componentes {0} formam um laço sem resistência (fontes de tensão, chaves fechadas ou indutores).</value>
+  </data>
+  <data name="SelfLoop" xml:space="preserve">
+    <value>Os dois terminais de {0} estão ligados no mesmo nó.</value>
+  </data>
+  <data name="LedWithoutResistor" xml:space="preserve">
+    <value>O LED {0} está ligado a uma fonte sem resistor em série ({1}).</value>
+  </data>
+  <data name="Floating" xml:space="preserve">
+    <value>Os componentes {0} não têm ligação com o terra.</value>
+  </data>
+  <data name="OutOfRangeBetween" xml:space="preserve">
+    <value>{0}.{1} = {2} está fora da faixa permitida (de {3} a {4}).</value>
+  </data>
+  <data name="OutOfRangePositive" xml:space="preserve">
+    <value>{0}.{1} = {2} deve ser maior que zero.</value>
+  </data>
+  <data name="OutOfRangeNegative" xml:space="preserve">
+    <value>{0}.{1} = {2} não pode ser negativo.</value>
+  </data>
+  <data name="OutOfRangeDepth" xml:space="preserve">
+    <value>A profundidade de descarga útil de {0} ({1}) deve ser maior que 0 e no máximo 1.</value>
+  </data>
+  <data name="LedsNoConvergence" xml:space="preserve">
+    <value>O cálculo não convergiu: não foi possível definir quais LEDs conduzem ({0}).</value>
+  </data>
+  <data name="DiodesNoConvergence" xml:space="preserve">
+    <value>O cálculo não convergiu nos diodos {0}.</value>
+  </data>
+  <data name="Singular" xml:space="preserve">
+    <value>O circuito não tem solução única. Verifique as ligações e os valores.</value>
+  </data>
+  <data name="LedOff" xml:space="preserve">
+    <value>O LED {0} não conduz (polarização reversa ou tensão abaixo de Vf) e foi tratado como aberto.</value>
+  </data>
+  <data name="UndeterminedNodes" xml:space="preserve">
+    <value>A tensão dos nós {0} em relação ao terra fica indefinida: não há caminho em CC até o terra.</value>
+  </data>
+  <data name="PowerBalance" xml:space="preserve">
+    <value>O balanço de potência não fechou (sobra de {0}). O resultado não é confiável.</value>
+  </data>
+  <data name="RatingOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="RatingWarning" xml:space="preserve">
+    <value>atenção</value>
+  </data>
+  <data name="RatingExceeded" xml:space="preserve">
+    <value>excede a potência</value>
+  </data>
+  <data name="RatingWarningNote" xml:space="preserve">
+    <value>{0} está acima de 50% da potência nominal ({1} de {2}): atenção.</value>
+  </data>
+  <data name="RatingExceededNote" xml:space="preserve">
+    <value>{0} excede a potência: dissipa {1} e a potência nominal é {2}.</value>
+  </data>
+</root>
