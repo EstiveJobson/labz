@@ -20,12 +20,22 @@ Part 1 follow-ups (one commit each):
 8. "64 KiB" text; the non-finite error echoes the whole input. `QuantityTests.Non_finite_message_echoes_the_input_with_sign_and_unit`.
 9. Design docs: Problems mockup split into "com terra" and "sem terra", "canvas" removed from pt-BR mockup text, fonts location in the design README.
 
+R3, core and host (in order):
+10. Contract additions, additive and still `v: 1`: editor, file, solve, autosave and diagnostics commands; `stateChanged`, `statePatch`, `solveResult`, `solveStatus`, `diagnosticsSummary`; later `requestState` for a reload. `moveComponent` has an optional `dragging` flag so one drag is one undo step. BRG-1: `BridgeContractTests.Every_message_type_has_an_invalid_fixture` and the fixture theories.
+11. Geometry (`Labz.Modules.Circuits/Drawing`): pin 1 is the layout point, 80 px bodies, clockwise rotation, 20 px snap, MST wires with one bend. `GeometryTests`, `WireRouterTests`.
+12. `CircuitEditor` with snapshot undo (100 steps). CIR-1: `CircuitEditorTests.All_ten_types_are_placed_configured_saved_and_reloaded`. CIR-2: `Undo_and_redo_cover_every_edit_for_more_than_fifty_steps`, `A_whole_drag_is_one_undo_step`.
+13. Bridge session, projector, patches, splitter, test schematic. BRG-3 (core): `EditorBridgeTests.An_invalid_edit_is_refused_in_ptbr_and_the_state_stays`. BRG-4: `A_move_on_500_components_is_a_small_patch_never_the_full_state`.
+14. Background solve. CIR-3: `SolveTests.An_edit_on_ref1_publishes_new_results_within_a_second`. CORE-8: `A_slow_solve_does_not_block_and_is_cancelled_within_a_second`. CIR-6 to CIR-11 (core): `Every_shown_value_is_the_engine_display_for_its_result_id`.
+15. Open, save and autosave. CORE-4: `ProjectFilesTests.Save_new_and_reopen_restore_the_same_schematic`. CORE-5: `A_bad_file_is_refused_in_ptbr_and_the_project_stays`. CORE-9: `The_autosave_interval_is_saved_and_shown`, `An_interval_outside_1_to_60_minutes_is_refused`, `An_unsaved_project_keeps_its_last_20_snapshots`.
+16. Host: WPF dialogs, event pump, autosave timer. `HostWiringTests`.
+
 ## Remaining (acceptance IDs)
-- R3: CIR-1, CIR-2, CIR-3, CIR-4 (UI), CIR-6 to CIR-11 (UI), CORE-4, CORE-5, CORE-8, CORE-9, BRG-1 to BRG-4, UI-1. Notebook: PRF-1, PRF-2, UI-2, the visual part of CIR-2.
+- R3: the web side of CIR-1 to CIR-4, CIR-6 to CIR-11, CORE-4, CORE-5, BRG-2, BRG-3 (canvas returns to the last core state), UI-1, and the identity and `onlyRenderVisibleElements` web tests. Notebook: PRF-1, PRF-2, UI-2, the visual part of CIR-2.
 - R4: PKG-1, PKG-2, PKG-3, MVP-3. Notebook: MVP-1, MVP-2, the notebook part of PKG-1.
 
 ## Evidence so far
 - Local, after the follow-ups: web `check:generated`, lint, typecheck, Vitest (30 tests), build; tool tests (55); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (296 tests).
+- Local, after step 16: web `check:generated`, lint, typecheck, Vitest (55 tests); tool tests (55); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (all green).
 
 ## Next step
-R3 step 10 of the plan: the contract additions (schema, fixtures, `expected.json`, generated types, `BridgeContract` lists and C# rejection tests), then geometry (`Labz.Modules.Circuits/Drawing`).
+R3 step 17 of the plan: the web foundation (tokens.css at the app root, Fontsource woff2 files and `OFL.txt` in `web/src/assets/fonts`, the app shell, the editor store with parts and patches, the UI-1 test). Then the React Flow canvas (step 18), panels (19), the Diagnóstico menu with the core summary (20, still to do in the core: `summarizeDiagnostics`), and R3 docs (21).
