@@ -57,6 +57,17 @@ internal static class Strings
 
     public static string PowerBalance(string value) => Format(nameof(PowerBalance), value);
 
+    // Power rating
+    public static string RatingOk() => Format(nameof(RatingOk));
+
+    public static string RatingWarning() => Format(nameof(RatingWarning));
+
+    public static string RatingExceeded() => Format(nameof(RatingExceeded));
+
+    public static string RatingWarningNote(string id, string power, string rating) => Format(nameof(RatingWarningNote), id, power, rating);
+
+    public static string RatingExceededNote(string id, string power, string rating) => Format(nameof(RatingExceededNote), id, power, rating);
+
     internal static string Format(string name, params object[] args)
     {
         var template = Resources.GetString(name, CultureInfo.InvariantCulture)

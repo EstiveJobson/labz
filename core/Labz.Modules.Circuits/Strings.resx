@@ -110,4 +110,19 @@
   <data name="PowerBalance" xml:space="preserve">
     <value>O balanço de potência não fechou (sobra de {0}). O resultado não é confiável.</value>
   </data>
+  <data name="RatingOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="RatingWarning" xml:space="preserve">
+    <value>atenção</value>
+  </data>
+  <data name="RatingExceeded" xml:space="preserve">
+    <value>excede a potência</value>
+  </data>
+  <data name="RatingWarningNote" xml:space="preserve">
+    <value>{0} está acima de 50% da potência nominal ({1} de {2}): atenção.</value>
+  </data>
+  <data name="RatingExceededNote" xml:space="preserve">
+    <value>{0} excede a potência: dissipa {1} e a potência nominal é {2}.</value>
+  </data>
 </root>

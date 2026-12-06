@@ -25,4 +25,8 @@ public static class ProblemCodes
     public const string LedOff = "led_off";
     public const string UndeterminedNode = "undetermined_node";
     public const string PowerBalance = "power_balance";
+
+    // Power rating (CIR-7).
+    public const string RatingWarning = "rating_warning";
+    public const string RatingExceeded = "rating_exceeded";
 }

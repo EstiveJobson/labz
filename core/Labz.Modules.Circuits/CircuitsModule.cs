@@ -1,6 +1,7 @@
 using Labz.Core.Engine;
 using Labz.Core.Modules;
 using Labz.Core.Project;
+using Labz.Modules.Circuits.Energy;
 using Labz.Modules.Circuits.Library;
 using Labz.Modules.Circuits.Model;
 using Labz.Modules.Circuits.Project;
@@ -19,7 +20,7 @@ public sealed class CircuitsModule : IModule
         ComponentLibrary.All.Select(definition => definition.ToInfo()).ToList();
 
     /// <summary>Every formula the module's results name.</summary>
-    public FormulaRegistry Formulas { get; } = StandardFormulas.Create();
+    public FormulaRegistry Formulas { get; } = CircuitFormulas.Create();
 
     public IModuleSimulator? Simulator => null;
 
@@ -70,6 +71,7 @@ public sealed class CircuitsModule : IModule
         }
 
         notes.AddRange(CircuitResults.Add(store, Formulas, model, solution));
+        notes.AddRange(CircuitEnergy.Add(store, Formulas, model));
         cancellationToken.ThrowIfCancellationRequested();
         return new ModuleCalculation(store, notes);
     }
