@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Windows target only so the negative test can load the host assembly; the rules apply to core/. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!-- Every project under core/ must be listed here; a test fails if one is missing. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\core\Labz.Core\Labz.Core.csproj" />
+    <ProjectReference Include="..\..\core\Labz.Bridge\Labz.Bridge.csproj" />
+    <ProjectReference Include="..\..\host\Labz.Host\Labz.Host.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
