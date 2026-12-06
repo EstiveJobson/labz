@@ -152,7 +152,8 @@
         "type": "Project",
         "dependencies": {
           "JsonSchema.Net": "[9.7.1, )",
-          "Labz.Core": "[0.1.0, )"
+          "Labz.Core": "[0.1.0, )",
+          "Labz.Modules.Circuits": "[0.1.0, )"
         }
       },
       "labz.core": {

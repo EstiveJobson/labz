@@ -152,7 +152,8 @@
         "type": "Project",
         "dependencies": {
           "JsonSchema.Net": "[9.7.1, )",
-          "Labz.Core": "[0.1.0, )"
+          "Labz.Core": "[0.1.0, )",
+          "Labz.Modules.Circuits": "[0.1.0, )"
         }
       },
       "labz.core": {
@@ -166,6 +167,12 @@
         "dependencies": {
           "Labz.Bridge": "[0.1.0, )",
           "Microsoft.Web.WebView2": "[1.0.4370.26, )"
+        }
+      },
+      "labz.modules.circuits": {
+        "type": "Project",
+        "dependencies": {
+          "Labz.Core": "[0.1.0, )"
         }
       },
       "JsonSchema.Net": {

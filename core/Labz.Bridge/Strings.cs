@@ -18,6 +18,24 @@ internal static class Strings
 
     public static string ActionFailed => Get(nameof(ActionFailed));
 
+    public static string UntitledProject => Get(nameof(UntitledProject));
+
+    public static string StatusSaved => Get(nameof(StatusSaved));
+
+    public static string StatusUnsaved => Get(nameof(StatusUnsaved));
+
+    public static string StatusSaveFailed => Get(nameof(StatusSaveFailed));
+
+    public static string StatusNeverSaved => Get(nameof(StatusNeverSaved));
+
+    public static string UsageLoadLabel => Get(nameof(UsageLoadLabel));
+
+    public static string AutosaveEvery(int minutes) => Format(nameof(AutosaveEvery), minutes);
+
+    public static string UsagePanelLabel(string panelId) => Format(nameof(UsagePanelLabel), panelId);
+
+    public static string TestSchematicName(int count) => Format(nameof(TestSchematicName), count);
+
     public static string UnknownType(string type) => Format(nameof(UnknownType), type);
 
     public static string WrongVersion(string version) => Format(nameof(WrongVersion), version);

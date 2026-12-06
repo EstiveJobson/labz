@@ -64,4 +64,31 @@
   <data name="ActionFailed" xml:space="preserve">
     <value>Não foi possível executar a ação.</value>
   </data>
+  <data name="UntitledProject" xml:space="preserve">
+    <value>Projeto sem nome</value>
+  </data>
+  <data name="StatusSaved" xml:space="preserve">
+    <value>Salvo</value>
+  </data>
+  <data name="StatusUnsaved" xml:space="preserve">
+    <value>Alterações não salvas</value>
+  </data>
+  <data name="StatusSaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar</value>
+  </data>
+  <data name="AutosaveEvery" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="UsageLoadLabel" xml:space="preserve">
+    <value>Horas de uso por dia</value>
+  </data>
+  <data name="UsagePanelLabel" xml:space="preserve">
+    <value>Horas de sol pico ({0})</value>
+  </data>
+  <data name="TestSchematicName" xml:space="preserve">
+    <value>Esquema de teste ({0} componentes)</value>
+  </data>
+  <data name="StatusNeverSaved" xml:space="preserve">
+    <value>Ainda não salvo</value>
+  </data>
 </root>

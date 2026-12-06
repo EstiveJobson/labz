@@ -35,6 +35,12 @@
         "dependencies": {
           "JsonSchema.Net": "[9.7.1, )"
         }
+      },
+      "labz.modules.circuits": {
+        "type": "Project",
+        "dependencies": {
+          "Labz.Core": "[0.1.0, )"
+        }
       }
     }
   }

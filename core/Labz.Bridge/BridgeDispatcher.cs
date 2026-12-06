@@ -1,13 +1,22 @@
+using System.Text;
+using System.Text.Json;
 using Labz.Core;
+using Labz.Core.Project;
+using Labz.Modules.Circuits.Editing;
+using Labz.Modules.Circuits.Model;
 
 namespace Labz.Bridge;
 
 /// <summary>
 /// Turns one inbound message into the outbound messages that answer it. It never throws:
 /// a refused message becomes an <c>error</c> event and the session stays as it was.
+/// Edits answer with a <c>statePatch</c>; open, new, undo and redo answer with the whole
+/// <c>stateChanged</c>, split into parts when it is larger than one message.
 /// </summary>
 public sealed class BridgeDispatcher
 {
+    public const string Ref1Example = "REF-1";
+
     private readonly Lock _gate = new();
     private readonly Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? _faultInjection;
     private long _nextId;
@@ -47,21 +56,108 @@ public sealed class BridgeDispatcher
                     return _faultInjection(command, Session, NextId());
                 }
 
-                return command.Type switch
-                {
-                    MessageTypes.Ping => [BridgeJson.Write(
-                        MessageTypes.Pong,
-                        NextId(),
-                        command.Id,
-                        new PongPayload(CoreInfo.Version, BridgeContract.Version))],
-                    _ => [Error(command.Id, ErrorCodes.InvalidAction, Strings.ActionFailed)],
-                };
+                return Execute(command);
+            }
+            catch (EditException exception)
+            {
+                return [Error(replyTo, ErrorCodes.InvalidAction, exception.Message)];
             }
             catch (Exception)
             {
                 return [Error(replyTo, ErrorCodes.InvalidAction, Strings.ActionFailed)];
             }
         }
+    }
+
+    /// <summary>The REF-1 sample project, embedded from <c>samples/</c>.</summary>
+    public static ProjectDocument LoadRef1()
+    {
+        using var stream = typeof(BridgeDispatcher).Assembly.GetManifestResourceStream("Labz.Bridge.REF-1.project.labz.json")
+            ?? throw new InvalidOperationException("The REF-1 sample is not embedded.");
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        var loaded = ProjectLoader.Load(reader.ReadToEnd());
+        return loaded.Document ?? throw new InvalidOperationException("The embedded REF-1 sample does not load.");
+    }
+
+    private IReadOnlyList<string> Execute(BridgeCommand command)
+    {
+        var payload = command.Payload;
+        var editor = Session.Editor;
+        switch (command.Type)
+        {
+            case MessageTypes.Ping:
+                return [BridgeJson.Write(MessageTypes.Pong, NextId(), command.Id, new PongPayload(CoreInfo.Version, BridgeContract.Version))];
+            case MessageTypes.AddComponent:
+                return Patch(command, editor.AddComponent(Text(payload, "componentType"), Number(payload, "x"), Number(payload, "y")));
+            case MessageTypes.MoveComponent:
+                var dragging = payload.TryGetProperty("dragging", out var flag) && flag.GetBoolean();
+                return Patch(command, editor.MoveComponent(Text(payload, "componentId"), Number(payload, "x"), Number(payload, "y"), dragging));
+            case MessageTypes.RotateComponent:
+                return Patch(command, editor.RotateComponent(Text(payload, "componentId")));
+            case MessageTypes.DeleteComponent:
+                return Patch(command, editor.DeleteComponent(Text(payload, "componentId")));
+            case MessageTypes.ConnectPins:
+                return Patch(command, editor.ConnectPins(Pin(payload, "from"), Pin(payload, "to")));
+            case MessageTypes.DeleteWire:
+                return Patch(command, editor.DeleteWire(Text(payload, "wireId")));
+            case MessageTypes.SetParam:
+                return Patch(command, editor.SetParam(Text(payload, "componentId"), Text(payload, "name"), Text(payload, "text")));
+            case MessageTypes.SetUsage:
+                return Patch(command, editor.SetUsage(Text(payload, "target"), Text(payload, "text")));
+            case MessageTypes.Undo:
+                editor.Undo();
+                return Full(command);
+            case MessageTypes.Redo:
+                editor.Redo();
+                return Full(command);
+            case MessageTypes.NewProject:
+                Session.NewProject();
+                return Full(command);
+            case MessageTypes.OpenProject when payload.TryGetProperty("example", out var example) && example.GetString() == Ref1Example:
+                Session.Load(LoadRef1(), null);
+                return Full(command);
+            case MessageTypes.GenerateTestSchematic:
+                Session.Load(Session.TestSchematicDocument(payload.GetProperty("count").GetInt32()), null);
+                return Full(command);
+            default:
+                return [Error(command.Id, ErrorCodes.InvalidAction, Strings.ActionFailed)];
+        }
+    }
+
+    private IReadOnlyList<string> Patch(BridgeCommand command, EditScope scope)
+    {
+        var patch = BridgeJson.Write(MessageTypes.StatePatch, NextId(), command.Id, Session.Patch(scope));
+
+        // A patch has no parts. One that would pass the cap, such as a merge of two large nets,
+        // is answered with the whole picture instead, which can be split.
+        return Encoding.UTF8.GetByteCount(patch) <= BridgeContract.MaxMessageBytes ? [patch] : Full(command);
+    }
+
+    private IReadOnlyList<string> Full(BridgeCommand command)
+    {
+        var state = Session.FullState();
+        return MessageSplitter.Write(
+            MessageTypes.StateChanged,
+            NextId,
+            command.Id,
+            [state.Components, state.Wires, state.Problems],
+            (part, arrays) => part is null ? state : state with
+            {
+                Part = part,
+                Components = [.. arrays[0].Cast<ComponentView>()],
+                Wires = [.. arrays[1].Cast<WireView>()],
+                Problems = [.. arrays[2].Cast<ProblemView>()],
+            });
+    }
+
+    private static string Text(JsonElement payload, string name) => payload.GetProperty(name).GetString()!;
+
+    private static double Number(JsonElement payload, string name) => payload.GetProperty(name).GetDouble();
+
+    private static PinRef Pin(JsonElement payload, string name)
+    {
+        var pin = payload.GetProperty(name);
+        return new PinRef(Text(pin, "componentId"), Text(pin, "pin"));
     }
 
     private string Error(string? replyTo, string code, string message) =>

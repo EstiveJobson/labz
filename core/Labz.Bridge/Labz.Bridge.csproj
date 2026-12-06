@@ -6,12 +6,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Labz.Core\Labz.Core.csproj" />
+    <ProjectReference Include="..\Labz.Modules.Circuits\Labz.Modules.Circuits.csproj" />
     <PackageReference Include="JsonSchema.Net" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\schemas\bridge.v1.json">
       <LogicalName>Labz.Bridge.bridge.v1.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\samples\REF-1-solar-led\project.labz.json">
+      <LogicalName>Labz.Bridge.REF-1.project.labz.json</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 
