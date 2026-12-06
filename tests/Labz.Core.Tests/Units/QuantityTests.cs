@@ -240,6 +240,26 @@ public class QuantityTests
         Assert.Contains("não é um número finito", error.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("-1e400 Ω", "A quantidade \"-1e400 Ω\" não é um número finito.")]
+    [InlineData("  −1e400 kΩ ", "A quantidade \"−1e400 kΩ\" não é um número finito.")]
+    [InlineData("1e99999999999999999999 Ω", "A quantidade \"1e99999999999999999999 Ω\" não é um número finito.")]
+    [InlineData("-1.8e308 Ω", "A quantidade \"-1.8e308 Ω\" não é um número finito.")]
+    [InlineData("1e308 TΩ", "A quantidade \"1e308 TΩ\" não é um número finito.")]
+    public void Non_finite_message_echoes_the_input_with_sign_and_unit(string text, string message)
+    {
+        var error = Assert.Throws<QuantityFormatException>(() => QuantityParser.Parse(text, Dimension.Resistance));
+        Assert.Equal(message, error.Message);
+    }
+
+    [Fact]
+    public void Non_finite_message_shortens_long_input()
+    {
+        var text = "-1e400 Ω" + new string(' ', 10) + new string('x', 40);
+        var error = Assert.Throws<QuantityFormatException>(() => QuantityParser.Parse(text, Dimension.Resistance));
+        Assert.Equal($"A quantidade \"{text[..40]}…\" não é um número finito.", error.Message);
+    }
+
     [Fact]
     public void Time_units_take_no_prefix_and_h_is_hour_only_for_time()
     {

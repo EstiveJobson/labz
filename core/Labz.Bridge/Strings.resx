@@ -44,7 +44,7 @@
     <value>A mensagem não é um JSON válido.</value>
   </data>
   <data name="MessageTooLarge" xml:space="preserve">
-    <value>A mensagem não pode passar de 64 KB.</value>
+    <value>A mensagem não pode passar de 64 KiB.</value>
   </data>
   <data name="UnknownType" xml:space="preserve">
     <value>O tipo de mensagem "{0}" não faz parte do contrato.</value>

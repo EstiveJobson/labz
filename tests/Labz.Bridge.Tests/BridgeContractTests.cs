@@ -161,7 +161,7 @@ public class BridgeContractTests
         var overCap = PaddedPing(BridgeContract.MaxMessageBytes + 1);
         var error = BridgeAssert.Event(Assert.Single(dispatcher.Handle(overCap)), MessageTypes.Error);
         Assert.Equal(ErrorCodes.MalformedJson, error["payload"]!["code"]!.GetValue<string>());
-        Assert.Equal("A mensagem não pode passar de 64 KB.", error["payload"]!["message"]!.GetValue<string>());
+        Assert.Equal("A mensagem não pode passar de 64 KiB.", error["payload"]!["message"]!.GetValue<string>());
         Assert.Null(error["replyTo"]);
         Assert.Equal(0, dispatcher.Session.Revision);
     }
@@ -173,7 +173,7 @@ public class BridgeContractTests
         var text = "\"" + new string('é', (BridgeContract.MaxMessageBytes / 2) + 1) + "\"";
         Assert.True(text.Length < BridgeContract.MaxMessageBytes);
         var error = BridgeAssert.Event(Assert.Single(new BridgeDispatcher().Handle(text)), MessageTypes.Error);
-        Assert.Equal("A mensagem não pode passar de 64 KB.", error["payload"]!["message"]!.GetValue<string>());
+        Assert.Equal("A mensagem não pode passar de 64 KiB.", error["payload"]!["message"]!.GetValue<string>());
     }
 
     [Theory]
