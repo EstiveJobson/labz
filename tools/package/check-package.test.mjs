@@ -42,12 +42,15 @@ test('missing files are reported', (t) => {
   rmSync(path.join(folder, 'wwwroot', 'index.html'));
   rmSync(path.join(folder, 'wwwroot', 'assets', 'doto-latin-700-normal-abc.woff2'));
   rmSync(path.join(folder, 'licenses'), { recursive: true });
+  rmSync(path.join(folder, 'native', 'ngspice', 'x64', 'sndfile.dll'));
 
   const problems = checkPackage(folder);
 
   assert.ok(problems.includes('missing wwwroot/index.html'));
   assert.ok(problems.includes('missing the doto font in wwwroot/assets'));
   assert.ok(problems.includes('missing licenses/fonts/doto/OFL.txt'));
+  assert.ok(problems.includes('missing licenses/ngspice/ngspice-COPYING.txt'));
+  assert.ok(problems.includes('missing native/ngspice/x64/sndfile.dll'));
   assert.equal(main([folder], quiet), 1);
 });
 

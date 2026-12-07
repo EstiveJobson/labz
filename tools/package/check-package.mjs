@@ -12,12 +12,22 @@ export const requiredFiles = [
   'Labz.Core.dll',
   'Labz.Bridge.dll',
   'Labz.Modules.Circuits.dll',
+  'Labz.Spice.dll',
   'Microsoft.Web.WebView2.Core.dll',
   'Microsoft.Web.WebView2.Wpf.dll',
   'WebView2Loader.dll',
   'wwwroot/index.html',
   'licenses/fonts/jetbrains-mono/OFL.txt',
   'licenses/fonts/doto/OFL.txt',
+  // ngspice and the libraries it loads (R5), with their licence texts (BSD-3 with exceptions, LGPL-2.1, BSD-2).
+  'native/ngspice/x64/ngspice.dll',
+  'native/ngspice/x64/libomp140.x86_64.dll',
+  'native/ngspice/x64/sndfile.dll',
+  'native/ngspice/x64/samplerate.dll',
+  'licenses/ngspice/ngspice-COPYING.txt',
+  'licenses/ngspice/libsndfile-COPYING.txt',
+  'licenses/ngspice/libsamplerate-COPYING.txt',
+  'licenses/ngspice/README.md',
 ];
 
 // A framework-dependent publish carries none of the runtime itself.
