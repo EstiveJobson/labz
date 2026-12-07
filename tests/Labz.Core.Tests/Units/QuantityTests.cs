@@ -284,6 +284,19 @@ public class QuantityTests
         Assert.Throws<QuantityFormatException>(() => QuantityParser.Parse("2 kmin", Dimension.Time));
     }
 
+    [Theory]
+    [InlineData(-3.0103, "-3,01 dB")]
+    [InlineData(-0.001234, "-0,001234 dB")]
+    [InlineData(20, "20 dB")]
+    public void Decibels_are_never_prefixed(double value, string expected) =>
+        Assert.Equal(expected, QuantityFormatter.Format(Quantity.Of(value, KnownUnits.Decibel), KnownUnits.Decibel));
+
+    [Theory]
+    [InlineData(-45.0001, "-45°")]
+    [InlineData(-0.5, "-0,5°")]
+    [InlineData(0, "0°")]
+    public void Degrees_are_never_prefixed_and_have_no_space(double value, string expected) =>
+        Assert.Equal(expected, QuantityFormatter.Format(Quantity.Of(value, KnownUnits.Degree), KnownUnits.Degree));
     private static Dimension DimensionNamed(string name) => name switch
     {
         "Resistance" => Dimension.Resistance,
