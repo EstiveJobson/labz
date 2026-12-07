@@ -5,6 +5,7 @@ import { FrameRecorder, measureLatency } from '../diagnostics/meters';
 import { useEditor, useEditorContext } from '../editor/context';
 import { ptBR } from '../i18n/pt-BR';
 import { SimulatedFailure } from './ErrorBoundary';
+import { shortcutFor } from './shortcuts';
 import { WarningIcon } from './icons';
 import type { MenuItem } from './Menu';
 import { Palette } from './Palette';
@@ -40,19 +41,41 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || isTextField(event.target) || event.ctrlKey || event.metaKey || event.altKey) {
+      if (event.defaultPrevented) {
         return;
       }
 
       const selection = store.getState().selection;
-      if (event.key === 'Delete' || event.key === 'Backspace') {
-        event.preventDefault();
-        actions.deleteSelection();
-      } else if ((event.key === 'r' || event.key === 'R') && selection?.kind === 'component') {
-        event.preventDefault();
-        actions.rotate(selection.id);
-      } else if (event.key === 'Escape') {
-        store.select(undefined);
+      switch (shortcutFor(event, isTextField(event.target))) {
+        case 'save':
+          event.preventDefault();
+          if (!event.repeat) {
+            actions.save();
+          }
+          break;
+        case 'undo':
+          event.preventDefault();
+          actions.undo();
+          break;
+        case 'redo':
+          event.preventDefault();
+          actions.redo();
+          break;
+        case 'delete':
+          event.preventDefault();
+          actions.deleteSelection();
+          break;
+        case 'rotate':
+          if (selection?.kind === 'component') {
+            event.preventDefault();
+            actions.rotate(selection.id);
+          }
+          break;
+        case 'clearSelection':
+          store.select(undefined);
+          break;
+        default:
+          break;
       }
     };
     window.addEventListener('keydown', onKey);
@@ -282,7 +305,7 @@ function SummaryList({ items }: { items: readonly { id: string; label: string; d
   );
 }
 
-/** Typing in a field keeps the browser's own keys (Delete, Backspace, Ctrl+Z). */
+/** Typing in a field keeps the field's own keys (Delete, Backspace, Ctrl+Z, Ctrl+Y). */
 export function isTextField(target: EventTarget | null): boolean {
   if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) {
     return false;
