@@ -22,9 +22,9 @@ This restart adopts the web UI as the product UI. The v0 XAML editor does not re
 
 ## Layout
 
-- `core/` — C# libraries: `Labz.Core` (units, engine, project file), `Labz.Bridge` (message contract) and `Labz.Modules.Circuits` (component library, validator, DC solver, energy). No WPF, WinForms or WebView2 (CORE-7).
+- `core/` — C# libraries: `Labz.Core` (units, engine, project file), `Labz.Bridge` (message contract, background solve, simulation and assistant requests), `Labz.Modules.Circuits` (component library, validator, DC solver, energy, assistant proposal reading and auto-layout), `Labz.Spice` (ngspice) and `Labz.Assistant` (xAI client, prompts, number check). No WPF, WinForms or WebView2 (CORE-7).
 - `host/` — `Labz.Host`, the WPF window that hosts WebView2 and relays messages.
-- `web/` — React + TypeScript UI, built with Vite. `src/bridge` (contract client), `src/editor` (state store fed by core events), `src/canvas` (React Flow schematic), `src/ui` (screen, panels, menus), `src/diagnostics` (timing meters), `src/i18n` (pt-BR UI catalog), `src/assets/fonts` (bundled JetBrains Mono and Doto with their `OFL.txt`).
+- `web/` — React + TypeScript UI, built with Vite. `src/bridge` (contract client), `src/editor` (state store fed by core events), `src/canvas` (React Flow schematic), `src/ui` (screen, panels, menus), `src/diagnostics` (timing meters), `src/simulation` (Simulação screen), `src/assistant` (Assistente panel), `src/settings` (Configurações), `src/i18n` (pt-BR UI catalog), `src/assets/fonts` (bundled JetBrains Mono and Doto with their `OFL.txt`).
 - `schemas/` — message-contract schema, fixtures, and generated TypeScript types.
 - `tests/` — .NET tests.
 - `tools/` — repository tooling: the CI attribution guard, the log scan (`tools/log-scan`, PKG-2) and the release package script (`tools/package`, PKG-1).
@@ -94,6 +94,25 @@ The **Simulação** button in the top bar replaces the results panel with the si
 
 See `docs/ngspice.md` for how it works, the licences and the LED model.
 
+### Assistente (Grok)
+
+The **Assistente** button in the top bar replaces the properties panel with the assistant. It needs an xAI key (see Configurações) and the internet; without them it says so in Portuguese, and drawing, results and simulation keep working.
+
+- **Ideia → circuito**: describe the circuit you want. Grok proposes the parts and values, LABZ checks the proposal in full (refusing it with the reasons if anything is wrong, after one automatic retry) and lays it out. **Aceitar** opens it as a new project; values are checked once the engine calculates them.
+- **Pergunta sobre o projeto**: ask about the open project. LABZ sends Grok the engine's results, and Grok explains them without computing anything. Every number in the answer is checked against the engine: a match shows the result it came from, and a number that matches nothing is marked **não verificado**.
+- A proposed change shows each value as before → after. **Aceitar** applies it as one step (Ctrl+Z undoes it) and the engine recalculates; **Recusar** leaves the project as it was. The project history marks what came from the assistant as **Grok**.
+- **Cancelar** stops a request in progress. If the assistant is unavailable while you describe an idea, start from **Começar pelo exemplo REF-1** or **Projeto em branco**.
+
+See `docs/assistant.md` for the prompts, the model, prices and how the key is kept.
+
+### Configurações
+
+The **Configurações** button in the top bar holds:
+
+- **Chave da xAI**: paste the key and click **Gravar chave**. It is protected for your Windows account (DPAPI) in `%LOCALAPPDATA%\LABZ\assistant.credential`, never shown again, and never written to logs or project files. Without a stored key, LABZ uses the `XAI_API_KEY` environment variable. **Apagar chave gravada** removes the stored key.
+- **Modelo**: `grok-4.3` (default) or `grok-4.7` for complex cases.
+- **Cópia automática**: the autosave interval, also in the properties panel.
+
 ### Keys
 
 | Key | What it does |
@@ -116,7 +135,7 @@ In a text field, Ctrl+Z, Ctrl+Y, Delete and Backspace work on the text instead.
 
 ## Editor
 
-The window has a top bar (project name and save state, undo and redo, the REF-1 scenario switch, the Simulação button, and the Projeto and Diagnóstico menus), the component palette, the schematic, the results panel (Resultados, Problemas, Notas) or the Simulação screen, and the properties panel.
+The window has a top bar (project name and save state, undo and redo, the REF-1 scenario switch, the Simulação, Assistente and Configurações buttons, and the Projeto and Diagnóstico menus), the component palette, the schematic, the results panel (Resultados, Problemas, Notas) or the Simulação screen, and the properties panel or the Assistente panel.
 
 - Drag a palette tile to the schematic, or click it to place the component in the middle of the view. Connect pins by dragging from one pin to another.
 - Select a component to edit its values. Type a value with its unit (`4,7 kΩ`, `100 nF`); Enter applies it and Esc puts back the current value. The core parses, checks and formats every value; the web shows only the core's display strings.

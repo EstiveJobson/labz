@@ -10,16 +10,16 @@ Branch: `feat/p4-grok-assistant`. Plan: `docs/restart-plan.md` (R6 and §3 globa
 - `settings.json` is merged per setting (`autosaveMinutes`, `assistantModel`), so one setting never drops another.
 
 ## Acceptance IDs
-- Done (core and bridge tests): AI-1, AI-2, AI-3, AI-4, AI-5, AI-6, AI-7, AI-8, BRG-6. The host DPAPI and the web panels still have to land before the part is complete.
-- Notebook (Sérgio): AI-9, one real explain flow, offline mode.
+- Done: AI-1, AI-2, AI-3, AI-4, AI-5, AI-6, AI-7, AI-8, BRG-6 (CI, mocks and fixtures only).
+- Notebook (Sérgio): AI-9, one real explain flow, offline mode. Steps in `docs/regression-checklist.md` → "Assistente (Grok)". Status: notebook: pending.
 
-## Evidence so far
-- AI-1, BRG-6: `AssistantBridgeTests.The_key_never_reaches_logs_files_requests_or_the_web`, `The_repository_holds_no_key`.
+## Evidence
+- AI-1, BRG-6: `AssistantBridgeTests.The_key_never_reaches_logs_files_requests_or_the_web`, `The_repository_holds_no_key`, `HostWiringTests.The_key_is_stored_protected_by_dpapi_and_read_back`, web `SettingsDialog.test.tsx`, `AssistantPanel.test.tsx` ("the web never talks to xAI"), contract fixtures in `schemas/fixtures/bridge.v1`.
 - AI-2: `ProposalReaderTests` (fixtures), `AssistantBridgeTests.An_idea_is_retried_once_then_accepted_as_a_new_project`, `Two_refused_ideas_show_the_reasons_and_change_nothing`, `ExplainAndRetryTests`.
 - AI-3: `ProposalReaderTests` (invalid fixtures with pt-BR reasons).
 - AI-4: `AutoLayoutTests`.
 - AI-5: `AssistantBridgeTests.The_ref1_explain_request_matches_the_golden_file` (`tests/Labz.Bridge.Tests/golden/explain-ref1.json`).
-- AI-6: `NumberCheckTests`, and the bridge change test.
+- AI-6: `NumberCheckTests`, the bridge change test, web `AssistantPanel.test.tsx` (badge with icon and words).
 - AI-7: `AcceptProposalTests`, `AssistantBridgeTests.A_change_is_rejected_without_a_trace_or_accepted_as_one_undo_step`, `A_change_on_an_edited_value_is_stale`.
 - AI-8: `XaiClientTests`, `AssistantBridgeTests.A_failure_gives_a_ptbr_status_and_the_app_keeps_working`, `With_no_key_nothing_is_sent_and_the_app_keeps_working`, `Without_assistant_options_the_assistant_is_off`.
 
@@ -33,9 +33,9 @@ Branch: `feat/p4-grok-assistant`. Plan: `docs/restart-plan.md` (R6 and §3 globa
 7. `Labz.Assistant`: client, prompts, explain payload, number check (AI-5, AI-6, AI-8 core). Done.
 8. Contract messages, fixtures, generated types (BRG-6). Done.
 9. Bridge: settings, credential store, assistant service (AI-1, AI-7, AI-8). Done.
-10. Host: DPAPI and wiring.
-11. Web: Configurações and the Assistente panel.
-12. Docs, checks, PR ready.
+10. Host: DPAPI and wiring. Done.
+11. Web: Configurações and the Assistente panel. Done.
+12. Docs (`docs/assistant.md`, README, regression checklist), checks, PR ready. Done.
 
 ## Next step
-Slice 10: `DpapiProtector` in the host and `BridgeOptions.Assistant` wiring in `MainWindow.xaml.cs`.
+Part 4 is complete in code. Sérgio runs the notebook checks (AI-9, one real explain flow, offline mode) with his own key.
