@@ -64,6 +64,7 @@ public static class CircuitFormulas
             [new FormulaPort("P_emf", Dimension.Power, KnownUnits.Watt)],
             new FormulaPort("P_source", Dimension.Power, KnownUnits.Watt),
             args => -args[0]));
+        Spice.CircuitSimulator.Register(registry);
         return registry;
     }
 }

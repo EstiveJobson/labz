@@ -27,6 +27,9 @@
           "JsonSchema.Net": "[9.7.1, )"
         }
       },
+      "labz.spice": {
+        "type": "Project"
+      },
       "JsonSchema.Net": {
         "type": "CentralTransitive",
         "requested": "[9.7.1, )",

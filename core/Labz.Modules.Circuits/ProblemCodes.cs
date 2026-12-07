@@ -26,6 +26,11 @@ public static class ProblemCodes
     public const string UndeterminedNode = "undetermined_node";
     public const string PowerBalance = "power_balance";
 
+    // Simulation (R5).
+    public const string SimulationSetting = "simulation_setting";
+    public const string SimulationWarning = "simulation_warning";
+    public const string SimulationNoCutoff = "simulation_no_cutoff";
+
     // Power rating (CIR-7).
     public const string RatingWarning = "rating_warning";
     public const string RatingExceeded = "rating_exceeded";
