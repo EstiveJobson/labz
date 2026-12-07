@@ -6,6 +6,8 @@ Branch: `feat/p2-mvp`. Plan: `docs/restart-plan.md` (R3, R4 and §3 global rules
 - Fonts: JetBrains Mono and Doto woff2 files plus `OFL.txt` are copied from the Fontsource npm packages (`npm pack`) into `web/src/assets/fonts/`. No runtime dependency.
 - Events over 64 KiB: `stateChanged` and `solveResult` carry an optional, additive `part {index, count, revision}`. The core splits arrays so each message is at most 65,536 bytes, and the web applies the parts together.
 - Packaging stays framework-dependent (.NET 10 runtime and WebView2 Runtime, no SDK).
+- A web interface failure is reported to the core through a new additive `reportUiError` command (no details), so the core logs a code and writes an emergency snapshot. Diagnóstico can simulate it for the notebook check.
+- The Ctrl+O and Ctrl+N hint from States.dc.html is dropped: those shortcuts are not in the plan.
 - Order of commits: Part 1 follow-ups, then R3, then R4. They are not interleaved.
 
 ## Done
@@ -36,14 +38,23 @@ R3, web (steps 17–20):
 20. Diagnóstico menu (latency, frame times, 500-component schematic); `docs/decisions/r3-performance.md` with "notebook: pending".
 - Smoke run of the Release host: REF-1 opens and matches scenario A (R1 19,87 mA, LEDs 59,6 mW, autonomia 2,936 dias); a value edit updates results; an invalid value shows the pt-BR error; scenario C applies; the 500-component schematic loads and solves; auto-fit works.
 
-## Remaining (acceptance IDs)
-- R3: the web side of CIR-1 to CIR-4, CIR-6 to CIR-11, CORE-4, CORE-5, BRG-2, BRG-3 (canvas returns to the last core state), UI-1, and the identity and `onlyRenderVisibleElements` web tests. Notebook: PRF-1, PRF-2, UI-2, the visual part of CIR-2.
-- R4: PKG-1, PKG-2, PKG-3, MVP-3. Notebook: MVP-1, MVP-2, the notebook part of PKG-1.
+R3 docs:
+21. README: layout, how to run, the editor and the Diagnóstico menu.
 
-## Evidence so far
-- Local, after the follow-ups: web `check:generated`, lint, typecheck, Vitest (30 tests), build; tool tests (55); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (296 tests).
-- Local, after step 20: web lint, typecheck, Vitest (102 tests), build.
-- Local, after step 16: web `check:generated`, lint, typecheck, Vitest (55 tests); tool tests (55); `dotnet build -c Release` with no warnings; `dotnet test -c Release` (all green).
+R4 (steps 22–26):
+22. Log file. `FileLog` in `Labz.Core/Logging` writes `%LOCALAPPDATA%\LABZ\logs\labz-yyyyMMdd.log`, keeps 7 files, caps a day at 1 MiB, and records only codes, exception types and stack traces, with the profile folder written as `%USERPROFILE%`. The dispatcher, solver and host log through it. PKG-2: `LogAndCrashTests.The_log_holds_codes_and_never_secrets_paths_or_project_content` (drives open, save, refused files, a refused message and crashes, then scans with `tools/log-scan/patterns.json`), `FileLogTests`, `tools/log-scan/scan-logs.test.mjs`, and a CI step that scans the test logs again.
+23. Crash screens. PKG-3 (core): `LogAndCrashTests.An_unexpected_failure_answers_in_ptbr_and_keeps_a_snapshot_of_the_project`, `A_ui_failure_report_keeps_a_snapshot_and_changes_nothing`, `A_host_crash_is_logged_and_snapshotted`. Host: `CrashReporterTests` (pt-BR message, snapshot, one message at a time). Web: `ErrorBoundary` with the States.dc.html screen, `errorBoundary.test.tsx`. Contract: `reportUiError` (additive, `v: 1`) with fixtures and the typed copy.
+24. Ctrl+S, Ctrl+Z, Ctrl+Y (and Ctrl+Shift+Z) through `shortcutFor`, native inside text fields (`shortcuts.test.ts`). The version is in the Diagnóstico menu footer.
+25. PKG-1: `tools/package/package.mjs` (framework-dependent publish for win-x64, font licenses, check, zip with Windows tar, unzip and check again), `check-package.test.mjs`, CI upload with `actions/upload-artifact@v7` (`archive: false`). `RuntimeIdentifiers` lists win-x64 so the lock files cover the publish in locked mode.
+26. README user guide (install, drawing, keys, files, autosave, logs), `docs/regression-checklist.md`, this note. MVP-3: no open issue on the repository, and nothing found in the smoke runs loses data or blocks a core flow.
+- Smoke run of the packaged zip folder (`artifacts/LABZ-0.1.0-win-x64/Labz.Host.exe`): REF-1 opens; Ctrl+Z and Ctrl+Y undo and redo a scenario change; Ctrl+S opens "Salvar projeto"; Diagnóstico shows "Versão 0.1.0"; "Simular erro na interface" shows the pt-BR error screen and writes an emergency snapshot; the real log holds only codes and scans clean; "Recarregar a interface" brings back the edited project.
+
+## Remaining (acceptance IDs)
+- Every acceptance ID that CI or tests can check is done.
+- Notebook (Sérgio): PRF-1, PRF-2, UI-2, the visual part of CIR-2, MVP-1, MVP-2 and the notebook part of PKG-1. Steps are in the PR body and `docs/regression-checklist.md`.
+
+## Evidence
+- Local, after step 26: web `check:generated`, lint, typecheck, Vitest, build; tool tests; `dotnet build -c Release` with no warnings; `dotnet test -c Release`; `node tools/package/package.mjs` and the package check. Counts are in the PR body.
 
 ## Next step
-R3 step 21: README (layout, how to run, the Diagnóstico menu). Then R4 (steps 22–26): log file with the PKG-2 scan, crash screens and emergency snapshot (PKG-3), Ctrl+S/Z/Y and version (drop the Ctrl+O/N hint), publish + zip + CI artifact (PKG-1), README user guide, regression checklist, MVP-3, final progress. Keep the PR a draft until then.
+Sérgio's notebook checks on the CI artifact. Record the PRF-1 and PRF-2 numbers in `docs/decisions/r3-performance.md` and the PR. If PRF-2 fails with the spike mitigations on, stop and report; do not fall back to XAML.

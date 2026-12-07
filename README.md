@@ -27,7 +27,7 @@ This restart adopts the web UI as the product UI. The v0 XAML editor does not re
 - `web/` — React + TypeScript UI, built with Vite. `src/bridge` (contract client), `src/editor` (state store fed by core events), `src/canvas` (React Flow schematic), `src/ui` (screen, panels, menus), `src/diagnostics` (timing meters), `src/i18n` (pt-BR UI catalog), `src/assets/fonts` (bundled JetBrains Mono and Doto with their `OFL.txt`).
 - `schemas/` — message-contract schema, fixtures, and generated TypeScript types.
 - `tests/` — .NET tests.
-- `tools/` — repository tooling (the CI attribution guard).
+- `tools/` — repository tooling: the CI attribution guard, the log scan (`tools/log-scan`, PKG-2) and the release package script (`tools/package`, PKG-1).
 - `samples/` — sample projects, such as REF-1.
 - `docs/` — the restart plan, engine notes (`docs/engine.md`), the REF-1 reference values, the design (`docs/design/`, whose `tokens.css` the web app imports), decision notes (`docs/decisions/`) and the progress note.
 
@@ -57,13 +57,58 @@ To run the app:
 dotnet run --project host/Labz.Host -c Release
 ```
 
+To build the release zip (after `npm run build` in `web/`):
+
+```powershell
+node tools/package/package.mjs
+```
+
+It runs a framework-dependent `dotnet publish` of `Labz.Host` for `win-x64` (the web build rides along in `wwwroot/`), adds the font licenses, checks the folder and writes `artifacts/LABZ-<version>-win-x64.zip`. CI does the same on every pull request and uploads the zip as an artifact. There is no installer and no auto-update.
+
+## Using LABZ
+
+### Install and start
+
+1. Install the .NET 10 Desktop Runtime (x64) from Microsoft. The SDK is not needed. Windows 11 already has the WebView2 Runtime; on Windows 10, LABZ shows where to get it if it is missing.
+2. Download `LABZ-<version>-win-x64.zip` (from the CI run's artifacts), unzip it anywhere, and run `Labz.Host.exe` in the unzipped folder.
+
+The version is at the bottom of the Diagnóstico menu.
+
+### Draw, edit and read results
+
+- Start from the blank schematic or from **Abrir exemplo REF-1** (also in the Projeto menu).
+- Drag a component from the palette to the schematic, or click it to place it in the middle of the view. Connect two pins by dragging from one to the other.
+- Click a component to see and edit its values in the properties panel. Type the value with its unit, such as `4,7 kΩ` or `100 nF` (decimal comma); Enter applies it and Esc puts back the current value. A value LABZ cannot accept is refused with a message, and nothing changes.
+- Results update by themselves after each change. Resultados has the table per component, the energy cards and the power balance. Problemas lists what blocks the calculation, numbered as on the schematic. Notas explains how the results were computed.
+- Hours of use per day, peak sun hours and the autosave interval are in the properties panel when nothing is selected.
+
+### Keys
+
+| Key | What it does |
+| --- | --- |
+| Ctrl+S | Save (the first time, it asks where) |
+| Ctrl+Z | Undo |
+| Ctrl+Y or Ctrl+Shift+Z | Redo |
+| Delete or Backspace | Delete the selected component or wire |
+| R | Rotate the selected component |
+| Esc | Clear the selection |
+
+In a text field, Ctrl+Z, Ctrl+Y, Delete and Backspace work on the text instead.
+
+### Files, autosave and logs
+
+- Projects are `.labz.json` files. Use Projeto → Salvar, Salvar como… and Abrir projeto….
+- Autosave keeps copies every few minutes (2 by default, from 1 to 60). A saved project keeps them in a `history` folder next to it; a project that was never saved keeps them in `%LOCALAPPDATA%\LABZ\unsaved\<project id>\history`. The newest 20 copies of each project are kept. A copy is a normal project file: open it with Abrir projeto… and save it under a new name.
+- After an unexpected error, LABZ shows a message in Portuguese and writes one more copy at once. If the interface itself fails, **Recarregar a interface** brings back the project as it was.
+- LABZ keeps a log in `%LOCALAPPDATA%\LABZ\logs` (one file a day, the last 7 days). It holds only event codes and error stack traces: no project content, values, file names or secrets.
+
 ## Editor
 
 The window has a top bar (project name and save state, undo and redo, the REF-1 scenario switch, and the Projeto and Diagnóstico menus), the component palette, the schematic, the results panel (Resultados, Problemas, Notas) and the properties panel.
 
 - Drag a palette tile to the schematic, or click it to place the component in the middle of the view. Connect pins by dragging from one pin to another.
 - Select a component to edit its values. Type a value with its unit (`4,7 kΩ`, `100 nF`); Enter applies it and Esc puts back the current value. The core parses, checks and formats every value; the web shows only the core's display strings.
-- Delete removes the selection, R rotates it and Esc clears it. Moving, editing and deleting can be undone.
+- Delete removes the selection, R rotates it and Esc clears it. Moving, editing and deleting can be undone (Ctrl+Z, Ctrl+Y); Ctrl+S saves.
 - Results update in the background after each edit. Blocking problems suspend the calculation and are listed, numbered, in Problemas and on the schematic.
 
 ### Diagnóstico menu
@@ -73,6 +118,7 @@ Used for the R3 performance checks (PRF-1, PRF-2; see `docs/decisions/r3-perform
 - **Gerar esquema de teste (500 componentes)** replaces the project with a generated 500-component schematic.
 - **Medir latência** sends 100 moves of one component and shows the core's summary of the round trips (average, p50, p95, maximum, share under 50 ms).
 - **Mostrar quadros por segundo** records frame times while you drag, pan or zoom and shows the core's summary (average, p5, share of frames at 30 fps or more, worst frame).
+- **Simular erro na interface** makes the interface fail on purpose, to check the error screen and the emergency autosave copy (PKG-3).
 
 ## Previous work
 
