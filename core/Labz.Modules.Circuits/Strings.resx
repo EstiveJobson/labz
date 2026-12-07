@@ -358,4 +358,49 @@
   <data name="SimNoCutoff" xml:space="preserve">
     <value>O ganho de V({0}) não cai 3 dB no intervalo simulado: a frequência de corte fica fora dele.</value>
   </data>
+  <data name="ProposalInvalidJson" xml:space="preserve">
+    <value>A resposta do assistente não é um JSON válido.</value>
+  </data>
+  <data name="ProposalSchema" xml:space="preserve">
+    <value>A proposta não segue o formato esperado (em {0}).</value>
+  </data>
+  <data name="ProposalDuplicateId" xml:space="preserve">
+    <value>O id {0} aparece em mais de um componente.</value>
+  </data>
+  <data name="ProposalDuplicateParameter" xml:space="preserve">
+    <value>O parâmetro {1} de {0} aparece mais de uma vez.</value>
+  </data>
+  <data name="ProposalDuplicateNet" xml:space="preserve">
+    <value>A ligação {0} aparece mais de uma vez.</value>
+  </data>
+  <data name="ProposalUnknownComponent" xml:space="preserve">
+    <value>A ligação {0} usa o pino {1}, mas esse componente não existe na proposta.</value>
+  </data>
+  <data name="ProposalUnknownPin" xml:space="preserve">
+    <value>O componente {0} não tem o pino {1}.</value>
+  </data>
+  <data name="ProposalPinReused" xml:space="preserve">
+    <value>O pino {0} aparece em mais de uma ligação.</value>
+  </data>
+  <data name="ProposalGroundNet" xml:space="preserve">
+    <value>O terra deve ficar em uma única ligação chamada 0.</value>
+  </data>
+  <data name="ProposalBadUsage" xml:space="preserve">
+    <value>O uso diário de {0} não vale: o alvo deve ser LOAD ou um painel solar da proposta, com 0 a 24 h por dia.</value>
+  </data>
+  <data name="ChangeTarget" xml:space="preserve">
+    <value>A alteração {0} não aponta para um parâmetro de um componente do projeto.</value>
+  </data>
+  <data name="ChangeDuplicate" xml:space="preserve">
+    <value>O parâmetro {0} aparece em mais de uma alteração.</value>
+  </data>
+  <data name="ChangeStale" xml:space="preserve">
+    <value>O valor atual de {0} é {1}, não {2}. A proposta foi feita sobre outro estado do projeto.</value>
+  </data>
+  <data name="HistoryChange" xml:space="preserve">
+    <value>{0}: {1} → {2}</value>
+  </data>
+  <data name="HistoryIdea" xml:space="preserve">
+    <value>Esquema gerado pelo assistente a partir da ideia: {0}</value>
+  </data>
 </root>

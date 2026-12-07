@@ -158,6 +158,37 @@ internal static class Strings
 
     public static string SimNoCutoff(string net) => Format(nameof(SimNoCutoff), net);
 
+    // Assistant proposals (R6)
+    public static string ProposalInvalidJson() => Format(nameof(ProposalInvalidJson));
+
+    public static string ProposalSchema(string location) => Format(nameof(ProposalSchema), location);
+
+    public static string ProposalDuplicateId(string id) => Format(nameof(ProposalDuplicateId), id);
+
+    public static string ProposalDuplicateParameter(string id, string name) => Format(nameof(ProposalDuplicateParameter), id, name);
+
+    public static string ProposalDuplicateNet(string net) => Format(nameof(ProposalDuplicateNet), net);
+
+    public static string ProposalUnknownComponent(string net, string pin) => Format(nameof(ProposalUnknownComponent), net, pin);
+
+    public static string ProposalUnknownPin(string id, string pin) => Format(nameof(ProposalUnknownPin), id, pin);
+
+    public static string ProposalPinReused(string pin) => Format(nameof(ProposalPinReused), pin);
+
+    public static string ProposalGroundNet() => Format(nameof(ProposalGroundNet));
+
+    public static string ProposalBadUsage(string target) => Format(nameof(ProposalBadUsage), target);
+
+    public static string ChangeTarget(string target) => Format(nameof(ChangeTarget), target);
+
+    public static string ChangeDuplicate(string target) => Format(nameof(ChangeDuplicate), target);
+
+    public static string ChangeStale(string target, string current, string from) => Format(nameof(ChangeStale), target, current, from);
+
+    public static string HistoryChange(string target, string from, string to) => Format(nameof(HistoryChange), target, from, to);
+
+    public static string HistoryIdea(string summary) => Format(nameof(HistoryIdea), summary);
+
     // Parameter and choice labels
     public static string ParameterLabel(string name) => Format("Param_" + name);
 

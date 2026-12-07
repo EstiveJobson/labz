@@ -448,7 +448,8 @@ public sealed class CircuitEditor
         }
     }
 
-    private static double ParseHours(string value)
+    /// <summary>Reads hours per day, with or without "h", from 0 to 24. Throws <see cref="EditException"/>.</summary>
+    internal static double ParseHours(string value)
     {
         Quantity quantity;
         try
