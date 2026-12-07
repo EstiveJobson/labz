@@ -63,7 +63,7 @@ To build the release zip (after `npm run build` in `web/`):
 node tools/package/package.mjs
 ```
 
-It runs a framework-dependent `dotnet publish` of `Labz.Host` for `win-x64` (the web build rides along in `wwwroot/`), adds the font licenses, checks the folder and writes `artifacts/LABZ-<version>-win-x64.zip`. CI does the same on every pull request and uploads the zip as an artifact. There is no installer and no auto-update.
+It runs a framework-dependent `dotnet publish` of `Labz.Host` for `win-x64` (the web build rides along in `wwwroot/`), adds the font licenses, ngspice and its licences, checks the folder and writes `artifacts/LABZ-<version>-win-x64.zip`. CI does the same on every pull request and uploads the zip as an artifact. There is no installer and no auto-update.
 
 ## Using LABZ
 
@@ -81,6 +81,18 @@ The version is at the bottom of the Diagnóstico menu.
 - Click a component to see and edit its values in the properties panel. Type the value with its unit, such as `4,7 kΩ` or `100 nF` (decimal comma); Enter applies it and Esc puts back the current value. A value LABZ cannot accept is refused with a message, and nothing changes.
 - Results update by themselves after each change. Resultados has the table per component, the energy cards and the power balance. Problemas lists what blocks the calculation, numbered as on the schematic. Notas explains how the results were computed.
 - Hours of use per day, peak sun hours and the autosave interval are in the properties panel when nothing is selected.
+
+### Simulação (ngspice)
+
+The **Simulação** button in the top bar replaces the results panel with the simulation screen; the schematic stays visible above it.
+
+- Choose the analysis: **Ponto de operação** (`.op`), **Varredura CC** (`.dc`, sweeps a voltage source), **Resposta em frequência** (`.ac`, Bode plot of one node) or **Transitório** (`.tran`, starting from rest).
+- Type the settings with units (`10 mV`, `1 ms`, `100 kHz`) and click **Simular**. A setting LABZ cannot accept is refused with a message, and nothing runs.
+- ngspice runs in the background with a progress bar. **Cancelar** stops it within a second. A simulation never changes the project.
+- Each value axis gets its own plot over the same x axis (gain above phase for `.ac`). Click a curve in the legend to hide or show it. `.op` lists each value from ngspice next to the engine's, tagged **ngspice** and **motor**. A result older than the circuit on screen is marked **desatualizado**.
+- **Ver log do ngspice** shows ngspice's raw output. A failed run reads "Erro na simulação: …". If `ngspice.dll` is missing, the simulation screen says so and the rest of LABZ keeps working.
+
+See `docs/ngspice.md` for how it works, the licences and the LED model.
 
 ### Keys
 
@@ -104,7 +116,7 @@ In a text field, Ctrl+Z, Ctrl+Y, Delete and Backspace work on the text instead.
 
 ## Editor
 
-The window has a top bar (project name and save state, undo and redo, the REF-1 scenario switch, and the Projeto and Diagnóstico menus), the component palette, the schematic, the results panel (Resultados, Problemas, Notas) and the properties panel.
+The window has a top bar (project name and save state, undo and redo, the REF-1 scenario switch, the Simulação button, and the Projeto and Diagnóstico menus), the component palette, the schematic, the results panel (Resultados, Problemas, Notas) or the Simulação screen, and the properties panel.
 
 - Drag a palette tile to the schematic, or click it to place the component in the middle of the view. Connect pins by dragging from one pin to another.
 - Select a component to edit its values. Type a value with its unit (`4,7 kΩ`, `100 nF`); Enter applies it and Esc puts back the current value. The core parses, checks and formats every value; the web shows only the core's display strings.
