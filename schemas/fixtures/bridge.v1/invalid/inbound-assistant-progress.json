@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "assistantProgress",
+  "id": "web-inbound-assistant-progress",
+  "payload": {
+    "requestId": 3,
+    "mode": "idea",
+    "state": "running"
+  }
+}

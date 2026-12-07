@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "requestAssistantStatus",
+  "payload": {
+    "key": "x"
+  },
+  "id": "web-request-assistant-status-with-field"
+}

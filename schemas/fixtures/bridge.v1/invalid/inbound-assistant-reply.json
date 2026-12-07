@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "type": "assistantReply",
+  "id": "web-inbound-assistant-reply",
+  "payload": {
+    "requestId": 3,
+    "mode": "question",
+    "segments": [
+      {
+        "text": "Cada ramo leva "
+      },
+      {
+        "text": "19,87 mA",
+        "verified": true,
+        "resultId": "R1.I"
+      },
+      {
+        "text": " e o LED aguenta "
+      },
+      {
+        "text": "35 mA",
+        "verified": false
+      },
+      {
+        "text": "."
+      }
+    ],
+    "proposal": {
+      "proposalId": 4,
+      "kind": "change",
+      "summary": "Aumentar o resistor reduz a corrente do ramo.",
+      "assumptions": [],
+      "items": [
+        {
+          "label": "R1 · resistência",
+          "detail": "Reduz a corrente do ramo.",
+          "from": "150 Ω",
+          "to": "180 Ω"
+        }
+      ]
+    }
+  }
+}

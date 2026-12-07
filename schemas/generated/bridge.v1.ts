@@ -27,6 +27,11 @@ export type BridgeMessage =
   | ReportUiErrorCommand
   | RequestSimulationCommand
   | CancelSimulationCommand
+  | RequestAssistantStatusCommand
+  | SetAssistantSettingsCommand
+  | AskAssistantCommand
+  | CancelAssistantCommand
+  | DecideProposalCommand
   | PongEvent
   | CoreErrorEvent
   | StateChangedEvent
@@ -35,7 +40,11 @@ export type BridgeMessage =
   | SolveStatusEvent
   | DiagnosticsSummaryEvent
   | SimulationProgressEvent
-  | SimulationResultEvent;
+  | SimulationResultEvent
+  | AssistantStatusEvent
+  | AssistantProgressEvent
+  | AssistantReplyEvent
+  | ProposalUpdatedEvent;
 export type MessageId = string;
 export type ComponentType =
   | 'resistor'
@@ -61,6 +70,11 @@ export type EntityId = string;
  */
 export type SimulationAnalysis = 'op' | 'dc' | 'ac' | 'tran';
 /**
+ * idea: turn an idea into a circuit proposal. question: explain the open project and maybe propose value changes.
+ */
+export type AssistantMode = 'idea' | 'question';
+export type ProposalId = number;
+/**
  * Core state revision. Results for an older revision are stale.
  */
 export type Revision = number;
@@ -69,6 +83,7 @@ export type Rotation = 0 | 90 | 180 | 270;
  * Number of a simulation request, counted by the core. Progress and results name it.
  */
 export type SimulationId = number;
+export type AssistantRequestId = number;
 
 /**
  * Command. Health check; the core answers with pong.
@@ -377,6 +392,69 @@ export interface CancelSimulationCommand {
   payload: {};
 }
 /**
+ * Command. Asks for the assistant status: whether a key is set (never the key), the model and the models offered. Reply: assistantStatus.
+ */
+export interface RequestAssistantStatusCommand {
+  v: 1;
+  type: 'requestAssistantStatus';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Saves the xAI key (protected by Windows DPAPI in the core, never sent back), removes it, or picks the model. Reply: assistantStatus.
+ */
+export interface SetAssistantSettingsCommand {
+  v: 1;
+  type: 'setAssistantSettings';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    /**
+     * The key as typed in Configurações. The core stores it protected and never returns it.
+     */
+    key?: string;
+    clearKey?: true;
+    model?: string;
+  };
+}
+/**
+ * Command. Sends an idea or a question to Grok in the background. Reply: assistantProgress (scheduled, or unavailable with a pt-BR status). Later: assistantProgress and assistantReply.
+ */
+export interface AskAssistantCommand {
+  v: 1;
+  type: 'askAssistant';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    mode: AssistantMode;
+    text: string;
+  };
+}
+/**
+ * Command. Stops the assistant request in progress. The project is not changed. Reply: assistantProgress (cancelled).
+ */
+export interface CancelAssistantCommand {
+  v: 1;
+  type: 'cancelAssistant';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Accepts or rejects a proposal, all or nothing. Accepting a change applies it as one undo step with history source grok, then the engine recalculates (reply statePatch); accepting a circuit opens it as a new project (reply stateChanged). Rejecting changes nothing. Also: proposalUpdated.
+ */
+export interface DecideProposalCommand {
+  v: 1;
+  type: 'decideProposal';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    proposalId: ProposalId;
+    decision: 'accept' | 'reject';
+  };
+}
+/**
  * Event. Reply to ping with the core and contract versions.
  */
 export interface PongEvent {
@@ -439,6 +517,20 @@ export interface DocumentView {
    * The autosave interval as shown, such as "2 min".
    */
   autosave: string;
+  /**
+   * The newest project history entries, newest first (R6). Sent with the document.
+   *
+   * @maxItems 50
+   */
+  history?: HistoryEntryView[];
+}
+/**
+ * One entry of the project history, newest first. source grok marks a change the user accepted from the assistant.
+ */
+export interface HistoryEntryView {
+  at: string;
+  source: 'user' | 'grok';
+  change: string;
 }
 /**
  * Hours per day of load use and peak-sun hours per panel, as display strings.
@@ -731,4 +823,166 @@ export interface SimulationValue {
   label: string;
   source: 'engine' | 'ngspice';
   display: string;
+}
+/**
+ * Event. Whether the assistant can be used, where its key comes from (never the key itself, BRG-6), the model and the models offered, and a pt-BR status line.
+ */
+export interface AssistantStatusEvent {
+  v: 1;
+  type: 'assistantStatus';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    available: boolean;
+    keySource: 'none' | 'stored' | 'environment';
+    model: string;
+    /**
+     * @minItems 1
+     * @maxItems 10
+     */
+    models:
+      | [AssistantModel]
+      | [AssistantModel, AssistantModel]
+      | [AssistantModel, AssistantModel, AssistantModel]
+      | [AssistantModel, AssistantModel, AssistantModel, AssistantModel]
+      | [AssistantModel, AssistantModel, AssistantModel, AssistantModel, AssistantModel]
+      | [AssistantModel, AssistantModel, AssistantModel, AssistantModel, AssistantModel, AssistantModel]
+      | [AssistantModel, AssistantModel, AssistantModel, AssistantModel, AssistantModel, AssistantModel, AssistantModel]
+      | [
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel
+        ]
+      | [
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel
+        ]
+      | [
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel,
+          AssistantModel
+        ];
+    message: string;
+  };
+}
+export interface AssistantModel {
+  id: string;
+  label: string;
+}
+/**
+ * Event. State of an assistant request, with a pt-BR message for unavailable, failed and cancelled. Design, calculation and simulation never wait for it.
+ */
+export interface AssistantProgressEvent {
+  v: 1;
+  type: 'assistantProgress';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    requestId: AssistantRequestId;
+    mode: AssistantMode;
+    state: 'scheduled' | 'running' | 'done' | 'cancelled' | 'failed' | 'unavailable';
+    message?: string;
+  };
+}
+/**
+ * Event. Grok's answer: the text in segments with every number checked against the engine, and a proposal to accept or reject, or the pt-BR reasons a proposal was refused after the one automatic retry.
+ */
+export interface AssistantReplyEvent {
+  v: 1;
+  type: 'assistantReply';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    requestId: AssistantRequestId;
+    mode: AssistantMode;
+    /**
+     * @maxItems 2000
+     */
+    segments: AssistantSegment[];
+    proposal?: ProposalView;
+    rejection?: {
+      /**
+       * @minItems 1
+       * @maxItems 50
+       */
+      reasons: [string, ...string[]];
+    };
+  };
+}
+/**
+ * A piece of reply text. verified is absent for plain text, true for a number that matches an engine result within 0.5% (resultId names it) and false for one that matches none, shown as "não verificado".
+ */
+export interface AssistantSegment {
+  text: string;
+  verified?: boolean;
+  resultId?: string;
+}
+/**
+ * A proposal waiting for the user. Its values are not verified until accepted and recalculated by the engine (D5).
+ */
+export interface ProposalView {
+  proposalId: ProposalId;
+  kind: 'circuit' | 'change';
+  summary: string;
+  /**
+   * @maxItems 10
+   */
+  assumptions:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  /**
+   * @maxItems 300
+   */
+  items: ProposalItem[];
+}
+/**
+ * One row of a proposal card, as pt-BR display text: a part of a circuit proposal, or a value change with from and to.
+ */
+export interface ProposalItem {
+  label: string;
+  detail?: string;
+  from?: string;
+  to?: string;
+}
+/**
+ * Event. A proposal was accepted, rejected, or can no longer apply (stale) because the project changed.
+ */
+export interface ProposalUpdatedEvent {
+  v: 1;
+  type: 'proposalUpdated';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    proposalId: ProposalId;
+    status: 'accepted' | 'rejected' | 'stale';
+    message?: string;
+  };
 }

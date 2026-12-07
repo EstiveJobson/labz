@@ -37,6 +37,15 @@ import type {
   CancelSimulationCommand,
   SimulationProgressEvent,
   SimulationResultEvent,
+  RequestAssistantStatusCommand,
+  SetAssistantSettingsCommand,
+  AskAssistantCommand,
+  CancelAssistantCommand,
+  DecideProposalCommand,
+  AssistantStatusEvent,
+  AssistantProgressEvent,
+  AssistantReplyEvent,
+  ProposalUpdatedEvent,
 } from '../../../schemas/generated/bridge.v1';
 
 const schemasDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'schemas');
@@ -732,6 +741,130 @@ const typedValid = {
       ]
     }
   } satisfies SimulationResultEvent,
+  'request-assistant-status.json': {
+    "v": 1,
+    "type": "requestAssistantStatus",
+    "id": "web-50",
+    "payload": {}
+  } satisfies RequestAssistantStatusCommand,
+  'set-assistant-settings.json': {
+    "v": 1,
+    "type": "setAssistantSettings",
+    "id": "web-51",
+    "payload": {
+      "model": "grok-4.7"
+    }
+  } satisfies SetAssistantSettingsCommand,
+  'ask-assistant.json': {
+    "v": 1,
+    "type": "askAssistant",
+    "id": "web-52",
+    "payload": {
+      "mode": "question",
+      "text": "Por que o resistor esquenta?"
+    }
+  } satisfies AskAssistantCommand,
+  'cancel-assistant.json': {
+    "v": 1,
+    "type": "cancelAssistant",
+    "id": "web-53",
+    "payload": {}
+  } satisfies CancelAssistantCommand,
+  'decide-proposal.json': {
+    "v": 1,
+    "type": "decideProposal",
+    "id": "web-54",
+    "payload": {
+      "proposalId": 4,
+      "decision": "accept"
+    }
+  } satisfies DecideProposalCommand,
+  'assistant-status.json': {
+    "v": 1,
+    "type": "assistantStatus",
+    "id": "core-60",
+    "replyTo": "web-50",
+    "payload": {
+      "available": true,
+      "keySource": "stored",
+      "model": "grok-4.3",
+      "models": [
+        {
+          "id": "grok-4.3",
+          "label": "Grok 4.3 (padrão)"
+        },
+        {
+          "id": "grok-4.7",
+          "label": "Grok 4.7 (casos complexos)"
+        }
+      ],
+      "message": "Assistente pronto. Chave salva nesta conta do Windows."
+    }
+  } satisfies AssistantStatusEvent,
+  'assistant-progress.json': {
+    "v": 1,
+    "type": "assistantProgress",
+    "id": "core-a1",
+    "payload": {
+      "requestId": 3,
+      "mode": "question",
+      "state": "failed",
+      "message": "Assistente indisponível: sem conexão com a internet. Desenho, cálculo e simulação continuam funcionando."
+    }
+  } satisfies AssistantProgressEvent,
+  'assistant-reply.json': {
+    "v": 1,
+    "type": "assistantReply",
+    "id": "core-a2",
+    "payload": {
+      "requestId": 3,
+      "mode": "question",
+      "segments": [
+        {
+          "text": "Cada ramo leva "
+        },
+        {
+          "text": "19,87 mA",
+          "verified": true,
+          "resultId": "R1.I"
+        },
+        {
+          "text": " e o LED aguenta "
+        },
+        {
+          "text": "35 mA",
+          "verified": false
+        },
+        {
+          "text": "."
+        }
+      ],
+      "proposal": {
+        "proposalId": 4,
+        "kind": "change",
+        "summary": "Aumentar o resistor reduz a corrente do ramo.",
+        "assumptions": [],
+        "items": [
+          {
+            "label": "R1 · resistência",
+            "detail": "Reduz a corrente do ramo.",
+            "from": "150 Ω",
+            "to": "180 Ω"
+          }
+        ]
+      }
+    }
+  } satisfies AssistantReplyEvent,
+  'proposal-updated.json': {
+    "v": 1,
+    "type": "proposalUpdated",
+    "id": "core-61",
+    "replyTo": "web-54",
+    "payload": {
+      "proposalId": 4,
+      "status": "accepted"
+    }
+  } satisfies ProposalUpdatedEvent,
 } satisfies Record<string, BridgeMessage>;
 
 interface Expectation {

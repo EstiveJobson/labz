@@ -38,6 +38,11 @@ public static class BridgeContract
         MessageTypes.ReportUiError,
         MessageTypes.RequestSimulation,
         MessageTypes.CancelSimulation,
+        MessageTypes.RequestAssistantStatus,
+        MessageTypes.SetAssistantSettings,
+        MessageTypes.AskAssistant,
+        MessageTypes.CancelAssistant,
+        MessageTypes.DecideProposal,
     ];
 
     /// <summary>Message types the core sends to the web UI.</summary>
@@ -52,6 +57,10 @@ public static class BridgeContract
         MessageTypes.DiagnosticsSummary,
         MessageTypes.SimulationProgress,
         MessageTypes.SimulationResult,
+        MessageTypes.AssistantStatus,
+        MessageTypes.AssistantProgress,
+        MessageTypes.AssistantReply,
+        MessageTypes.ProposalUpdated,
     ];
 
     /// <summary>Every message type in the contract.</summary>
@@ -98,6 +107,17 @@ public static class MessageTypes
     public const string CancelSimulation = "cancelSimulation";
     public const string SimulationProgress = "simulationProgress";
     public const string SimulationResult = "simulationResult";
+
+    // Assistant (R6).
+    public const string RequestAssistantStatus = "requestAssistantStatus";
+    public const string SetAssistantSettings = "setAssistantSettings";
+    public const string AskAssistant = "askAssistant";
+    public const string CancelAssistant = "cancelAssistant";
+    public const string DecideProposal = "decideProposal";
+    public const string AssistantStatus = "assistantStatus";
+    public const string AssistantProgress = "assistantProgress";
+    public const string AssistantReply = "assistantReply";
+    public const string ProposalUpdated = "proposalUpdated";
 
     // Editor events (R3).
     public const string StateChanged = "stateChanged";

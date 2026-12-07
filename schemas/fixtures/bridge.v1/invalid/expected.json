@@ -244,5 +244,59 @@
     "replyTo": "web-inbound-simulation-result",
     "failsSchema": false,
     "message": "O núcleo só aceita comandos. \"simulationResult\" é um evento."
+  },
+  "request-assistant-status-with-field.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-request-assistant-status-with-field",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "set-assistant-settings-empty.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-set-assistant-settings-empty",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "ask-assistant-empty-text.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-ask-assistant-empty-text",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "cancel-assistant-with-field.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-cancel-assistant-with-field",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "decide-proposal-unknown-decision.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-decide-proposal-unknown-decision",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "inbound-assistant-status.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-assistant-status",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"assistantStatus\" é um evento."
+  },
+  "inbound-assistant-progress.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-assistant-progress",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"assistantProgress\" é um evento."
+  },
+  "inbound-assistant-reply.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-assistant-reply",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"assistantReply\" é um evento."
+  },
+  "inbound-proposal-updated.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-proposal-updated",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"proposalUpdated\" é um evento."
   }
 }

@@ -1,8 +1,12 @@
 import type {
+  AssistantProgressEvent,
+  AssistantReplyEvent,
+  AssistantStatusEvent,
   BridgeMessage,
   CoreErrorEvent,
   DiagnosticsSummaryEvent,
   PongEvent,
+  ProposalUpdatedEvent,
   SimulationProgressEvent,
   SimulationResultEvent,
   SolveResultEvent,
@@ -35,7 +39,11 @@ export type CoreEvent =
   | SolveStatusEvent
   | DiagnosticsSummaryEvent
   | SimulationProgressEvent
-  | SimulationResultEvent;
+  | SimulationResultEvent
+  | AssistantStatusEvent
+  | AssistantProgressEvent
+  | AssistantReplyEvent
+  | ProposalUpdatedEvent;
 
 /** Every command the web sends. */
 export type Command = Exclude<BridgeMessage, CoreEvent>;
@@ -52,13 +60,17 @@ const eventTypes: ReadonlySet<string> = new Set<CoreEvent['type']>([
   'diagnosticsSummary',
   'simulationProgress',
   'simulationResult',
+  'assistantStatus',
+  'assistantProgress',
+  'assistantReply',
+  'proposalUpdated',
 ]);
 
 /**
  * Commands that may open a host dialog (file pickers, "discard changes?"), so they wait for the
  * person instead of timing out.
  */
-const waitsForPerson: ReadonlySet<CommandType> = new Set<CommandType>(['newProject', 'openProject', 'saveProject', 'generateTestSchematic']);
+const waitsForPerson: ReadonlySet<CommandType> = new Set<CommandType>(['newProject', 'openProject', 'saveProject', 'generateTestSchematic', 'decideProposal']);
 
 interface Pending {
   resolve: (event: CoreEvent) => void;

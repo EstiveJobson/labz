@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "proposalUpdated",
+  "id": "web-inbound-proposal-updated",
+  "payload": {
+    "proposalId": 4,
+    "status": "rejected"
+  }
+}
