@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Labz.Core;
+using Labz.Core.Logging;
 using Labz.Core.Modules;
 using Labz.Core.Project;
 using Labz.Core.Units;
@@ -26,6 +27,7 @@ public sealed class BridgeDispatcher
     private readonly Func<CircuitModel, CancellationToken, ModuleCalculation> _calculate;
     private readonly IFileDialogs? _dialogs;
     private readonly AutosaveService? _autosave;
+    private readonly ILog _log;
     private long _nextId;
     private (CircuitEditor Editor, long Version)? _snapshot;
 
@@ -41,9 +43,10 @@ public sealed class BridgeDispatcher
         _faultInjection = options.FaultInjection;
         _dialogs = options.Dialogs;
         _autosave = options.Autosave;
+        _log = options.Log ?? NullLog.Instance;
         var module = new CircuitsModule();
         _calculate = options.Calculate ?? ((model, token) => module.Calculate(model, token));
-        Solver = options.Publish is null ? null : new SolveService(options.Publish, options.SolveDelay, _calculate);
+        Solver = options.Publish is null ? null : new SolveService(options.Publish, options.SolveDelay, _calculate, _log);
         if (_autosave is not null)
         {
             Session.AutosaveMinutes = _autosave.LoadMinutes();
@@ -86,19 +89,32 @@ public sealed class BridgeDispatcher
     {
         lock (_gate)
         {
-            var current = (Session.Editor, Session.Editor.Version);
-            if (_autosave is null || (!force && (_snapshot == current || !Session.Editor.IsDirty)))
-            {
-                return null;
-            }
+            return SnapshotLocked(force);
+        }
+    }
 
-            var path = _autosave.Snapshot(Session.Project, Session.FilePath);
-            if (path is not null)
-            {
-                _snapshot = current;
-            }
+    /// <summary>
+    /// After an unexpected failure anywhere in the app (PKG-3): logs it and writes a snapshot of the
+    /// project as it is now. Returns the snapshot path, or null if none could be written. Never throws.
+    /// It waits at most <paramref name="wait"/> for the core: the failure may have happened on the UI
+    /// thread while the core waits for that thread behind a file dialog.
+    /// </summary>
+    public string? RecordCrash(string code, Exception exception, TimeSpan? wait = null)
+    {
+        _log.Error(code, exception);
+        if (!_gate.TryEnter(wait ?? TimeSpan.FromSeconds(2)))
+        {
+            _log.Event("autosave.emergency.busy");
+            return null;
+        }
 
-            return path;
+        try
+        {
+            return EmergencySnapshotLocked();
+        }
+        finally
+        {
+            _gate.Exit();
         }
     }
 
@@ -119,7 +135,8 @@ public sealed class BridgeDispatcher
         {
             if (!BridgeReader.TryRead(text, out var command, out var rejection))
             {
-                return [Error(rejection!.ReplyTo, rejection.Code, rejection.Message)];
+                _log.Event("message.rejected." + rejection!.Code);
+                return [Error(rejection.ReplyTo, rejection.Code, rejection.Message)];
             }
 
             replyTo = command!.Id;
@@ -134,9 +151,45 @@ public sealed class BridgeDispatcher
         {
             return [Error(replyTo, ErrorCodes.InvalidAction, exception.Message)];
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            return [Error(replyTo, ErrorCodes.InvalidAction, Strings.ActionFailed)];
+            // An unexpected failure: keep a copy of the project before anything else can go wrong.
+            _log.Error("dispatcher.failed", exception);
+            var snapshot = EmergencySnapshotLocked();
+            return [Error(replyTo, ErrorCodes.InvalidAction, snapshot is null ? Strings.ActionFailed : Strings.ActionFailedSnapshot)];
+        }
+    }
+
+    private string? SnapshotLocked(bool force)
+    {
+        var current = (Session.Editor, Session.Editor.Version);
+        if (_autosave is null || (!force && (_snapshot == current || !Session.Editor.IsDirty)))
+        {
+            return null;
+        }
+
+        var path = _autosave.Snapshot(Session.Project, Session.FilePath);
+        if (path is null)
+        {
+            _log.Event("autosave.failed");
+            return null;
+        }
+
+        _snapshot = current;
+        _log.Event(force ? "autosave.emergency" : "autosave.saved");
+        return path;
+    }
+
+    private string? EmergencySnapshotLocked()
+    {
+        try
+        {
+            return SnapshotLocked(force: true);
+        }
+        catch (Exception exception)
+        {
+            _log.Error("autosave.emergency.failed", exception);
+            return null;
         }
     }
 
@@ -180,6 +233,7 @@ public sealed class BridgeDispatcher
                 }
 
                 Session.NewProject();
+                _log.Event("project.new");
                 return Full(command);
             case MessageTypes.OpenProject:
                 return Open(command, payload.TryGetProperty("example", out var example) ? example.GetString() : null);
@@ -230,6 +284,7 @@ public sealed class BridgeDispatcher
         if (example == Ref1Example)
         {
             Session.Load(LoadRef1(), null);
+            _log.Event("project.opened.example");
             return Full(command);
         }
 
@@ -247,16 +302,19 @@ public sealed class BridgeDispatcher
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
+            _log.Error("project.open.unreadable", exception);
             return [Error(command.Id, ErrorCodes.InvalidAction, Strings.OpenUnreadable(name))];
         }
 
         var loaded = ProjectLoader.Load(text);
         if (loaded.Document is null)
         {
+            _log.Event("project.open.refused." + loaded.Status.ToString().ToLowerInvariant());
             return [Error(command.Id, ErrorCodes.InvalidAction, Strings.OpenFailed(name, loaded.Error ?? string.Empty))];
         }
 
         Session.Load(loaded.Document, path);
+        _log.Event("project.opened");
         return Full(command);
     }
 
@@ -283,12 +341,14 @@ public sealed class BridgeDispatcher
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
+            _log.Error("project.save.failed", exception);
             Session.SaveFailed = true;
             var failed = BridgeJson.Write(MessageTypes.StatePatch, NextId(), null, Session.DocumentPatch());
             return [failed, Error(command.Id, ErrorCodes.InvalidAction, Strings.SaveFailed(Path.GetFileName(path)))];
         }
 
         Session.MarkSaved(path);
+        _log.Event("project.saved");
         return DocumentPatch(command);
     }
 

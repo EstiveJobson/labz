@@ -18,6 +18,8 @@ internal static class Strings
 
     public static string ActionFailed => Get(nameof(ActionFailed));
 
+    public static string ActionFailedSnapshot => Get(nameof(ActionFailedSnapshot));
+
     public static string UntitledProject => Get(nameof(UntitledProject));
 
     public static string StatusSaved => Get(nameof(StatusSaved));

@@ -51,6 +51,7 @@ public class HostWiringTests
             "Publish = _events.Publish",
             "Dialogs = new FileDialogs(this)",
             "Autosave = new AutosaveService(DataRoot)",
+            "Log = App.Log",
             "Task.Run(() => _dispatcher.AutosaveNow())",
             "AutosaveIntervalChanged +=",
             "_events.Attach(core.PostWebMessageAsString)",

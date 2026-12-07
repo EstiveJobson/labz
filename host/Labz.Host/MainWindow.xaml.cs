@@ -32,6 +32,7 @@ public partial class MainWindow : Window
             Publish = _events.Publish,
             Dialogs = new FileDialogs(this),
             Autosave = new AutosaveService(DataRoot),
+            Log = App.Log,
         });
         _relay = new MessageRelay(_dispatcher);
 
@@ -84,7 +85,11 @@ public partial class MainWindow : Window
                 NavigationPolicy.VirtualHost, webRoot, CoreWebView2HostResourceAccessKind.Deny);
             core.WebMessageReceived += OnWebMessageReceived;
             _events.Attach(core.PostWebMessageAsString);
-            core.ProcessFailed += (_, _) => ShowMessage(Strings.WebViewCrashed);
+            core.ProcessFailed += (_, args) =>
+            {
+                App.Log.Event("webview.process_failed." + args.ProcessFailedKind.ToString().ToLowerInvariant());
+                ShowMessage(Strings.WebViewCrashed);
+            };
             core.Navigate(NavigationPolicy.StartUri.AbsoluteUri);
         }
         catch (WebView2RuntimeNotFoundException)
@@ -93,7 +98,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            Trace.TraceError($"WebView2 start failed: {exception}");
+            App.Log.Error("webview.start.failed", exception);
             ShowMessage(Strings.WebViewFailed);
         }
     }
@@ -163,7 +168,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            Trace.TraceError($"Web message handling failed: {exception}");
+            App.Log.Error("webview.message.failed", exception);
         }
     }
 

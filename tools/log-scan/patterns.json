@@ -1,0 +1,11 @@
+{
+  "description": "What must never appear in a LABZ log file (PKG-2). Read by tools/log-scan/scan-logs.mjs and by the .NET log tests. Every pattern is matched without regard to letter case.",
+  "patterns": [
+    { "name": "xAI key", "regex": "\\bxai-[A-Za-z0-9]" },
+    { "name": "secret key (sk-)", "regex": "\\bsk-[A-Za-z0-9]" },
+    { "name": "bearer token", "regex": "\\bBearer\\s+[A-Za-z0-9]" },
+    { "name": "password", "regex": "password" },
+    { "name": "API key", "regex": "api[_-]?key" },
+    { "name": "user profile path", "regex": "\\b[A-Z]:[\\\\/]+(Users|Documents and Settings)[\\\\/]+" }
+  ]
+}

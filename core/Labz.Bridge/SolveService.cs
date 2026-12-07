@@ -1,3 +1,4 @@
+using Labz.Core.Logging;
 using Labz.Core.Modules;
 using Labz.Core.Project;
 using Labz.Modules.Circuits;
@@ -20,6 +21,7 @@ public sealed class SolveService
     private readonly Action<string> _publish;
     private readonly Func<CircuitModel, CancellationToken, ModuleCalculation> _calculate;
     private readonly TimeSpan _delay;
+    private readonly ILog _log;
     private readonly Lock _gate = new();
     private CancellationTokenSource? _current;
     private long _currentRevision;
@@ -28,8 +30,10 @@ public sealed class SolveService
     public SolveService(
         Action<string> publish,
         TimeSpan? delay = null,
-        Func<CircuitModel, CancellationToken, ModuleCalculation>? calculate = null)
+        Func<CircuitModel, CancellationToken, ModuleCalculation>? calculate = null,
+        ILog? log = null)
     {
+        _log = log ?? NullLog.Instance;
         _publish = publish ?? throw new ArgumentNullException(nameof(publish));
         _delay = delay ?? DefaultDelay;
         var module = new CircuitsModule();
@@ -127,8 +131,9 @@ public sealed class SolveService
         {
             // Superseded by a newer request, or cancelled; whoever cancelled has reported it.
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            _log.Error("solve.failed", exception);
             Publish(source, MessageTypes.SolveStatus, new SolveStatusPayload(revision, "failed"));
         }
     }

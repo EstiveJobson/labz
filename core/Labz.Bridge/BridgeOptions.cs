@@ -1,3 +1,4 @@
+using Labz.Core.Logging;
 using Labz.Core.Modules;
 using Labz.Modules.Circuits.Model;
 
@@ -35,6 +36,9 @@ public sealed class BridgeOptions
 
     /// <summary>Null means no autosave snapshots and no saved settings.</summary>
     public AutosaveService? Autosave { get; init; }
+
+    /// <summary>Where events and failures are recorded (PKG-2). Null keeps no log.</summary>
+    public ILog? Log { get; init; }
 
     // Tests stand in for a slow solve and for an unexpected exception.
     internal Func<CircuitModel, CancellationToken, ModuleCalculation>? Calculate { get; init; }

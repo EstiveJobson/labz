@@ -64,6 +64,9 @@
   <data name="ActionFailed" xml:space="preserve">
     <value>Não foi possível executar a ação.</value>
   </data>
+  <data name="ActionFailedSnapshot" xml:space="preserve">
+    <value>Ocorreu um erro inesperado e a ação não foi feita. Uma cópia do projeto foi guardada no histórico de autosave.</value>
+  </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Projeto sem nome</value>
   </data>

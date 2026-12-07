@@ -257,7 +257,7 @@ public sealed class ProjectFilesTests : IDisposable
         return JsonSerializer.Serialize(new { state.Components, state.Wires, state.Usage, state.Problems }, BridgeJson.Options);
     }
 
-    private sealed class FakeDialogs : IFileDialogs
+    internal sealed class FakeDialogs : IFileDialogs
     {
         public Queue<string> OpenPaths { get; } = new();
 
@@ -285,7 +285,7 @@ public sealed class ProjectFilesTests : IDisposable
     }
 
     /// <summary>A clock that moves one second each time it is read, so snapshot names differ.</summary>
-    private sealed class StepClock : TimeProvider
+    internal sealed class StepClock : TimeProvider
     {
         private DateTimeOffset _now = new(2026, 12, 6, 12, 0, 0, TimeSpan.Zero);
 
