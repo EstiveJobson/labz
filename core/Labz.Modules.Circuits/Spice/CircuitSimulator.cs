@@ -345,6 +345,48 @@ public sealed class CircuitSimulator : IModuleSimulator
         return Math.Pow(10, logF);
     }
 
+    /// <summary>
+    /// The pt-BR label of a single simulation value, by its result id: a node voltage, a component's
+    /// voltage or current, or one of the cutoff values of an AC sweep. Other ids are shown as they are.
+    /// </summary>
+    public static string ValueLabel(string resultId)
+    {
+        ArgumentNullException.ThrowIfNull(resultId);
+        const string Node = "node.";
+        const string Ac = "ac.";
+        if (resultId.StartsWith(Node, StringComparison.Ordinal) && resultId.EndsWith(".V", StringComparison.Ordinal) && resultId.Length > Node.Length + 2)
+        {
+            return Strings.SimNodeVoltage(resultId[Node.Length..^2]);
+        }
+
+        if (resultId.StartsWith(Ac, StringComparison.Ordinal))
+        {
+            var dot = resultId.LastIndexOf('.');
+            var net = dot > Ac.Length ? resultId[Ac.Length..dot] : string.Empty;
+            switch (resultId[(dot + 1)..])
+            {
+                case "fc" when net.Length > 0:
+                    return Strings.SimCutoff(net);
+                case "gainAtFc" when net.Length > 0:
+                    return Strings.SimGainAtCutoff(net);
+                case "phaseAtFc" when net.Length > 0:
+                    return Strings.SimPhaseAtCutoff(net);
+            }
+        }
+
+        if (resultId.EndsWith(".V", StringComparison.Ordinal) && resultId.Length > 2)
+        {
+            return Strings.SimComponentVoltage(resultId[..^2]);
+        }
+
+        if (resultId.EndsWith(".I", StringComparison.Ordinal) && resultId.Length > 2)
+        {
+            return Strings.SimCurrent(resultId[..^2]);
+        }
+
+        return resultId;
+    }
+
     private static string NodeId(string net) => Results.CircuitResults.NodeVoltageId(net);
 
     private static double? Scalar(SpiceRun run, string name) =>

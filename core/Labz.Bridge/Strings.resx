@@ -199,4 +199,25 @@
   <data name="DiagWorst" xml:space="preserve">
     <value>Pior quadro</value>
   </data>
+  <data name="SimAxisWithUnit" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="SimAxisVoltage" xml:space="preserve">
+    <value>Tensão</value>
+  </data>
+  <data name="SimAxisCurrent" xml:space="preserve">
+    <value>Corrente</value>
+  </data>
+  <data name="SimAxisGain" xml:space="preserve">
+    <value>Ganho</value>
+  </data>
+  <data name="SimAxisPhase" xml:space="preserve">
+    <value>Fase</value>
+  </data>
+  <data name="SimAxisValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="SimNothingToCancel" xml:space="preserve">
+    <value>Nenhuma simulação em andamento para cancelar.</value>
+  </data>
 </root>

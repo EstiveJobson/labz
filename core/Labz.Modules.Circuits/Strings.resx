@@ -337,6 +337,9 @@
   <data name="SimCurrent" xml:space="preserve">
     <value>I({0})</value>
   </data>
+  <data name="SimComponentVoltage" xml:space="preserve">
+    <value>V em {0}</value>
+  </data>
   <data name="SimGain" xml:space="preserve">
     <value>Ganho de V({0})</value>
   </data>

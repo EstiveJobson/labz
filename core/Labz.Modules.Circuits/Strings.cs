@@ -144,6 +144,8 @@ internal static class Strings
 
     public static string SimCurrent(string id) => Format(nameof(SimCurrent), id);
 
+    public static string SimComponentVoltage(string id) => Format(nameof(SimComponentVoltage), id);
+
     public static string SimGain(string net) => Format(nameof(SimGain), net);
 
     public static string SimPhase(string net) => Format(nameof(SimPhase), net);

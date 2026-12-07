@@ -8,6 +8,9 @@ using Labz.Core.Units;
 using Labz.Modules.Circuits;
 using Labz.Modules.Circuits.Editing;
 using Labz.Modules.Circuits.Model;
+using Labz.Modules.Circuits.Project;
+using Labz.Modules.Circuits.Spice;
+using Labz.Spice;
 
 namespace Labz.Bridge;
 
@@ -25,10 +28,12 @@ public sealed class BridgeDispatcher
     private readonly Lock _gate = new();
     private readonly Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? _faultInjection;
     private readonly Func<CircuitModel, CancellationToken, ModuleCalculation> _calculate;
+    private readonly SimulationService.Simulate _simulate;
     private readonly IFileDialogs? _dialogs;
     private readonly AutosaveService? _autosave;
     private readonly ILog _log;
     private long _nextId;
+    private long _nextSimulationId;
     private (CircuitEditor Editor, long Version)? _snapshot;
 
     public BridgeDispatcher(BridgeSession? session = null)
@@ -47,6 +52,17 @@ public sealed class BridgeDispatcher
         var module = new CircuitsModule();
         _calculate = options.Calculate ?? ((model, token) => module.Calculate(model, token));
         Solver = options.Publish is null ? null : new SolveService(options.Publish, options.SolveDelay, _calculate, _log);
+        if (options.Simulate is { } simulate)
+        {
+            _simulate = simulate;
+        }
+        else
+        {
+            var simulator = new CircuitSimulator(options.NgspicePath is null ? null : new NgspiceSession(options.NgspicePath));
+            _simulate = simulator.Simulate;
+        }
+
+        Simulator = options.Publish is null ? null : new SimulationService(options.Publish, _simulate, _calculate, _log);
         if (_autosave is not null)
         {
             Session.AutosaveMinutes = _autosave.LoadMinutes();
@@ -60,6 +76,9 @@ public sealed class BridgeDispatcher
 
     /// <summary>The background solver, or null when there is no publisher to send results through.</summary>
     public SolveService? Solver { get; }
+
+    /// <summary>The background simulator, or null when there is no publisher to send results through.</summary>
+    public SimulationService? Simulator { get; }
 
     /// <summary>Handles one message from the web UI. Safe to call from any thread.</summary>
     public IReadOnlyList<string> Handle(string? text)
@@ -260,6 +279,10 @@ public sealed class BridgeDispatcher
             case MessageTypes.CancelSolve:
                 var cancelled = Solver?.Cancel() ?? Session.Revision;
                 return [BridgeJson.Write(MessageTypes.SolveStatus, NextId(), command.Id, new SolveStatusPayload(cancelled, "cancelled"))];
+            case MessageTypes.RequestSimulation:
+                return RequestSimulation(command, payload);
+            case MessageTypes.CancelSimulation:
+                return CancelSimulation(command);
             case MessageTypes.SummarizeDiagnostics:
                 var samples = payload.GetProperty("samplesMs").EnumerateArray().Select(sample => sample.GetDouble()).ToList();
                 var summary = DiagnosticsSummary.Summarize(Text(payload, "kind"), samples);
@@ -272,6 +295,54 @@ public sealed class BridgeDispatcher
             default:
                 return [Error(command.Id, ErrorCodes.InvalidAction, Strings.ActionFailed)];
         }
+    }
+
+    /// <summary>
+    /// Checks the settings first, so a bad one is refused with invalid_action and nothing starts (G8);
+    /// then simulates a copy of the circuit in the background and replies with scheduled.
+    /// </summary>
+    private IReadOnlyList<string> RequestSimulation(BridgeCommand command, JsonElement payload)
+    {
+        var analysis = SimulationProjector.ParseAnalysis(Text(payload, "analysis"));
+        var settings = payload.GetProperty("settings").EnumerateObject()
+            .ToDictionary(setting => setting.Name, setting => setting.Value.GetString() ?? string.Empty, StringComparer.Ordinal);
+        var request = new SimulationRequest(analysis, settings);
+        var mapped = CircuitProjectMapper.Map(SolveSnapshot());
+        if (mapped.Model is null)
+        {
+            throw new EditException(Strings.ActionFailed);
+        }
+
+        var (parsed, problems) = SimulationSettings.Parse(request, mapped.Model);
+        if (parsed is null)
+        {
+            throw new EditException(problems[0]);
+        }
+
+        var simulationId = ++_nextSimulationId;
+        var revision = Session.Revision;
+        if (Simulator is null)
+        {
+            var result = SimulationService.SimulateNow(simulationId, revision, mapped.Model, request, _simulate, _calculate, null, CancellationToken.None);
+            var final = new SimulationProgressPayload(simulationId, revision, result.Analysis, result.Status);
+            return [.. SimulationService.Split(result, NextId, command.Id), BridgeJson.Write(MessageTypes.SimulationProgress, NextId(), command.Id, final)];
+        }
+
+        Simulator.Schedule(simulationId, revision, mapped.Model, request);
+        var scheduled = new SimulationProgressPayload(simulationId, revision, SimulationProjector.AnalysisName(analysis), "scheduled");
+        return [BridgeJson.Write(MessageTypes.SimulationProgress, NextId(), command.Id, scheduled)];
+    }
+
+    /// <summary>Stops the simulation in flight. The project is not touched, so its revision stays (SIM-7).</summary>
+    private IReadOnlyList<string> CancelSimulation(BridgeCommand command)
+    {
+        var cancelled = Simulator?.Cancel();
+        if (cancelled is null)
+        {
+            throw new EditException(Strings.SimNothingToCancel);
+        }
+
+        return [BridgeJson.Write(MessageTypes.SimulationProgress, NextId(), command.Id, cancelled)];
     }
 
     private IReadOnlyList<string> Open(BridgeCommand command, string? example)

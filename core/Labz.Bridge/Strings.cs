@@ -78,6 +78,20 @@ internal static class Strings
 
     public static string HintIdle(string battery) => Format(nameof(HintIdle), battery);
 
+    public static string SimAxisWithUnit(string label, string unit) => Format(nameof(SimAxisWithUnit), label, unit);
+
+    public static string SimAxisVoltage => Get(nameof(SimAxisVoltage));
+
+    public static string SimAxisCurrent => Get(nameof(SimAxisCurrent));
+
+    public static string SimAxisGain => Get(nameof(SimAxisGain));
+
+    public static string SimAxisPhase => Get(nameof(SimAxisPhase));
+
+    public static string SimAxisValue => Get(nameof(SimAxisValue));
+
+    public static string SimNothingToCancel => Get(nameof(SimNothingToCancel));
+
     public static string DiagSamples => Get(nameof(DiagSamples));
 
     public static string DiagAverage => Get(nameof(DiagAverage));
