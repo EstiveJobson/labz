@@ -144,6 +144,7 @@ export const ptBR = {
   simNgspice: 'ngspice',
   simValues: 'Valores',
   simCurves: 'Curvas',
+  simToggleCurve: 'Clique para mostrar ou esconder a curva.',
   simNoResult: 'Escolha a análise e clique em Simular. O ngspice roda em segundo plano e não altera o projeto.',
   simNoSources: 'O circuito não tem fonte de tensão.',
   simNoNets: 'O circuito não tem nós.',

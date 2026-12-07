@@ -5,7 +5,7 @@ import { EditorStore, type EditorState, type SimulationProgress, type Simulation
 import { ptBR } from '../i18n/pt-BR';
 import { WarningIcon } from '../ui/icons';
 import { Plot } from './Plot';
-import { plotGroups, seriesColor } from './plotOptions';
+import { plotGroups, seriesColor, type PlotGroup } from './plotOptions';
 
 /** The texts typed for each analysis. The core parses them; the web never reads a number from them. */
 export interface SimulationForm {
@@ -125,12 +125,20 @@ export function SimulationView({
             </button>
           )}
           <ProgressIndicator progress={progress} />
+          {result && (
+            <button type="button" className="text-button" aria-expanded={showLog} onClick={onToggleLog}>
+              {showLog ? ptBR.simHideLog : ptBR.simShowLog}
+            </button>
+          )}
         </div>
       </div>
       {result ? (
-        <SimulationBody result={result} stale={!EditorStore.simulationCurrent(state)} showLog={showLog} onToggleLog={onToggleLog} />
+        <SimulationBody result={result} stale={!EditorStore.simulationCurrent(state)} showLog={showLog} />
       ) : (
-        <p className="sim-empty hint">{ptBR.simNoResult}</p>
+        <div className="sim-empty">
+          <p className="hint">{ptBR.simNoResult}</p>
+          <p className="hint">{ptBR.simSettingsHint}</p>
+        </div>
       )}
     </section>
   );
@@ -138,7 +146,7 @@ export function SimulationView({
 
 function Settings({ form, sources, nets, onForm }: { form: SimulationForm; sources: readonly string[]; nets: readonly string[]; onForm: (form: SimulationForm) => void }) {
   if (form.analysis === 'op') {
-    return <p className="hint sim-hint">{ptBR.simSettingsHint}</p>;
+    return null;
   }
 
   if (form.analysis === 'tran') {
@@ -147,7 +155,6 @@ function Settings({ form, sources, nets, onForm }: { form: SimulationForm; sourc
       <div className="sim-settings">
         <TextSetting label={ptBR.simStep} value={form.tran.step} onChange={set('step')} />
         <TextSetting label={ptBR.simStop} value={form.tran.stop} onChange={set('stop')} />
-        <p className="hint sim-hint">{ptBR.simSettingsHint}</p>
       </div>
     );
   }
@@ -160,7 +167,6 @@ function Settings({ form, sources, nets, onForm }: { form: SimulationForm; sourc
         <TextSetting label={ptBR.simStart} value={form.dc.start} onChange={set('start')} />
         <TextSetting label={ptBR.simStop} value={form.dc.stop} onChange={set('stop')} />
         <TextSetting label={ptBR.simStep} value={form.dc.step} onChange={set('step')} />
-        <p className="hint sim-hint">{ptBR.simSettingsHint}</p>
       </div>
     );
   }
@@ -173,7 +179,6 @@ function Settings({ form, sources, nets, onForm }: { form: SimulationForm; sourc
       <TextSetting label={ptBR.simFStart} value={form.ac.fStart} onChange={set('fStart')} />
       <TextSetting label={ptBR.simFStop} value={form.ac.fStop} onChange={set('fStop')} />
       <TextSetting label={ptBR.simPointsPerDecade} value={form.ac.pointsPerDecade} onChange={set('pointsPerDecade')} />
-      <p className="hint sim-hint">{ptBR.simSettingsHint}</p>
     </div>
   );
 }
@@ -182,7 +187,7 @@ function TextSetting({ label, value, onChange }: { label: string; value: string;
   return (
     <label className="field sim-field">
       {label}
-      <input className="mono" value={value} spellCheck={false} onChange={(event) => onChange(event.target.value)} />
+      <input className="mono" value={value} title={ptBR.simSettingsHint} spellCheck={false} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }
@@ -261,36 +266,67 @@ const SimulationBody = memo(function SimulationBody({
   result,
   stale,
   showLog,
-  onToggleLog,
 }: {
   result: SimulationResult;
   stale: boolean;
   showLog: boolean;
-  onToggleLog: () => void;
 }) {
   const groups = useMemo(() => plotGroups(result), [result]);
   const failed = result.status !== 'done' && result.status !== 'cancelled';
+  const side = stale || (failed && result.message !== undefined) || result.problems.length > 0 || result.values.length > 0 || showLog;
 
   return (
     <div className="sim-body">
       {groups.length > 0 && (
         <div className="sim-plots">
           {groups.map((group) => (
-            <figure key={group.axis.id} className="sim-plot">
-              <Plot result={result} group={group} label={group.axis.label} />
-              <figcaption className="sim-legend" aria-label={ptBR.simCurves}>
-                {group.series.map((series, index) => (
-                  <span key={series.id} className="sim-legend-item">
-                    <span className="sim-swatch" style={{ background: seriesColor(index) }} aria-hidden="true" />
-                    {series.label}
-                  </span>
-                ))}
-              </figcaption>
-            </figure>
+            <PlotFigure key={group.axis.id} result={result} group={group} />
           ))}
         </div>
       )}
-      <div className={groups.length > 0 ? 'sim-side' : 'sim-side sim-side-wide'}>
+      {side && <SimulationSide result={result} stale={stale} failed={failed} showLog={showLog} wide={groups.length === 0} />}
+    </div>
+  );
+});
+
+/** A plot and its legend. Clicking a curve in the legend hides or shows it; that is view state only. */
+function PlotFigure({ result, group }: { result: SimulationResult; group: PlotGroup }) {
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
+  const toggle = (id: string) =>
+    setHidden((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) {
+        next.add(id);
+      }
+      return next;
+    });
+
+  return (
+    <figure className="sim-plot">
+      <Plot result={result} group={group} hidden={hidden} label={group.axis.label} />
+      <figcaption className="sim-legend" aria-label={ptBR.simCurves}>
+        {group.series.map((series, index) => (
+          <button
+            key={series.id}
+            type="button"
+            className="sim-legend-item"
+            aria-pressed={!hidden.has(series.id)}
+            title={ptBR.simToggleCurve}
+            onClick={() => toggle(series.id)}
+          >
+            <span className="sim-swatch" style={{ background: seriesColor(index) }} aria-hidden="true" />
+            {series.label}
+          </button>
+        ))}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Out-of-date mark, the error, notes, single values with their source, and the raw log. */
+function SimulationSide({ result, stale, failed, showLog, wide }: { result: SimulationResult; stale: boolean; failed: boolean; showLog: boolean; wide: boolean }) {
+  return (
+      <div className={wide ? 'sim-side sim-side-wide' : 'sim-side'}>
         {stale && (
           <p className="sim-stale" title={ptBR.simStaleHint}>
             <WarningIcon />
@@ -325,18 +361,14 @@ const SimulationBody = memo(function SimulationBody({
             </tbody>
           </table>
         )}
-        <button type="button" className="text-button sim-log-toggle" aria-expanded={showLog} onClick={onToggleLog}>
-          {showLog ? ptBR.simHideLog : ptBR.simShowLog}
-        </button>
         {showLog && (
           <pre className="sim-log mono" aria-label={ptBR.simLog}>
             {result.log.length === 0 ? ptBR.simEmptyLog : result.log.join('\n')}
           </pre>
         )}
       </div>
-    </div>
   );
-});
+}
 
 /** The settings of the chosen analysis, as typed. Empty fields are left out, so the core names what is missing. */
 export function settingsFor(form: SimulationForm, sources: readonly string[], nets: readonly string[]): Record<string, string> {

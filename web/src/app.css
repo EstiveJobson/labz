@@ -1388,7 +1388,7 @@ input:focus-visible,
 }
 
 .simulation {
-  flex: 0 0 55%;
+  flex: 0 0 62%;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -1401,8 +1401,8 @@ input:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--lz-space-3);
-  padding: 10px 12px;
+  gap: var(--lz-space-2) var(--lz-space-3);
+  padding: 8px 12px;
   border-bottom: 1px solid var(--lz-color-hairline-subtle);
 }
 
@@ -1414,8 +1414,9 @@ input:focus-visible,
 }
 
 .sim-field {
-  width: 132px;
-  font-size: 11.5px;
+  width: 112px;
+  gap: 4px;
+  font-size: 11px;
 }
 
 .sim-field input,
@@ -1434,12 +1435,6 @@ input:focus-visible,
 .sim-field select:focus {
   border-color: var(--lz-color-accent);
   box-shadow: var(--lz-focus-glow);
-}
-
-.sim-hint {
-  max-width: 260px;
-  margin: 0;
-  font-size: 11px;
 }
 
 .sim-actions {
@@ -1478,13 +1473,18 @@ input:focus-visible,
 }
 
 .sim-empty {
-  padding: 16px;
+  padding: 12px 16px;
+}
+
+.sim-empty p {
+  margin: 0 0 6px;
 }
 
 .sim-body {
   flex: 1;
   min-height: 0;
   display: flex;
+  overflow-y: auto;
 }
 
 .sim-plots {
@@ -1498,7 +1498,7 @@ input:focus-visible,
 
 .sim-plot {
   flex: 1 1 0;
-  min-height: 120px;
+  min-height: 150px;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -1517,10 +1517,11 @@ input:focus-visible,
 }
 
 .sim-legend {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  max-height: 44px;
+  gap: 2px 4px;
+  max-height: 40px;
   overflow-y: auto;
   padding: 4px 8px 0;
   font-size: 11px;
@@ -1531,6 +1532,25 @@ input:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: var(--lz-radius-xs);
+  background: transparent;
+  color: var(--lz-color-text-2);
+  font-size: 11px;
+}
+
+.sim-legend-item:hover {
+  background: var(--lz-color-surface-3);
+}
+
+.sim-legend-item[aria-pressed='false'] {
+  color: var(--lz-color-text-3);
+  text-decoration: line-through;
+}
+
+.sim-legend-item[aria-pressed='false'] .sim-swatch {
+  opacity: 0.25;
 }
 
 .sim-swatch {
@@ -1540,7 +1560,7 @@ input:focus-visible,
 }
 
 .sim-side {
-  flex: 0 0 340px;
+  flex: 0 0 320px;
   min-width: 0;
   overflow-y: auto;
   padding: 10px 12px;
@@ -1553,6 +1573,10 @@ input:focus-visible,
 .sim-side-wide {
   flex: 1 1 auto;
   border-left: 0;
+}
+
+.sim-side-wide > * {
+  max-width: 760px;
 }
 
 .sim-stale {
@@ -1611,10 +1635,6 @@ input:focus-visible,
 .sim-source-ngspice {
   border-color: var(--lz-color-accent-edge);
   color: var(--lz-color-accent);
-}
-
-.sim-log-toggle {
-  align-self: flex-start;
 }
 
 .sim-log {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SimulationResult } from '../editor/store';
 import { simulationResult } from '../test/fixtures';
-import { plotData, plotGroups, plotOptions } from './plotOptions';
+import { plotData, plotGroups, plotOptions, ticksThatFit } from './plotOptions';
 
 function result(): SimulationResult {
   const payload = { ...simulationResult().payload };
@@ -34,8 +34,8 @@ describe('plot options', () => {
     expect(options.legend!.show).toBe(false);
     expect(options.cursor!.show).toBe(false);
     expect(typeof xAxis!.splits === 'function' && xAxis!.splits(self, 0, 0, 0, 0, 0)).toEqual([10, 1000, 100000]);
-    expect(typeof xAxis!.values === 'function' && xAxis!.values(self, [], 0, 0, 0)).toEqual(['10 Hz', '1 kHz', '100 kHz']);
-    expect(typeof yAxis!.values === 'function' && yAxis!.values(self, [], 1, 0, 0)).toEqual(['-40 dB', '-20 dB', '0 dB']);
+    expect(typeof xAxis!.values === 'function' && xAxis!.values(self, [10, 1000, 100000], 0, 0, 0)).toEqual(['10 Hz', '1 kHz', '100 kHz']);
+    expect(typeof yAxis!.values === 'function' && yAxis!.values(self, [-40, -20, 0], 1, 0, 0)).toEqual(['-40 dB', '-20 dB', '0 dB']);
     expect(xAxis!.label).toBe('Frequência (Hz)');
     expect(yAxis!.label).toBe('Ganho (dB)');
     const xRange = options.scales!.x!.range;
@@ -43,6 +43,18 @@ describe('plot options', () => {
     expect(typeof xRange === 'function' && xRange(self, 1, 2, 'x')).toEqual([10, 100000]);
     expect(typeof yRange === 'function' && yRange(self, 1, 2, 'y')).toEqual([-40, 0]);
     expect(options.series.slice(1).map((series) => series.label)).toEqual(['Ganho de V(OUT)']);
+  });
+
+  it('drops ticks that would overlap on a short plot and keeps the core labels for the rest', () => {
+    expect(ticksThatFit([0, 5, 10, 15, 20], 200, 22)).toEqual([0, 5, 10, 15, 20]);
+    expect(ticksThatFit([0, 5, 10, 15, 20], 60, 22)).toEqual([0, 10, 20]);
+    expect(ticksThatFit([0, 5, 10, 15, 20], undefined, 22)).toEqual([0, 5, 10, 15, 20]);
+
+    const [gain] = plotGroups(result());
+    const yAxis = plotOptions(gain!, { width: 600, height: 60 }).axes![1]!;
+    const short = { bbox: { left: 0, top: 0, width: 600, height: 30 } } as never;
+    expect(typeof yAxis.splits === 'function' && yAxis.splits(short, 1, 0, 0, 0, 0)).toEqual([-40, 0]);
+    expect(typeof yAxis.values === 'function' && yAxis.values(short, [-40, 0], 1, 0, 0)).toEqual(['-40 dB', '0 dB']);
   });
 
   it('turns rows into columns and leaves gaps where ngspice gave no number', () => {

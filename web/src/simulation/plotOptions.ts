@@ -89,9 +89,26 @@ export function seriesColor(index: number): string {
   return seriesColors[index % seriesColors.length]!;
 }
 
+// Closest two tick labels may sit, in CSS pixels, before every other one is dropped.
+const minTickSpace = { x: 80, y: 22 } as const;
+
+/**
+ * The core's ticks that fit: on a short plot every second (or third…) tick is dropped so labels do
+ * not overlap. Which ticks to draw is a layout choice; their positions and labels stay the core's.
+ */
+export function ticksThatFit(values: readonly number[], lengthPx: number | undefined, minSpace: number): number[] {
+  if (values.length < 2 || lengthPx === undefined || lengthPx <= 0) {
+    return [...values];
+  }
+
+  const spacing = lengthPx / (values.length - 1);
+  const step = Math.max(1, Math.ceil(minSpace / spacing));
+  return values.filter((_, index) => index % step === 0);
+}
+
 function axisOptions(scale: 'x' | 'y', axis: SimulationAxis): uPlot.Axis {
   const ticks = axis.ticks.map((tick) => tick.value);
-  const labels = axis.ticks.map((tick) => tick.display);
+  const labels = new Map(axis.ticks.map((tick) => [tick.value, tick.display]));
   return {
     scale,
     label: axis.label,
@@ -101,7 +118,12 @@ function axisOptions(scale: 'x' | 'y', axis: SimulationAxis): uPlot.Axis {
     size: scale === 'y' ? 76 : 44,
     grid: { stroke: gridLine, width: 1 },
     ticks: { stroke: gridLine, width: 1, size: 4 },
-    splits: () => ticks,
-    values: () => labels,
+    splits: (self) => {
+      // bbox is in canvas pixels; the spacing rule is in CSS pixels.
+      const box = (self as Partial<uPlot>).bbox;
+      const length = box === undefined ? undefined : (scale === 'y' ? box.height : box.width) / (globalThis.devicePixelRatio || 1);
+      return ticksThatFit(ticks, length, minTickSpace[scale]);
+    },
+    values: (_self, splits) => splits.map((value) => labels.get(value) ?? ''),
   };
 }
