@@ -3,6 +3,8 @@ import type {
   CoreErrorEvent,
   DiagnosticsSummaryEvent,
   PongEvent,
+  SimulationProgressEvent,
+  SimulationResultEvent,
   SolveResultEvent,
   SolveStatusEvent,
   StateChangedEvent,
@@ -31,7 +33,9 @@ export type CoreEvent =
   | StatePatchEvent
   | SolveResultEvent
   | SolveStatusEvent
-  | DiagnosticsSummaryEvent;
+  | DiagnosticsSummaryEvent
+  | SimulationProgressEvent
+  | SimulationResultEvent;
 
 /** Every command the web sends. */
 export type Command = Exclude<BridgeMessage, CoreEvent>;
@@ -46,6 +50,8 @@ const eventTypes: ReadonlySet<string> = new Set<CoreEvent['type']>([
   'solveResult',
   'solveStatus',
   'diagnosticsSummary',
+  'simulationProgress',
+  'simulationResult',
 ]);
 
 /**

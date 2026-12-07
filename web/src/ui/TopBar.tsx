@@ -6,7 +6,19 @@ import { currentScenario, hasScenarioSwitches, scenarios, switchCaption, type Sc
 
 const scenarioLabels: Record<ScenarioId, string> = { A: ptBR.scenarioA, B: ptBR.scenarioB, C: ptBR.scenarioC };
 
-export function TopBar({ coreVersion, diagnostics, onOpened }: { coreVersion: string; diagnostics: MenuItem[]; onOpened: () => void }) {
+export function TopBar({
+  coreVersion,
+  diagnostics,
+  onOpened,
+  simulationOpen,
+  onToggleSimulation,
+}: {
+  coreVersion: string;
+  diagnostics: MenuItem[];
+  onOpened: () => void;
+  simulationOpen: boolean;
+  onToggleSimulation: () => void;
+}) {
   const { actions } = useEditorContext();
   const document = useEditor((state) => state.document);
   const history = useEditor((state) => state.history);
@@ -79,6 +91,15 @@ export function TopBar({ coreVersion, diagnostics, onOpened }: { coreVersion: st
       )}
       {caption !== '' && <span className="mono switch-caption">{caption}</span>}
       <div className="spacer" />
+      <button
+        type="button"
+        className={simulationOpen ? 'button sim-toggle sim-toggle-on' : 'button sim-toggle'}
+        aria-pressed={simulationOpen}
+        title={ptBR.simulationToggle}
+        onClick={onToggleSimulation}
+      >
+        {ptBR.simulation}
+      </button>
       <Menu label={ptBR.projectMenu} items={projectItems} />
       <Menu
         label={ptBR.diagnosticsMenu}

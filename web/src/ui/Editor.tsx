@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fitOptions, Schematic } from '../canvas/Schematic';
 import { FrameRecorder, measureLatency } from '../diagnostics/meters';
 import { useEditor, useEditorContext } from '../editor/context';
+import { SimulationPanel } from '../simulation/SimulationPanel';
 import { ptBR } from '../i18n/pt-BR';
 import { SimulatedFailure } from './ErrorBoundary';
 import { shortcutFor } from './shortcuts';
@@ -25,6 +26,7 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
   const [showFps, setShowFps] = useState(false);
   const [latency, setLatency] = useState<'off' | 'measuring' | 'done'>('off');
   const [failing, setFailing] = useState(false);
+  const [simulationOpen, setSimulationOpen] = useState(false);
 
   // The schematic fits once the nodes of the newly opened drawing are in (the first state, too).
   const [fitRequest, setFitRequest] = useState(1);
@@ -133,7 +135,13 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
   return (
     <div className="app">
       {failing && <SimulatedFailure />}
-      <TopBar coreVersion={coreVersion} diagnostics={diagnostics} onOpened={fit} />
+      <TopBar
+        coreVersion={coreVersion}
+        diagnostics={diagnostics}
+        onOpened={fit}
+        simulationOpen={simulationOpen}
+        onToggleSimulation={() => setSimulationOpen((value) => !value)}
+      />
       <div className="workspace">
         <Palette center={center} onWireHint={() => store.showToast(ptBR.wireHint)} />
         <main className="main">
@@ -154,7 +162,7 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
               onResetFps={() => recorder.reset()}
             />
           </div>
-          <ResultsPanel />
+          {simulationOpen ? <SimulationPanel /> : <ResultsPanel />}
         </main>
         <PropertiesPanel />
       </div>

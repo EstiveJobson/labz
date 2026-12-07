@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CoreEvent } from '../bridge/client';
-import { resistor, solveResult, stateChanged } from '../test/fixtures';
-import { EditorStore } from './store';
+import { resistor, simulationResult, solveResult, stateChanged } from '../test/fixtures';
+import { EditorStore, newerProgress, type SimulationProgress } from './store';
 
 function patch(payload: Extract<CoreEvent, { type: 'statePatch' }>['payload']): CoreEvent {
   return { v: 1, type: 'statePatch', id: 'core-9', payload };
@@ -121,5 +121,68 @@ describe('EditorStore', () => {
     store.select({ kind: 'component', id: 'R1' });
 
     expect(store.getState()).toBe(snapshot);
+  });
+});
+
+function progress(simulationId: number, state: SimulationProgress['state'], fraction?: number): CoreEvent {
+  return {
+    v: 1,
+    type: 'simulationProgress',
+    id: 'core-m1',
+    payload: { simulationId, revision: 4, analysis: 'tran', state, ...(fraction === undefined ? {} : { fraction, display: 'x' }) },
+  };
+}
+
+describe('EditorStore simulation', () => {
+  it('keeps the newest request and never steps a state back', () => {
+    const store = new EditorStore();
+    const states = () => store.getState().simulationProgress?.state;
+
+    store.apply(progress(1, 'running', 0.2));
+    // The reply to the command can arrive after the background events it announced.
+    store.apply(progress(1, 'scheduled'));
+    expect(states()).toBe('running');
+    store.apply(progress(1, 'running', 0.5));
+    expect(store.getState().simulationProgress?.fraction).toBe(0.5);
+    store.apply(progress(1, 'done'));
+    store.apply(progress(1, 'running', 0.9));
+    expect(states()).toBe('done');
+
+    store.apply(progress(3, 'scheduled'));
+    store.apply(progress(2, 'done'));
+    expect(store.getState().simulationProgress?.simulationId).toBe(3);
+    store.apply(progress(3, 'cancelled'));
+    expect(states()).toBe('cancelled');
+    expect(newerProgress(undefined, progress(1, 'scheduled').payload as SimulationProgress)).toBe(true);
+  });
+
+  it('applies a split simulation result once every part is in, and drops an older one', () => {
+    const whole = simulationResult();
+    const part = (simulationId: number, index: number): CoreEvent => ({
+      ...whole,
+      payload: {
+        ...whole.payload,
+        simulationId,
+        part: { index, count: 2 },
+        rows: index === 0 ? whole.payload.rows.slice(0, 2) : whole.payload.rows.slice(2),
+        values: index === 0 ? whole.payload.values : [],
+        log: index === 0 ? [] : whole.payload.log,
+      },
+    });
+    const store = new EditorStore();
+
+    store.apply(part(5, 1));
+    expect(store.getState().simulation).toBeUndefined();
+    store.apply(part(5, 0));
+
+    const result = store.getState().simulation!;
+    expect(result.simulationId).toBe(5);
+    expect(result.rows).toEqual(whole.payload.rows);
+    expect(result.values).toEqual(whole.payload.values);
+    expect(result.log).toEqual(whole.payload.log);
+    expect('part' in result).toBe(false);
+
+    store.apply({ ...whole, payload: { ...whole.payload, simulationId: 4 } });
+    expect(store.getState().simulation!.simulationId).toBe(5);
   });
 });

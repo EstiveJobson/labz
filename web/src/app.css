@@ -1373,3 +1373,260 @@ input:focus-visible,
     animation: none;
   }
 }
+
+/* Simulação (ngspice). The dock takes the results panel's place below the schematic, which stays
+   visible above it, so PRF-1 and PRF-2 can be measured with the plots open. */
+
+.sim-toggle {
+  margin-right: var(--lz-space-2);
+}
+
+.sim-toggle-on {
+  border-color: var(--lz-color-accent-edge);
+  background: var(--lz-color-accent-wash);
+  color: var(--lz-color-text-1);
+}
+
+.simulation {
+  flex: 0 0 55%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--lz-color-surface-1);
+  border-top: 1px solid var(--lz-color-hairline);
+  box-shadow: var(--lz-shadow-highlight);
+}
+
+.sim-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lz-space-3);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--lz-color-hairline-subtle);
+}
+
+.sim-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lz-space-2);
+}
+
+.sim-field {
+  width: 132px;
+  font-size: 11.5px;
+}
+
+.sim-field input,
+.sim-field select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--lz-radius-sm);
+  background: var(--lz-color-field);
+  border: 1px solid var(--lz-color-hairline-strong);
+  color: var(--lz-color-text-1);
+  outline: none;
+  font: inherit;
+}
+
+.sim-field input:focus,
+.sim-field select:focus {
+  border-color: var(--lz-color-accent);
+  box-shadow: var(--lz-focus-glow);
+}
+
+.sim-hint {
+  max-width: 260px;
+  margin: 0;
+  font-size: 11px;
+}
+
+.sim-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lz-space-2);
+  margin-left: auto;
+}
+
+.sim-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--lz-color-text-3);
+}
+
+.sim-failed,
+.sim-blocked,
+.sim-unavailable {
+  color: var(--lz-color-danger-text);
+}
+
+.sim-bar {
+  width: 120px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--lz-color-accent-track);
+  overflow: hidden;
+}
+
+.sim-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--lz-color-accent);
+}
+
+.sim-empty {
+  padding: 16px;
+}
+
+.sim-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.sim-plots {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 4px 8px 8px;
+  gap: 8px;
+}
+
+.sim-plot {
+  flex: 1 1 0;
+  min-height: 120px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.plot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.plot > .uplot {
+  position: absolute;
+  inset: 0;
+}
+
+.sim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-height: 44px;
+  overflow-y: auto;
+  padding: 4px 8px 0;
+  font-size: 11px;
+  color: var(--lz-color-text-2);
+}
+
+.sim-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-swatch {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.sim-side {
+  flex: 0 0 340px;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-left: 1px solid var(--lz-color-hairline-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-side-wide {
+  flex: 1 1 auto;
+  border-left: 0;
+}
+
+.sim-stale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--lz-color-warn);
+}
+
+.sim-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--lz-radius-lg);
+  background: var(--lz-color-danger-soft);
+  border: 1px solid var(--lz-color-danger-border);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.sim-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--lz-color-text-2);
+}
+
+.sim-values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.sim-values td {
+  padding: 6px 4px;
+  border-top: 1px solid var(--lz-color-hairline-subtle);
+}
+
+.sim-values .num {
+  text-align: right;
+}
+
+.sim-source {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--lz-color-hairline-strong);
+  font-family: var(--lz-font-mono);
+  font-size: 10.5px;
+  color: var(--lz-color-text-3);
+}
+
+.sim-source-ngspice {
+  border-color: var(--lz-color-accent-edge);
+  color: var(--lz-color-accent);
+}
+
+.sim-log-toggle {
+  align-self: flex-start;
+}
+
+.sim-log {
+  margin: 0;
+  max-height: 240px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: var(--lz-radius-md);
+  background: var(--lz-color-canvas);
+  border: 1px solid var(--lz-color-hairline);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre;
+  color: var(--lz-color-text-2);
+}

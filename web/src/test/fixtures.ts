@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ComponentView, SolveResultEvent, StateChangedEvent, WireView } from '../../../schemas/generated/bridge.v1';
+import type { ComponentView, SimulationProgressEvent, SimulationResultEvent, SolveResultEvent, StateChangedEvent, WireView } from '../../../schemas/generated/bridge.v1';
 
 const validDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'schemas', 'fixtures', 'bridge.v1', 'valid');
 
@@ -12,6 +12,8 @@ export function fixture<T>(name: string): T {
 
 export const stateChanged = () => fixture<StateChangedEvent>('state-changed.json');
 export const solveResult = () => fixture<SolveResultEvent>('solve-result.json');
+export const simulationResult = () => fixture<SimulationResultEvent>('simulation-result.json');
+export const simulationProgress = () => fixture<SimulationProgressEvent>('simulation-progress.json');
 
 /** A resistor view with pin 1 at (x, y) and rotation 0, as the core would send it. */
 export function resistor(id: string, x: number, y: number, summary = '1 kΩ'): ComponentView {

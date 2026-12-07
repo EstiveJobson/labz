@@ -610,7 +610,7 @@ const typedValid = {
       "axes": [
         {
           "id": "x",
-          "label": "Frequência",
+          "label": "Frequência (Hz)",
           "unit": "Hz",
           "scale": "log",
           "min": 10,
@@ -632,7 +632,7 @@ const typedValid = {
         },
         {
           "id": "dB",
-          "label": "Ganho",
+          "label": "Ganho (dB)",
           "unit": "dB",
           "scale": "linear",
           "min": -40,
@@ -654,7 +654,7 @@ const typedValid = {
         },
         {
           "id": "°",
-          "label": "Fase",
+          "label": "Fase (°)",
           "unit": "°",
           "scale": "linear",
           "min": -90,
