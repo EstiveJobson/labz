@@ -55,10 +55,39 @@ public class HostWiringTests
             "Task.Run(() => _dispatcher.AutosaveNow())",
             "AutosaveIntervalChanged +=",
             "_events.Attach(core.PostWebMessageAsString)",
+            "Assistant = new AssistantOptions",
+            "Protector = new DpapiProtector()",
+            "ReadEnvironment = Environment.GetEnvironmentVariable",
         ];
         foreach (var fragment in required)
         {
             Assert.Contains(fragment, source, StringComparison.Ordinal);
+        }
+    }
+
+    // AI-1: the stored key is DPAPI-protected for this Windows user; the file never holds it in plain text,
+    // and the credential store reads it back. The key is a fake built at run time.
+    [Fact]
+    public void The_key_is_stored_protected_by_dpapi_and_read_back()
+    {
+        var key = string.Concat("xai", "-", new string('d', 40));
+        var folder = Directory.CreateTempSubdirectory("labz-dpapi-");
+        try
+        {
+            var store = new Labz.Bridge.CredentialStore(folder.FullName, new DpapiProtector());
+            Assert.True(store.Save(key));
+
+            var bytes = File.ReadAllBytes(store.FilePath);
+            Assert.DoesNotContain(key[4..], System.Text.Encoding.UTF8.GetString(bytes), StringComparison.Ordinal);
+            Assert.DoesNotContain(key[4..], System.Text.Encoding.Unicode.GetString(bytes), StringComparison.Ordinal);
+            Assert.Equal((key, Labz.Bridge.KeySource.Stored), store.Resolve());
+
+            File.WriteAllBytes(store.FilePath, [1, 2, 3]);
+            Assert.Equal((null, Labz.Bridge.KeySource.None), store.Resolve());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
         }
     }
 

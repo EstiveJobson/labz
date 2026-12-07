@@ -33,6 +33,15 @@ public partial class MainWindow : Window
             Dialogs = new FileDialogs(this),
             Autosave = new AutosaveService(DataRoot),
             Log = App.Log,
+
+            // The real xAI service, the key protected by DPAPI, or XAI_API_KEY. Tests pass fakes instead.
+            Assistant = new AssistantOptions
+            {
+                Handler = new System.Net.Http.SocketsHttpHandler(),
+                DataRoot = DataRoot,
+                Protector = new DpapiProtector(),
+                ReadEnvironment = Environment.GetEnvironmentVariable,
+            },
         });
         _relay = new MessageRelay(_dispatcher);
         App.Crashes.Dispatcher = _dispatcher;
