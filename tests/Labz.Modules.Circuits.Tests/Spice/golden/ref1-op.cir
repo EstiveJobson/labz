@@ -1,0 +1,81 @@
+* LABZ netlist for ngspice: .op
+.options savecurrents
+r_pv1_rs n_pv_out n_pv1_emf 5
+v_pv1 n_pv1_emf 0 DC 18
+r_s1 n_pv_out n_n_bat 1000000000
+r_s2 n_n_bat n_n_load 0.001
+r_bat1_rint n_n_bat n_bat1_emf 0.1
+v_bat1 n_bat1_emf 0 DC 12
+r_r1 n_n_load n_nr1 150
+v_l1a_vf n_nr1 n_l1a_j DC 2.75
+d_l1a n_l1a_j n_n1ab m_led1
+v_l1b_vf n_n1ab n_l1b_j DC 2.75
+d_l1b n_l1b_j n_n1bc m_led1
+v_l1c_vf n_n1bc n_l1c_j DC 2.75
+d_l1c n_l1c_j 0 m_led1
+r_r2 n_n_load n_nr2 150
+v_l2a_vf n_nr2 n_l2a_j DC 2.75
+d_l2a n_l2a_j n_n2ab m_led1
+v_l2b_vf n_n2ab n_l2b_j DC 2.75
+d_l2b n_l2b_j n_n2bc m_led1
+v_l2c_vf n_n2bc n_l2c_j DC 2.75
+d_l2c n_l2c_j 0 m_led1
+r_r3 n_n_load n_nr3 150
+v_l3a_vf n_nr3 n_l3a_j DC 2.75
+d_l3a n_l3a_j n_n3ab m_led1
+v_l3b_vf n_n3ab n_l3b_j DC 2.75
+d_l3b n_l3b_j n_n3bc m_led1
+v_l3c_vf n_n3bc n_l3c_j DC 2.75
+d_l3c n_l3c_j 0 m_led1
+r_r4 n_n_load n_nr4 150
+v_l4a_vf n_nr4 n_l4a_j DC 2.75
+d_l4a n_l4a_j n_n4ab m_led1
+v_l4b_vf n_n4ab n_l4b_j DC 2.75
+d_l4b n_l4b_j n_n4bc m_led1
+v_l4c_vf n_n4bc n_l4c_j DC 2.75
+d_l4c n_l4c_j 0 m_led1
+r_r5 n_n_load n_nr5 150
+v_l5a_vf n_nr5 n_l5a_j DC 2.75
+d_l5a n_l5a_j n_n5ab m_led1
+v_l5b_vf n_n5ab n_l5b_j DC 2.75
+d_l5b n_l5b_j n_n5bc m_led1
+v_l5c_vf n_n5bc n_l5c_j DC 2.75
+d_l5c n_l5c_j 0 m_led1
+r_r6 n_n_load n_nr6 150
+v_l6a_vf n_nr6 n_l6a_j DC 2.75
+d_l6a n_l6a_j n_n6ab m_led1
+v_l6b_vf n_n6ab n_l6b_j DC 2.75
+d_l6b n_l6b_j n_n6bc m_led1
+v_l6c_vf n_n6bc n_l6c_j DC 2.75
+d_l6c n_l6c_j 0 m_led1
+r_r7 n_n_load n_nr7 150
+v_l7a_vf n_nr7 n_l7a_j DC 2.75
+d_l7a n_l7a_j n_n7ab m_led1
+v_l7b_vf n_n7ab n_l7b_j DC 2.75
+d_l7b n_l7b_j n_n7bc m_led1
+v_l7c_vf n_n7bc n_l7c_j DC 2.75
+d_l7c n_l7c_j 0 m_led1
+r_r8 n_n_load n_nr8 150
+v_l8a_vf n_nr8 n_l8a_j DC 2.75
+d_l8a n_l8a_j n_n8ab m_led1
+v_l8b_vf n_n8ab n_l8b_j DC 2.75
+d_l8b n_l8b_j n_n8bc m_led1
+v_l8c_vf n_n8bc n_l8c_j DC 2.75
+d_l8c n_l8c_j 0 m_led1
+r_r9 n_n_load n_nr9 150
+v_l9a_vf n_nr9 n_l9a_j DC 2.75
+d_l9a n_l9a_j n_n9ab m_led1
+v_l9b_vf n_n9ab n_l9b_j DC 2.75
+d_l9b n_l9b_j n_n9bc m_led1
+v_l9c_vf n_n9bc n_l9c_j DC 2.75
+d_l9c n_l9c_j 0 m_led1
+r_r10 n_n_load n_nr10 150
+v_l10a_vf n_nr10 n_l10a_j DC 2.75
+d_l10a n_l10a_j n_n10ab m_led1
+v_l10b_vf n_n10ab n_l10b_j DC 2.75
+d_l10b n_l10b_j n_n10bc m_led1
+v_l10c_vf n_n10bc n_l10c_j DC 2.75
+d_l10c n_l10c_j 0 m_led1
+.model m_led1 D(IS=2.0532479133834967E-23 N=0.2 RS=0)
+.op
+.end

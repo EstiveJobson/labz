@@ -95,6 +95,67 @@ internal static class Strings
 
     public static string EditTooManyComponents(int max) => Format(nameof(EditTooManyComponents), max);
 
+    // Simulation (R5)
+    public static string SimUnknownSetting(string key) => Format(nameof(SimUnknownSetting), key);
+
+    public static string SimMissing(string field) => Format(nameof(SimMissing), field);
+
+    public static string SimBadValue(string field, string value) => Format(nameof(SimBadValue), field, value);
+
+    public static string SimBadValueBecause(string field, string reason) => Format(nameof(SimBadValueBecause), field, reason);
+
+    public static string SimPositive(string field) => Format(nameof(SimPositive), field);
+
+    public static string SimOrder(string larger, string smaller) => Format(nameof(SimOrder), larger, smaller);
+
+    public static string SimTooManyPoints(string points, string max) => Format(nameof(SimTooManyPoints), points, max);
+
+    public static string SimPointsPerDecade(int max) => Format(nameof(SimPointsPerDecade), max);
+
+    public static string SimNotASource(string id) => Format(nameof(SimNotASource), id);
+
+    public static string SimNoNet(string id) => Format(nameof(SimNoNet), id);
+
+    public static string SimBlocked() => Format(nameof(SimBlocked));
+
+    public static string SimUnavailable() => Format(nameof(SimUnavailable));
+
+    public static string SimFailed(string detail) => Format(nameof(SimFailed), detail);
+
+    public static string SimNetlistRejected() => Format(nameof(SimNetlistRejected));
+
+    public static string SimAnalysisError() => Format(nameof(SimAnalysisError));
+
+    public static string SimSimulatorExit() => Format(nameof(SimSimulatorExit));
+
+    public static string SimNoData() => Format(nameof(SimNoData));
+
+    public static string SimWarnings(int count) => Format(nameof(SimWarnings), count);
+
+    public static string SimField(string key) => Format("SimField_" + key);
+
+    public static string SimTime() => Format(nameof(SimTime));
+
+    public static string SimFrequency() => Format(nameof(SimFrequency));
+
+    public static string SimSweptSource(string id) => Format(nameof(SimSweptSource), id);
+
+    public static string SimNodeVoltage(string net) => Format(nameof(SimNodeVoltage), net);
+
+    public static string SimCurrent(string id) => Format(nameof(SimCurrent), id);
+
+    public static string SimGain(string net) => Format(nameof(SimGain), net);
+
+    public static string SimPhase(string net) => Format(nameof(SimPhase), net);
+
+    public static string SimCutoff(string net) => Format(nameof(SimCutoff), net);
+
+    public static string SimGainAtCutoff(string net) => Format(nameof(SimGainAtCutoff), net);
+
+    public static string SimPhaseAtCutoff(string net) => Format(nameof(SimPhaseAtCutoff), net);
+
+    public static string SimNoCutoff(string net) => Format(nameof(SimNoCutoff), net);
+
     // Parameter and choice labels
     public static string ParameterLabel(string name) => Format("Param_" + name);
 
