@@ -1,0 +1,98 @@
+{
+  "summary": "Bateria de 12 V acende uma lâmpada de 24 Ω por uma chave, com um indutor de filtro.",
+  "components": [
+    {
+      "id": "BAT1",
+      "type": "battery",
+      "params": [
+        {
+          "name": "nominalVoltage",
+          "value": "12 V"
+        },
+        {
+          "name": "internalResistance",
+          "value": "0,05 Ω"
+        },
+        {
+          "name": "capacity",
+          "value": "40 Ah"
+        },
+        {
+          "name": "usableDepthOfDischarge",
+          "value": "0,5"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "type": "switch",
+      "params": [
+        {
+          "name": "state",
+          "value": "closed"
+        }
+      ]
+    },
+    {
+      "id": "IND1",
+      "type": "inductor",
+      "params": [
+        {
+          "name": "inductance",
+          "value": "10 mH"
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "type": "resistor",
+      "role": "lâmpada",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "24 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "10 W"
+        }
+      ]
+    },
+    {
+      "id": "GND1",
+      "type": "ground",
+      "params": []
+    }
+  ],
+  "connections": [
+    {
+      "net": "VBAT",
+      "pins": [
+        "BAT1.+",
+        "S1.1"
+      ]
+    },
+    {
+      "net": "VS",
+      "pins": [
+        "S1.2",
+        "IND1.1"
+      ]
+    },
+    {
+      "net": "VL",
+      "pins": [
+        "IND1.2",
+        "R1.1"
+      ]
+    },
+    {
+      "net": "0",
+      "pins": [
+        "R1.2",
+        "BAT1.-",
+        "GND1.g"
+      ]
+    }
+  ]
+}

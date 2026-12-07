@@ -1,0 +1,1069 @@
+{
+  "summary": "Painel solar de 18 V carrega uma bateria de 12 V pela chave S1; a bateria alimenta pela chave S2 uma fita de 10 ramos, cada um com resistor de 150 Ω e 3 LEDs brancos em série.",
+  "assumptions": [
+    "LEDs brancos de 3 V a 20 mA.",
+    "Bateria de 7 Ah com 50% de profundidade de descarga útil."
+  ],
+  "components": [
+    {
+      "id": "PV1",
+      "type": "solar_panel",
+      "role": "painel solar",
+      "params": [
+        {
+          "name": "openCircuitVoltage",
+          "value": "18 V"
+        },
+        {
+          "name": "seriesResistance",
+          "value": "5 Ω"
+        },
+        {
+          "name": "ratedPower",
+          "value": "20 W"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "type": "switch",
+      "role": "chave de carga",
+      "params": [
+        {
+          "name": "state",
+          "value": "open"
+        }
+      ]
+    },
+    {
+      "id": "BAT1",
+      "type": "battery",
+      "role": "bateria",
+      "params": [
+        {
+          "name": "nominalVoltage",
+          "value": "12 V"
+        },
+        {
+          "name": "internalResistance",
+          "value": "0,1 Ω"
+        },
+        {
+          "name": "capacity",
+          "value": "7 Ah"
+        },
+        {
+          "name": "usableDepthOfDischarge",
+          "value": "0,5"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "type": "switch",
+      "role": "chave da fita",
+      "params": [
+        {
+          "name": "state",
+          "value": "closed"
+        }
+      ]
+    },
+    {
+      "id": "GND1",
+      "type": "ground",
+      "params": []
+    },
+    {
+      "id": "R1",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L7",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L8",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L9",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L11",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L12",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L14",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L15",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L16",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L17",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L18",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R7",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L19",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L20",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L21",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R8",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L22",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L23",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L24",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R9",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L25",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L26",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L27",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "type": "resistor",
+      "role": "resistor do ramo",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "150 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L28",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L29",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    },
+    {
+      "id": "L30",
+      "type": "led",
+      "role": "LED da fita",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "3 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "branco"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "net": "PV_OUT",
+      "pins": [
+        "PV1.+",
+        "S1.1"
+      ]
+    },
+    {
+      "net": "N_BAT",
+      "pins": [
+        "S1.2",
+        "BAT1.+",
+        "S2.1"
+      ]
+    },
+    {
+      "net": "N_LOAD",
+      "pins": [
+        "S2.2",
+        "R1.1",
+        "R2.1",
+        "R3.1",
+        "R4.1",
+        "R5.1",
+        "R6.1",
+        "R7.1",
+        "R8.1",
+        "R9.1",
+        "R10.1"
+      ]
+    },
+    {
+      "net": "0",
+      "pins": [
+        "PV1.-",
+        "BAT1.-",
+        "GND1.g",
+        "L3.K",
+        "L6.K",
+        "L9.K",
+        "L12.K",
+        "L15.K",
+        "L18.K",
+        "L21.K",
+        "L24.K",
+        "L27.K",
+        "L30.K"
+      ]
+    },
+    {
+      "net": "NR1",
+      "pins": [
+        "R1.2",
+        "L1.A"
+      ]
+    },
+    {
+      "net": "N1AB",
+      "pins": [
+        "L1.K",
+        "L2.A"
+      ]
+    },
+    {
+      "net": "N1BC",
+      "pins": [
+        "L2.K",
+        "L3.A"
+      ]
+    },
+    {
+      "net": "NR2",
+      "pins": [
+        "R2.2",
+        "L4.A"
+      ]
+    },
+    {
+      "net": "N2AB",
+      "pins": [
+        "L4.K",
+        "L5.A"
+      ]
+    },
+    {
+      "net": "N2BC",
+      "pins": [
+        "L5.K",
+        "L6.A"
+      ]
+    },
+    {
+      "net": "NR3",
+      "pins": [
+        "R3.2",
+        "L7.A"
+      ]
+    },
+    {
+      "net": "N3AB",
+      "pins": [
+        "L7.K",
+        "L8.A"
+      ]
+    },
+    {
+      "net": "N3BC",
+      "pins": [
+        "L8.K",
+        "L9.A"
+      ]
+    },
+    {
+      "net": "NR4",
+      "pins": [
+        "R4.2",
+        "L10.A"
+      ]
+    },
+    {
+      "net": "N4AB",
+      "pins": [
+        "L10.K",
+        "L11.A"
+      ]
+    },
+    {
+      "net": "N4BC",
+      "pins": [
+        "L11.K",
+        "L12.A"
+      ]
+    },
+    {
+      "net": "NR5",
+      "pins": [
+        "R5.2",
+        "L13.A"
+      ]
+    },
+    {
+      "net": "N5AB",
+      "pins": [
+        "L13.K",
+        "L14.A"
+      ]
+    },
+    {
+      "net": "N5BC",
+      "pins": [
+        "L14.K",
+        "L15.A"
+      ]
+    },
+    {
+      "net": "NR6",
+      "pins": [
+        "R6.2",
+        "L16.A"
+      ]
+    },
+    {
+      "net": "N6AB",
+      "pins": [
+        "L16.K",
+        "L17.A"
+      ]
+    },
+    {
+      "net": "N6BC",
+      "pins": [
+        "L17.K",
+        "L18.A"
+      ]
+    },
+    {
+      "net": "NR7",
+      "pins": [
+        "R7.2",
+        "L19.A"
+      ]
+    },
+    {
+      "net": "N7AB",
+      "pins": [
+        "L19.K",
+        "L20.A"
+      ]
+    },
+    {
+      "net": "N7BC",
+      "pins": [
+        "L20.K",
+        "L21.A"
+      ]
+    },
+    {
+      "net": "NR8",
+      "pins": [
+        "R8.2",
+        "L22.A"
+      ]
+    },
+    {
+      "net": "N8AB",
+      "pins": [
+        "L22.K",
+        "L23.A"
+      ]
+    },
+    {
+      "net": "N8BC",
+      "pins": [
+        "L23.K",
+        "L24.A"
+      ]
+    },
+    {
+      "net": "NR9",
+      "pins": [
+        "R9.2",
+        "L25.A"
+      ]
+    },
+    {
+      "net": "N9AB",
+      "pins": [
+        "L25.K",
+        "L26.A"
+      ]
+    },
+    {
+      "net": "N9BC",
+      "pins": [
+        "L26.K",
+        "L27.A"
+      ]
+    },
+    {
+      "net": "NR10",
+      "pins": [
+        "R10.2",
+        "L28.A"
+      ]
+    },
+    {
+      "net": "N10AB",
+      "pins": [
+        "L28.K",
+        "L29.A"
+      ]
+    },
+    {
+      "net": "N10BC",
+      "pins": [
+        "L29.K",
+        "L30.A"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "target": "LOAD",
+      "hoursPerDay": "6 h"
+    },
+    {
+      "target": "PV1",
+      "hoursPerDay": "5 h"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "summary": "Filtro RC passa-baixas alimentado por uma fonte de 5 V.",
+  "components": [
+    {
+      "id": "V1",
+      "type": "dc_voltage_source",
+      "params": [
+        {
+          "name": "voltage",
+          "value": "5 V"
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "type": "resistor",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "1 kΩ"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "type": "capacitor",
+      "params": [
+        {
+          "name": "capacitance",
+          "value": "100 nF"
+        }
+      ]
+    },
+    {
+      "id": "GND1",
+      "type": "ground",
+      "params": []
+    }
+  ],
+  "connections": [
+    {
+      "net": "IN",
+      "pins": [
+        "V1.+",
+        "R1.1"
+      ]
+    },
+    {
+      "net": "OUT",
+      "pins": [
+        "R1.2",
+        "C1.1"
+      ]
+    },
+    {
+      "net": "0",
+      "pins": [
+        "V1.-",
+        "C1.2",
+        "GND1.g",
+        "R1.2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "not-json.txt": "invalid_json",
+  "extra-field.json": "schema",
+  "unknown-component.json": "change_target",
+  "unknown-parameter.json": "change_target",
+  "bad-target.json": "change_target",
+  "bad-value.json": "bad_value",
+  "stale-from.json": "change_stale",
+  "out-of-range.json": "out_of_range",
+  "same-target-twice.json": "change_duplicate",
+  "bad-choice.json": "bad_value"
+}

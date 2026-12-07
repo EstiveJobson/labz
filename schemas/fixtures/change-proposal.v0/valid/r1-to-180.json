@@ -1,0 +1,11 @@
+{
+  "explanation": "O resistor R1 dissipa 59,21 mW [R1.P].",
+  "changes": [
+    {
+      "target": "R1.resistance",
+      "from": "150 Ω",
+      "to": "180 Ω",
+      "reason": "Reduz a corrente do ramo."
+    }
+  ]
+}

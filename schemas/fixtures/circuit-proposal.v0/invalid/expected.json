@@ -1,0 +1,21 @@
+{
+  "not-json.txt": "invalid_json",
+  "extra-field.json": "schema",
+  "bad-id.json": "schema",
+  "unknown-type.json": "unknown_type",
+  "bad-unit.json": "bad_value",
+  "wrong-dimension.json": "bad_value",
+  "unknown-parameter.json": "unknown_parameter",
+  "missing-parameter.json": "missing_parameter",
+  "duplicate-id.json": "duplicate_id",
+  "unknown-component.json": "unknown_component",
+  "unknown-pin.json": "unknown_pin",
+  "pin-used-twice.json": "pin_reused",
+  "dangling-pin.json": "unconnected_pin",
+  "no-ground.json": "missing_ground",
+  "ground-net-not-zero.json": "ground_net",
+  "floating-part.json": "floating_node",
+  "source-loop.json": "source_loop",
+  "out-of-range.json": "out_of_range",
+  "usage-unknown-target.json": "bad_usage"
+}
