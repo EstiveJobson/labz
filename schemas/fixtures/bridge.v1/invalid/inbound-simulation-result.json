@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "type": "simulationResult",
+  "id": "web-inbound-simulation-result",
+  "payload": {
+    "simulationId": 2,
+    "revision": 4,
+    "analysis": "op",
+    "status": "cancelled",
+    "source": "ngspice",
+    "problems": [],
+    "axes": [],
+    "series": [],
+    "rows": [],
+    "values": [],
+    "log": []
+  }
+}

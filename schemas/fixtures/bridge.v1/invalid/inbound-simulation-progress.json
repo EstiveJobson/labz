@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "simulationProgress",
+  "id": "web-inbound-simulation-progress",
+  "payload": {
+    "simulationId": 2,
+    "revision": 4,
+    "analysis": "op",
+    "state": "running"
+  }
+}

@@ -68,6 +68,12 @@
       "$ref": "#/$defs/reportUiError"
     },
     {
+      "$ref": "#/$defs/requestSimulation"
+    },
+    {
+      "$ref": "#/$defs/cancelSimulation"
+    },
+    {
       "$ref": "#/$defs/pong"
     },
     {
@@ -87,6 +93,12 @@
     },
     {
       "$ref": "#/$defs/diagnosticsSummary"
+    },
+    {
+      "$ref": "#/$defs/simulationProgress"
+    },
+    {
+      "$ref": "#/$defs/simulationResult"
     }
   ],
   "$defs": {
@@ -734,6 +746,160 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "simulationAnalysis": {
+      "title": "SimulationAnalysis",
+      "description": "ngspice analysis: operating point, DC sweep, AC sweep or transient.",
+      "enum": [
+        "op",
+        "dc",
+        "ac",
+        "tran"
+      ]
+    },
+    "simulationId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of a simulation request, counted by the core. Progress and results name it."
+    },
+    "simulationTick": {
+      "title": "SimulationTick",
+      "description": "An axis tick: where it goes, and its pt-BR label from the core.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "display"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "simulationAxis": {
+      "title": "SimulationAxis",
+      "description": "A plot axis. Id \"x\" is the swept value; the others are value axes, one per unit. The web maps values to pixels with min, max and scale and draws only the tick labels given.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "unit",
+        "scale",
+        "min",
+        "max",
+        "ticks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "scale": {
+          "enum": [
+            "linear",
+            "log"
+          ]
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "ticks": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/simulationTick"
+          }
+        }
+      }
+    },
+    "simulationSeries": {
+      "title": "SimulationSeries",
+      "description": "One curve: column index + 1 in each row (column 0 is x), drawn against the named value axis.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "resultId",
+        "label",
+        "axis"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "resultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "axis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "simulationValue": {
+      "title": "SimulationValue",
+      "description": "A single result as shown, tagged with where it came from: the C# engine or ngspice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resultId",
+        "label",
+        "source",
+        "display"
+      ],
+      "properties": {
+        "resultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "source": {
+          "enum": [
+            "engine",
+            "ngspice"
+          ]
         },
         "display": {
           "type": "string",
@@ -1550,6 +1716,125 @@
         }
       }
     },
+    "requestSimulation": {
+      "title": "RequestSimulationCommand",
+      "description": "Command. Runs one ngspice analysis on a snapshot of the circuit in the background. Settings are the texts the person typed; the core parses them and refuses bad ones with invalid_action. Reply: simulationProgress (scheduled).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "requestSimulation"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "analysis",
+            "settings"
+          ],
+          "properties": {
+            "analysis": {
+              "$ref": "#/$defs/simulationAnalysis"
+            },
+            "settings": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "$ref": "#/$defs/entityId"
+                },
+                "output": {
+                  "$ref": "#/$defs/entityId"
+                },
+                "start": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "DC sweep start, such as \"9 V\"."
+                },
+                "stop": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "DC sweep end or transient end, such as \"13 V\" or \"5 s\"."
+                },
+                "step": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "DC sweep step or transient time step, such as \"10 mV\" or \"1 ms\"."
+                },
+                "fStart": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "AC start frequency, such as \"10 Hz\"."
+                },
+                "fStop": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "AC end frequency, such as \"100 kHz\"."
+                },
+                "pointsPerDecade": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "AC points per decade, such as \"100\"."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cancelSimulation": {
+      "title": "CancelSimulationCommand",
+      "description": "Command. Stops the simulation in progress. The project is not changed. Reply: simulationProgress (cancelled).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "cancelSimulation"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
     "pong": {
       "title": "PongEvent",
       "description": "Event. Reply to ping with the core and contract versions.",
@@ -1974,6 +2259,194 @@
               "type": "array",
               "items": {
                 "$ref": "#/$defs/diagnosticsItem"
+              }
+            }
+          }
+        }
+      }
+    },
+    "simulationProgress": {
+      "title": "SimulationProgressEvent",
+      "description": "Event. State of a simulation. While running, fraction (0 to 1) places the progress bar and display is its pt-BR text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "simulationProgress"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "simulationId",
+            "revision",
+            "analysis",
+            "state"
+          ],
+          "properties": {
+            "simulationId": {
+              "$ref": "#/$defs/simulationId"
+            },
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
+            "analysis": {
+              "$ref": "#/$defs/simulationAnalysis"
+            },
+            "state": {
+              "enum": [
+                "scheduled",
+                "running",
+                "done",
+                "cancelled",
+                "blocked",
+                "failed",
+                "unavailable"
+              ]
+            },
+            "fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "display": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        }
+      }
+    },
+    "simulationResult": {
+      "title": "SimulationResultEvent",
+      "description": "Event. The outcome of a simulation for the revision it ran on: plot axes with core tick labels, curves as rows of numbers, single values with their source, the pt-BR message and the raw ngspice log. May be split into parts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "simulationResult"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "simulationId",
+            "revision",
+            "analysis",
+            "status",
+            "source",
+            "problems",
+            "axes",
+            "series",
+            "rows",
+            "values",
+            "log"
+          ],
+          "properties": {
+            "simulationId": {
+              "$ref": "#/$defs/simulationId"
+            },
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
+            "analysis": {
+              "$ref": "#/$defs/simulationAnalysis"
+            },
+            "part": {
+              "$ref": "#/$defs/part"
+            },
+            "status": {
+              "enum": [
+                "done",
+                "blocked",
+                "failed",
+                "cancelled",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "const": "ngspice"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "problems": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/noteView"
+              }
+            },
+            "axes": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/simulationAxis"
+              }
+            },
+            "series": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/simulationSeries"
+              }
+            },
+            "rows": {
+              "type": "array",
+              "description": "Plot points: x first, then one value per series (null where ngspice gave no finite number).",
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/simulationValue"
+              }
+            },
+            "log": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 2000
               }
             }
           }

@@ -36,6 +36,8 @@ public static class BridgeContract
         MessageTypes.GenerateTestSchematic,
         MessageTypes.SummarizeDiagnostics,
         MessageTypes.ReportUiError,
+        MessageTypes.RequestSimulation,
+        MessageTypes.CancelSimulation,
     ];
 
     /// <summary>Message types the core sends to the web UI.</summary>
@@ -48,6 +50,8 @@ public static class BridgeContract
         MessageTypes.SolveResult,
         MessageTypes.SolveStatus,
         MessageTypes.DiagnosticsSummary,
+        MessageTypes.SimulationProgress,
+        MessageTypes.SimulationResult,
     ];
 
     /// <summary>Every message type in the contract.</summary>
@@ -88,6 +92,12 @@ public static class MessageTypes
 
     // Hardening (R4).
     public const string ReportUiError = "reportUiError";
+
+    // Simulation (R5).
+    public const string RequestSimulation = "requestSimulation";
+    public const string CancelSimulation = "cancelSimulation";
+    public const string SimulationProgress = "simulationProgress";
+    public const string SimulationResult = "simulationResult";
 
     // Editor events (R3).
     public const string StateChanged = "stateChanged";

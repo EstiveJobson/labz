@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "requestSimulation",
+  "id": "web-request-simulation-unknown-analysis",
+  "payload": {
+    "analysis": "noise",
+    "settings": {}
+  }
+}
