@@ -150,7 +150,7 @@ public sealed class BridgeSession
         _usageJson = usageJson;
 
         var document = Document();
-        var documentChanged = document != _document;
+        var documentChanged = _document is null || Json(document) != Json(_document);
         _document = document;
 
         var history = StateProjector.History(Editor);
@@ -181,19 +181,20 @@ public sealed class BridgeSession
     {
         var name = string.IsNullOrWhiteSpace(Project.Name) ? Strings.UntitledProject : Project.Name;
         var autosave = Strings.AutosaveEvery(AutosaveMinutes);
+        var history = StateProjector.ProjectHistory(Project);
         if (SaveFailed)
         {
-            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave);
+            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave, history);
         }
 
         if (Editor.IsDirty)
         {
-            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave);
+            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave, history);
         }
 
         return FilePath is null
-            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave)
-            : new DocumentView(name, "saved", Strings.StatusSaved, autosave);
+            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave, history)
+            : new DocumentView(name, "saved", Strings.StatusSaved, autosave, history);
     }
 
     private ProjectDocument NewDocument() => new()

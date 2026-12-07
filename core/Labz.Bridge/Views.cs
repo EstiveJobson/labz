@@ -4,7 +4,8 @@ namespace Labz.Bridge;
 // Property names are written in camelCase and null properties are left out (BridgeJson.Options).
 // Every text a person reads is pt-BR and every number is already a display string.
 
-public sealed record DocumentView(string Name, string SaveState, string Status, string Autosave);
+/// <summary>History is the newest project history entries (R6), left out when there are none.</summary>
+public sealed record DocumentView(string Name, string SaveState, string Status, string Autosave, IReadOnlyList<HistoryEntryView>? History = null);
 
 public sealed record UsageEntryView(string Target, string Label, string Display);
 
@@ -119,3 +120,25 @@ public sealed record SimulationResultPayload(
     IReadOnlyList<double?[]> Rows,
     IReadOnlyList<SimulationValueView> Values,
     IReadOnlyList<string> Log);
+
+// R6 assistant payloads. The key is never part of any of them (BRG-6).
+
+public sealed record HistoryEntryView(string At, string Source, string Change);
+
+public sealed record AssistantModelView(string Id, string Label);
+
+public sealed record AssistantStatusPayload(bool Available, string KeySource, string Model, IReadOnlyList<AssistantModelView> Models, string Message);
+
+public sealed record AssistantProgressPayload(long RequestId, string Mode, string State, string? Message = null);
+
+public sealed record AssistantSegmentView(string Text, bool? Verified = null, string? ResultId = null);
+
+public sealed record ProposalItemView(string Label, string? Detail = null, string? From = null, string? To = null);
+
+public sealed record ProposalView(long ProposalId, string Kind, string Summary, IReadOnlyList<string> Assumptions, IReadOnlyList<ProposalItemView> Items);
+
+public sealed record RejectionView(IReadOnlyList<string> Reasons);
+
+public sealed record AssistantReplyPayload(long RequestId, string Mode, IReadOnlyList<AssistantSegmentView> Segments, ProposalView? Proposal = null, RejectionView? Rejection = null);
+
+public sealed record ProposalUpdatedPayload(long ProposalId, string Status, string? Message = null);

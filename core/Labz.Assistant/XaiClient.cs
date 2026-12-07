@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -64,7 +65,8 @@ public sealed class XaiClient : IDisposable
 
     public static TimeSpan DefaultTimeout { get; } = TimeSpan.FromSeconds(60);
 
-    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+    // Indented with "\n" on every platform, and readable UTF-8, so the AI-5 golden file is stable and reviewable.
+    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly HttpClient http;
     private readonly Uri endpoint;

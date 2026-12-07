@@ -6,6 +6,7 @@ using Labz.Core.Modules;
 using Labz.Core.Project;
 using Labz.Core.Units;
 using Labz.Modules.Circuits;
+using Labz.Modules.Circuits.Assistant;
 using Labz.Modules.Circuits.Editing;
 using Labz.Modules.Circuits.Model;
 using Labz.Modules.Circuits.Project;
@@ -34,6 +35,7 @@ public sealed class BridgeDispatcher
     private readonly ILog _log;
     private long _nextId;
     private long _nextSimulationId;
+    private long _nextAssistantRequest;
     private (CircuitEditor Editor, long Version)? _snapshot;
 
     public BridgeDispatcher(BridgeSession? session = null)
@@ -63,6 +65,7 @@ public sealed class BridgeDispatcher
         }
 
         Simulator = options.Publish is null ? null : new SimulationService(options.Publish, _simulate, _calculate, _log);
+        Assistant = options.Assistant is null || options.Publish is null ? null : new AssistantService(options.Assistant, options.Publish, _log);
         if (_autosave is not null)
         {
             Session.AutosaveMinutes = _autosave.LoadMinutes();
@@ -79,6 +82,9 @@ public sealed class BridgeDispatcher
 
     /// <summary>The background simulator, or null when there is no publisher to send results through.</summary>
     public SimulationService? Simulator { get; }
+
+    /// <summary>The Grok assistant, or null when the host gave no assistant options or no publisher (R6).</summary>
+    public AssistantService? Assistant { get; }
 
     /// <summary>Handles one message from the web UI. Safe to call from any thread.</summary>
     public IReadOnlyList<string> Handle(string? text)
@@ -283,6 +289,17 @@ public sealed class BridgeDispatcher
                 return RequestSimulation(command, payload);
             case MessageTypes.CancelSimulation:
                 return CancelSimulation(command);
+            case MessageTypes.RequestAssistantStatus:
+                return [BridgeJson.Write(MessageTypes.AssistantStatus, NextId(), command.Id, Assistant?.Status() ?? AssistantService.Off())];
+            case MessageTypes.SetAssistantSettings:
+                return SetAssistantSettings(command, payload);
+            case MessageTypes.AskAssistant:
+                return AskAssistant(command, payload);
+            case MessageTypes.CancelAssistant:
+                var stopped = Assistant?.Cancel() ?? throw new EditException(Strings.AssistantNothingToCancel);
+                return [BridgeJson.Write(MessageTypes.AssistantProgress, NextId(), command.Id, stopped)];
+            case MessageTypes.DecideProposal:
+                return DecideProposal(command, payload.GetProperty("proposalId").GetInt64(), Text(payload, "decision") == "accept");
             case MessageTypes.SummarizeDiagnostics:
                 var samples = payload.GetProperty("samplesMs").EnumerateArray().Select(sample => sample.GetDouble()).ToList();
                 var summary = DiagnosticsSummary.Summarize(Text(payload, "kind"), samples);
@@ -344,6 +361,91 @@ public sealed class BridgeDispatcher
 
         return [BridgeJson.Write(MessageTypes.SimulationProgress, NextId(), command.Id, cancelled)];
     }
+
+    /// <summary>Saves or removes the key and picks the model. The reply never holds the key (BRG-6).</summary>
+    private IReadOnlyList<string> SetAssistantSettings(BridgeCommand command, JsonElement payload)
+    {
+        if (Assistant is null)
+        {
+            throw new EditException(Strings.AssistantOff);
+        }
+
+        var key = payload.TryGetProperty("key", out var typed) ? typed.GetString() : null;
+        var clear = payload.TryGetProperty("clearKey", out var flag) && flag.GetBoolean();
+        var model = payload.TryGetProperty("model", out var picked) ? picked.GetString() : null;
+        var status = Assistant.ApplySettings(key, clear, model);
+        return [BridgeJson.Write(MessageTypes.AssistantStatus, NextId(), command.Id, status)];
+    }
+
+    /// <summary>Sends an idea or a question about a copy of the project; replies scheduled, or unavailable in pt-BR (AI-8).</summary>
+    private IReadOnlyList<string> AskAssistant(BridgeCommand command, JsonElement payload)
+    {
+        var mode = Text(payload, "mode");
+        AssistantProgressPayload progress;
+        if (Assistant is null)
+        {
+            progress = new AssistantProgressPayload(++_nextAssistantRequest, mode, "unavailable", Strings.AssistantOff);
+        }
+        else
+        {
+            var snapshot = ProjectLoader.Load(ProjectLoader.Save(Session.Project)).Document ?? SolveSnapshot();
+            progress = Assistant.Ask(mode, Text(payload, "text"), snapshot);
+        }
+
+        return [BridgeJson.Write(MessageTypes.AssistantProgress, NextId(), command.Id, progress)];
+    }
+
+    /// <summary>
+    /// Accepts or rejects a proposal, all or nothing (AI-7). A change is read again against the project as it is
+    /// now, applied as one undo step with history source grok, and recalculated; a circuit opens as a new project.
+    /// Rejecting changes nothing.
+    /// </summary>
+    private IReadOnlyList<string> DecideProposal(BridgeCommand command, long proposalId, bool accept)
+    {
+        var pending = Assistant?.Find(proposalId);
+        if (pending is null)
+        {
+            return [Updated(command, proposalId, "stale", Strings.ProposalUnknown)];
+        }
+
+        if (!accept)
+        {
+            Assistant!.Remove(proposalId);
+            _log.Event("assistant.proposal.rejected");
+            return [Updated(command, proposalId, "rejected")];
+        }
+
+        var at = Assistant!.Now;
+        if (pending.Circuit is { } circuit)
+        {
+            if (!MayDiscard())
+            {
+                return Unchanged(command);
+            }
+
+            Assistant.Remove(proposalId);
+            var name = Strings.IdeaProjectName(StateProjector.Clip(pending.Idea, 60));
+            Session.Load(AssistantHistory.NewProject(circuit, pending.Idea, name, Guid.NewGuid().ToString(), at), null);
+            _log.Event("assistant.proposal.accepted");
+            return [.. Full(command), Updated(command, proposalId, "accepted")];
+        }
+
+        Assistant.Remove(proposalId);
+        var read = ChangeProposalReader.Read(pending.ChangeReply, Session.Editor.Circuit);
+        if (read.Proposal is not { } proposal)
+        {
+            _log.Event("assistant.proposal.stale");
+            return [Updated(command, proposalId, "stale", Strings.ProposalStale(read.Reasons[0].Message))];
+        }
+
+        var scope = Session.Editor.ApplyParams([.. proposal.Changes.Select(change => (change.ComponentId, change.Parameter, change.To))]);
+        AssistantHistory.RecordChanges(Session.Project, proposal.Changes, at);
+        _log.Event("assistant.proposal.accepted");
+        return [.. Patch(command, scope), Updated(command, proposalId, "accepted")];
+    }
+
+    private string Updated(BridgeCommand command, long proposalId, string status, string? message = null) =>
+        BridgeJson.Write(MessageTypes.ProposalUpdated, NextId(), command.Id, new ProposalUpdatedPayload(proposalId, status, message));
 
     private IReadOnlyList<string> Open(BridgeCommand command, string? example)
     {

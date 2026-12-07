@@ -18,4 +18,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The same fake xAI service as the assistant tests: CI never calls the live API. -->
+  <ItemGroup>
+    <Compile Include="..\Labz.Assistant.Tests\FakeXai.cs" Link="FakeXai.cs" />
+  </ItemGroup>
+
 </Project>

@@ -77,6 +77,29 @@ public static class StateProjector
         return new HistoryView(editor.CanUndo, editor.CanRedo);
     }
 
+    /// <summary>The newest project history entries, newest first, or null when there are none (R6).</summary>
+    public static IReadOnlyList<HistoryEntryView>? ProjectHistory(ProjectDocument project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        var entries = project.History
+            .Where(entry => !string.IsNullOrWhiteSpace(entry.Change))
+            .Select((entry, index) => (entry, index))
+            .OrderByDescending(item => item.entry.At)
+            .ThenByDescending(item => item.index)
+            .Take(MaxHistory)
+            .Select(item => new HistoryEntryView(
+                item.entry.At.ToString("dd'/'MM'/'yyyy HH':'mm", CultureInfo.InvariantCulture),
+                item.entry.Source == "grok" ? "grok" : "user",
+                Clip(item.entry.Change.Trim(), 400)))
+            .ToList();
+        return entries.Count == 0 ? null : entries;
+    }
+
+    /// <summary>Cuts a text to <paramref name="max"/> characters, ending with an ellipsis when cut.</summary>
+    internal static string Clip(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
+
+    private const int MaxHistory = 50;
+
     private static ParamView Param(ComponentDocument component, ParameterDefinition parameter)
     {
         var text = component.Params.TryGetValue(parameter.Name, out var written) ? written : parameter.Default;

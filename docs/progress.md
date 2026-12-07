@@ -7,25 +7,35 @@ Branch: `feat/p4-grok-assistant`. Plan: `docs/restart-plan.md` (R6 and §3 globa
 - Endpoint: the Responses API (`POST https://api.x.ai/v1/responses`), `store: false`, JSON-schema structured output.
 - New core project `core/Labz.Assistant` (xAI client, prompts, explain payload, number check). Proposal reading and auto-layout live in `Labz.Modules.Circuits`. The bridge runs assistant work in the background, like simulation.
 - The key comes from Configurações (protected with Windows DPAPI by the host, behind `ISecretProtector`) or `XAI_API_KEY`. It goes web → core once and never core → web. CI uses only fake HTTP handlers.
+- `settings.json` is merged per setting (`autosaveMinutes`, `assistantModel`), so one setting never drops another.
 
 ## Acceptance IDs
-- Done: none yet.
-- Remaining: AI-1, AI-2, AI-3, AI-4, AI-5, AI-6, AI-7, AI-8, BRG-6.
+- Done (core and bridge tests): AI-1, AI-2, AI-3, AI-4, AI-5, AI-6, AI-7, AI-8, BRG-6. The host DPAPI and the web panels still have to land before the part is complete.
 - Notebook (Sérgio): AI-9, one real explain flow, offline mode.
 
+## Evidence so far
+- AI-1, BRG-6: `AssistantBridgeTests.The_key_never_reaches_logs_files_requests_or_the_web`, `The_repository_holds_no_key`.
+- AI-2: `ProposalReaderTests` (fixtures), `AssistantBridgeTests.An_idea_is_retried_once_then_accepted_as_a_new_project`, `Two_refused_ideas_show_the_reasons_and_change_nothing`, `ExplainAndRetryTests`.
+- AI-3: `ProposalReaderTests` (invalid fixtures with pt-BR reasons).
+- AI-4: `AutoLayoutTests`.
+- AI-5: `AssistantBridgeTests.The_ref1_explain_request_matches_the_golden_file` (`tests/Labz.Bridge.Tests/golden/explain-ref1.json`).
+- AI-6: `NumberCheckTests`, and the bridge change test.
+- AI-7: `AcceptProposalTests`, `AssistantBridgeTests.A_change_is_rejected_without_a_trace_or_accepted_as_one_undo_step`, `A_change_on_an_edited_value_is_stale`.
+- AI-8: `XaiClientTests`, `AssistantBridgeTests.A_failure_gives_a_ptbr_status_and_the_app_keeps_working`, `With_no_key_nothing_is_sent_and_the_app_keeps_working`, `Without_assistant_options_the_assistant_is_off`.
+
 ## Slices
-1. Branch, this note, draft PR. **(in progress)**
-2. Units: parse a quantity whose dimension comes from its unit.
-3. Proposal schemas and fixtures.
-4. Proposal readers with full reject (AI-2, AI-3).
-5. Auto-layout (AI-4).
-6. Editor batch apply and grok history (AI-7 core).
-7. `Labz.Assistant`: client, prompts, explain payload, number check (AI-5, AI-6, AI-8 core).
-8. Contract messages, fixtures, generated types (BRG-6).
-9. Bridge: settings, credential store, assistant service (AI-1, AI-7, AI-8).
+1. Branch, this note, draft PR. Done.
+2. Units: parse a quantity whose dimension comes from its unit. Done.
+3. Proposal schemas and fixtures. Done.
+4. Proposal readers with full reject (AI-2, AI-3). Done.
+5. Auto-layout (AI-4). Done.
+6. Editor batch apply and grok history (AI-7 core). Done.
+7. `Labz.Assistant`: client, prompts, explain payload, number check (AI-5, AI-6, AI-8 core). Done.
+8. Contract messages, fixtures, generated types (BRG-6). Done.
+9. Bridge: settings, credential store, assistant service (AI-1, AI-7, AI-8). Done.
 10. Host: DPAPI and wiring.
 11. Web: Configurações and the Assistente panel.
 12. Docs, checks, PR ready.
 
 ## Next step
-Slice 2.
+Slice 10: `DpapiProtector` in the host and `BridgeOptions.Assistant` wiring in `MainWindow.xaml.cs`.

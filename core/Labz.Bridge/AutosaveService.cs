@@ -33,7 +33,7 @@ public sealed class AutosaveService
 
     public string DataRoot { get; }
 
-    public string SettingsPath => Path.Combine(DataRoot, "settings.json");
+    public string SettingsPath => Path.Combine(DataRoot, SettingsFile.FileName);
 
     /// <summary>The saved interval in minutes, or the default when there is none or it is out of range.</summary>
     public int LoadMinutes()
@@ -61,16 +61,9 @@ public sealed class AutosaveService
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(minutes, MinMinutes);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(minutes, MaxMinutes);
-        try
-        {
-            Directory.CreateDirectory(DataRoot);
-            WriteAtomically(SettingsPath, JsonSerializer.Serialize(new { autosaveMinutes = minutes }));
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
+
+        // Merged, so the assistant model saved in the same file stays.
+        return SettingsFile.Set(SettingsPath, "autosaveMinutes", minutes);
     }
 
     /// <summary>The folder that holds a project's snapshots.</summary>

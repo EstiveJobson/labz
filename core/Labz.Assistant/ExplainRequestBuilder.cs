@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Labz.Core.Engine;
@@ -11,7 +12,8 @@ namespace Labz.Assistant;
 /// </summary>
 public static class ExplainRequestBuilder
 {
-    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+    // Compact: the message is a string inside the request, so indentation would only cost tokens.
+    private static readonly JsonSerializerOptions WriteOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static string UserMessage(string question, JsonNode project, IEnumerable<EngineResult> results, IEnumerable<string> warnings)
     {
