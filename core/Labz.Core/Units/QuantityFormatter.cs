@@ -47,6 +47,12 @@ public static class QuantityFormatter
             throw new DimensionMismatchException(quantity.Dimension, unit.Dimension);
         }
 
+        if (unit.NoPrefix)
+        {
+            var number = FormatBare(unit.FromSi(quantity.Value), significantDigits);
+            return unit.Display == "°" ? number + unit.Display : $"{number} {unit.Display}";
+        }
+
         return FormatScaled(unit.FromSi(quantity.Value), unit.Display, significantDigits);
     }
 

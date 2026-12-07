@@ -1,0 +1,119 @@
+using System.Diagnostics;
+
+namespace Labz.Spice.Tests;
+
+/// <summary>ngspice keeps global state, so every test that loads it runs in this one serial collection.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class NgspiceCollection
+{
+    public const string Name = "ngspice";
+}
+
+[Collection(NgspiceCollection.Name)]
+[Trait("Category", "Spice")]
+public sealed class NgspiceSessionTests
+{
+    private static readonly string[] Divider =
+    [
+        "* divider",
+        "V1 in 0 DC 10",
+        "R1 in out 1k",
+        "R2 out 0 1k",
+        ".op",
+        ".end",
+    ];
+
+    [Fact]
+    public void The_dll_loads_from_the_app_folder()
+    {
+        Assert.True(File.Exists(NgspiceSession.DefaultLibraryPath), NgspiceSession.DefaultLibraryPath);
+        Assert.Null(new NgspiceSession().TryLoad());
+    }
+
+    [Fact]
+    public void An_operating_point_returns_node_voltages_and_branch_currents()
+    {
+        var run = new NgspiceSession().Run(Divider);
+
+        Assert.Equal(SpiceRunStatus.Done, run.Status);
+        Assert.Equal(5.0, run.Vector("out")!.Real[0], 9);
+        Assert.Equal(-5e-3, run.Vector("v1#branch")!.Real[0], 9);
+    }
+
+    [Fact]
+    public void Two_runs_in_a_row_do_not_mix_their_plots()
+    {
+        var session = new NgspiceSession();
+        session.Run(Divider);
+        var second = session.Run(["* other", "V1 a 0 DC 3", "R1 a 0 1k", ".op", ".end"]);
+
+        Assert.Equal(SpiceRunStatus.Done, second.Status);
+        Assert.Equal(3.0, second.Vector("a")!.Real[0], 9);
+        Assert.Null(second.Vector("out"));
+    }
+
+    [Fact]
+    public void A_transient_reports_progress()
+    {
+        var fractions = new List<double>();
+        var progress = new SyncProgress(fractions.Add);
+        var run = new NgspiceSession().Run(
+            ["* rc", "V1 in 0 DC 1", "R1 in out 1k", "C1 out 0 1u IC=0", ".tran 1u 200m 0 1u uic", ".end"],
+            progress);
+
+        Assert.Equal(SpiceRunStatus.Done, run.Status);
+        Assert.NotEmpty(fractions);
+        Assert.Equal(fractions.Order(), fractions);
+        Assert.True(run.Vector("time")!.Length > 1000);
+    }
+
+    [Fact]
+    public async Task A_cancelled_run_stops_within_a_second_and_the_next_run_works()
+    {
+        using var cancel = new CancellationTokenSource();
+        var session = new NgspiceSession();
+        var started = new ManualResetEventSlim();
+        var progress = new SyncProgress(_ => started.Set());
+        var clock = new Stopwatch();
+        var task = Task.Run(() => session.Run(
+            ["* long", "V1 in 0 DC 1", "R1 in out 1k", "C1 out 0 1u IC=0", ".tran 1m 1000 0 1u uic", ".end"],
+            progress,
+            cancel.Token));
+
+        Assert.True(started.Wait(TimeSpan.FromSeconds(20)), "the run never reported progress");
+        clock.Start();
+        cancel.Cancel();
+        var run = await task;
+        clock.Stop();
+
+        Assert.Equal(SpiceRunStatus.Cancelled, run.Status);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1), $"halt took {clock.Elapsed}");
+        Assert.Equal(SpiceRunStatus.Done, session.Run(Divider).Status);
+    }
+
+    [Fact]
+    public void A_bad_netlist_fails_with_the_error_lines_and_the_log()
+    {
+        var run = new NgspiceSession().Run(["* bad", "V1 in 0 DC 1", "R1 in out", "Q9 a b", ".op", ".end"]);
+
+        Assert.Equal(SpiceRunStatus.Failed, run.Status);
+        Assert.NotEmpty(run.Errors);
+        Assert.NotEmpty(run.Log);
+        Assert.Equal(SpiceRunStatus.Done, new NgspiceSession().Run(Divider).Status);
+    }
+
+    [Fact]
+    public void A_missing_library_is_unavailable_and_never_throws()
+    {
+        var run = new NgspiceSession(Path.Combine(Path.GetTempPath(), "labz-missing", "ngspice.dll")).Run(Divider);
+
+        Assert.Equal(SpiceRunStatus.Unavailable, run.Status);
+        Assert.Equal(SpiceFailureCodes.LibraryMissing, run.FailureCode);
+    }
+
+    /// <summary>Reports on the calling thread, unlike <see cref="Progress{T}"/>.</summary>
+    private sealed class SyncProgress(Action<double> report) : IProgress<double>
+    {
+        public void Report(double value) => report(value);
+    }
+}

@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Labz.Core\Labz.Core.csproj" />
+    <ProjectReference Include="..\Labz.Spice\Labz.Spice.csproj" />
   </ItemGroup>
 
   <ItemGroup>

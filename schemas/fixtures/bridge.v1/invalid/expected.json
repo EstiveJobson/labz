@@ -220,5 +220,29 @@
     "replyTo": "web-request-state-with-field",
     "failsSchema": true,
     "message": "A mensagem não segue o contrato da interface."
+  },
+  "request-simulation-unknown-analysis.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-request-simulation-unknown-analysis",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "cancel-simulation-with-field.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-cancel-simulation-with-field",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
+  "inbound-simulation-progress.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-simulation-progress",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"simulationProgress\" é um evento."
+  },
+  "inbound-simulation-result.json": {
+    "code": "invalid_action",
+    "replyTo": "web-inbound-simulation-result",
+    "failsSchema": false,
+    "message": "O núcleo só aceita comandos. \"simulationResult\" é um evento."
   }
 }

@@ -1,4 +1,4 @@
-import type { ComponentType } from '../../../schemas/generated/bridge.v1';
+import type { ComponentType, RequestSimulationCommand, SimulationAnalysis } from '../../../schemas/generated/bridge.v1';
 import { BridgeError, type BridgeClient, type CommandType, type CoreEvent, type PayloadOf } from '../bridge/client';
 import { ptBR } from '../i18n/pt-BR';
 import type { EditorStore } from './store';
@@ -58,6 +58,9 @@ export class EditorActions {
   requestState = () => this.send('requestState', {});
   generateTestSchematic = (count: number) => this.send('generateTestSchematic', { count });
   summarize = (kind: 'latency' | 'frames', samplesMs: number[]) => this.send('summarizeDiagnostics', { kind, samplesMs });
+  /** Settings are the texts typed; the core parses them and refuses bad ones. */
+  simulate = (analysis: SimulationAnalysis, settings: RequestSimulationCommand['payload']['settings']) => this.send('requestSimulation', { analysis, settings });
+  cancelSimulation = () => this.send('cancelSimulation', {});
 
   /** Deletes what is selected on the schematic. */
   deleteSelection(): void {

@@ -5,7 +5,8 @@ namespace Labz.Core.Units;
 /// </summary>
 /// <param name="Symbol">Stable symbol used in result data and accepted by the parser (for example "Wh/day").</param>
 /// <param name="DisplaySymbol">pt-BR symbol shown to the user (for example "Wh/dia"); defaults to <paramref name="Symbol"/>.</param>
-public sealed record Unit(string Symbol, Dimension Dimension, double SiPerUnit, string? DisplaySymbol = null)
+/// <param name="NoPrefix">True for units that never take an engineering prefix, such as dB and degrees.</param>
+public sealed record Unit(string Symbol, Dimension Dimension, double SiPerUnit, string? DisplaySymbol = null, bool NoPrefix = false)
 {
     public string Display => DisplaySymbol ?? Symbol;
 

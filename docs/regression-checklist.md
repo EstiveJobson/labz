@@ -36,8 +36,20 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 - [ ] Diagnóstico → "Simular erro na interface" shows "Algo deu errado na interface" with "Recarregar a interface" and "Copiar detalhes". A new autosave copy appears at that moment. "Recarregar a interface" brings back the project as it was (PKG-3).
 - [ ] `%LOCALAPPDATA%\LABZ\logs\labz-<date>.log` holds only codes such as `app.started`, `project.saved`, `ui.failed` and stack traces: no file names, values, project names or user folder paths (PKG-2). `node tools/log-scan/scan-logs.mjs "$env:LOCALAPPDATA\LABZ\logs"` reports it clean.
 
+## Simulação (ngspice)
+
+- [ ] The package has `native/ngspice/x64/ngspice.dll` (with `sndfile.dll`, `samplerate.dll`, `libomp140.x86_64.dll`) and `licenses/ngspice/` (SIM-2).
+- [ ] REF-1, Simulação → Ponto de operação → Simular: each value shows ngspice and motor, within 3% in A and C and 0.5% in B (SIM-3).
+- [ ] REF-1 A, Varredura CC of BAT1 from `9 V` to `13 V` in `10 mV`: the load current rises smoothly from 9 V to 10 V and then follows (V − 9)/15,1 (SIM-6).
+- [ ] RC low-pass (R = `1 kΩ`, C = `100 nF`), Resposta em frequência from `10 Hz` to `100 kHz`, `100` points per decade, output on the capacitor node: fc reads about 1,592 kHz, with −3,01 dB and −45° (SIM-5). The Bode plots look right: log frequency axis, readable tick labels, gain above phase.
+- [ ] RC (R = `1 kΩ`, C = `1000 µF`), Transitório with Passo `1 ms` and Fim `5 s`: V(OUT) reaches about 7,585 V at 1 s and 11,92 V at 5 s (SIM-4).
+- [ ] A long Transitório: Diagnóstico → "Gerar esquema de teste (500 componentes)", then Transitório with Passo `1 ms` and Fim `150 s` (it runs for more than ten seconds). The progress bar moves, the schematic can still be dragged, and Cancelar stops it within a second. The project and its save state are unchanged (SIM-7).
+- [ ] `abc` as Passo is refused with a pt-BR message. A circuit ngspice cannot solve (two capacitors in series, no DC path) shows "Erro na simulação: …", and "Ver log do ngspice" shows the raw log (SIM-8).
+- [ ] With `ngspice.dll` renamed, Simular shows the pt-BR message that ngspice is missing, and Resultados still updates after an edit (SIM-2). Rename it back.
+
 ## Performance (notebook)
 
 - [ ] PRF-1: Diagnóstico → "Medir latência" on REF-1 and on the 500-component test schematic, three runs each: 95% of round trips under 50 ms, and the interface never freezes.
 - [ ] PRF-2: with 500 components, drag, pan and zoom with "Mostrar quadros por segundo" on: 95% of drag frames at 30 fps or more; the schematic, symbols and grid stay visible the whole time.
+- [ ] Repeat PRF-1 and PRF-2 with the Simulação screen open and a `.dc` plot of REF-1 on it (BRG-5).
 - [ ] Record the numbers in `docs/decisions/r3-performance.md` and in the pull request.

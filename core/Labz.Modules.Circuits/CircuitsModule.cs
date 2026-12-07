@@ -11,7 +11,7 @@ using Labz.Modules.Circuits.Validation;
 
 namespace Labz.Modules.Circuits;
 
-/// <summary>The Circuits module: the v0 component library, validation and the DC engine. No simulator yet (R5).</summary>
+/// <summary>The Circuits module: the v0 component library, validation, the DC engine and the ngspice simulator.</summary>
 public sealed class CircuitsModule : IModule
 {
     public string Id => "circuits";
@@ -22,7 +22,8 @@ public sealed class CircuitsModule : IModule
     /// <summary>Every formula the module's results name.</summary>
     public FormulaRegistry Formulas { get; } = CircuitFormulas.Create();
 
-    public IModuleSimulator? Simulator => null;
+    /// <summary>ngspice (R5). Loaded on first use; a missing DLL gives an unavailable outcome, never an exception.</summary>
+    public IModuleSimulator? Simulator { get; } = new Spice.CircuitSimulator();
 
     public IReadOnlyList<ModuleProblem> Validate(ProjectDocument project)
     {

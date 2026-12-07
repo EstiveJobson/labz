@@ -165,8 +165,12 @@
       "labz.modules.circuits": {
         "type": "Project",
         "dependencies": {
-          "Labz.Core": "[0.1.0, )"
+          "Labz.Core": "[0.1.0, )",
+          "Labz.Spice": "[0.1.0, )"
         }
+      },
+      "labz.spice": {
+        "type": "Project"
       },
       "JsonSchema.Net": {
         "type": "CentralTransitive",

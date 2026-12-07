@@ -94,3 +94,28 @@ public sealed record SolveResultPayload(
     IReadOnlyList<string> LedsOff);
 
 public sealed record SolveStatusPayload(long Revision, string State);
+
+public sealed record SimulationProgressPayload(long SimulationId, long Revision, string Analysis, string State, double? Fraction = null, string? Display = null);
+
+public sealed record SimulationTickView(double Value, string Display);
+
+public sealed record SimulationAxisView(string Id, string Label, string Unit, string Scale, double Min, double Max, IReadOnlyList<SimulationTickView> Ticks);
+
+public sealed record SimulationSeriesView(string Id, string ResultId, string Label, string Axis);
+
+public sealed record SimulationValueView(string ResultId, string Label, string Source, string Display);
+
+public sealed record SimulationResultPayload(
+    long SimulationId,
+    long Revision,
+    string Analysis,
+    PartView? Part,
+    string Status,
+    string Source,
+    string? Message,
+    IReadOnlyList<NoteView> Problems,
+    IReadOnlyList<SimulationAxisView> Axes,
+    IReadOnlyList<SimulationSeriesView> Series,
+    IReadOnlyList<double?[]> Rows,
+    IReadOnlyList<SimulationValueView> Values,
+    IReadOnlyList<string> Log);

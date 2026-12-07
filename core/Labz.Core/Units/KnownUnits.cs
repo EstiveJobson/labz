@@ -45,6 +45,12 @@ public static class KnownUnits
 
     public static Unit Dimensionless { get; } = new("", Dimension.None, 1);
 
+    /// <summary>Decibels of a voltage ratio (20·log10), used for AC gain. Never prefixed: "-3,01 dB".</summary>
+    public static Unit Decibel { get; } = new("dB", Dimension.None, 1, NoPrefix: true);
+
+    /// <summary>Degrees of phase. Never prefixed and written without a space: "-45°".</summary>
+    public static Unit Degree { get; } = new("°", Dimension.None, 1, NoPrefix: true);
+
     private static readonly Unit[] CanonicalUnits =
     [
         Volt,

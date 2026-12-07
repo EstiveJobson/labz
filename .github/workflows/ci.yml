@@ -52,6 +52,8 @@ jobs:
         run: dotnet build -c Release --no-restore
 
       # The log tests also write their logs here, so the scan below checks real log files (PKG-2).
+      # No filter: the Spice tests (Category=Spice) run too, against the committed native/ngspice DLLs
+      # (open decision 10). They share one serial collection per test project, since ngspice is global.
       - name: Test
         run: dotnet test -c Release --no-build
         env:

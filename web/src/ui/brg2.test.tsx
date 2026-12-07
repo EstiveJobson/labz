@@ -72,7 +72,7 @@ describe('BRG-2: panels show only core display strings', () => {
 
   it('no number formatting or parsing in the canvas and panel modules', () => {
     const forbidden = [/\.toFixed\(/, /\.toPrecision\(/, /\.toLocaleString\(/, /Intl\.NumberFormat/, /\bparseFloat\(/, /\bparseInt\(/, /\bNumber\(/];
-    const files = ['canvas', 'ui', 'editor', 'diagnostics'].flatMap((dir) => sources(path.join(srcDir, dir)));
+    const files = ['canvas', 'ui', 'editor', 'diagnostics', 'simulation'].flatMap((dir) => sources(path.join(srcDir, dir)));
     expect(files.length).toBeGreaterThan(10);
 
     const offenders = files.flatMap((file) => {

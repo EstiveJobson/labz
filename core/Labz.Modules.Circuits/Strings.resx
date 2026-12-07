@@ -243,4 +243,119 @@
   <data name="EditTooManyComponents" xml:space="preserve">
     <value>O esquema já tem o máximo de {0} componentes.</value>
   </data>
+  <!-- Simulation (ngspice, R5). -->
+  <data name="SimUnknownSetting" xml:space="preserve">
+    <value>A simulação não tem o campo "{0}".</value>
+  </data>
+  <data name="SimMissing" xml:space="preserve">
+    <value>Informe o campo "{0}" da simulação.</value>
+  </data>
+  <data name="SimBadValue" xml:space="preserve">
+    <value>O campo "{0}" da simulação não aceita o valor "{1}".</value>
+  </data>
+  <data name="SimBadValueBecause" xml:space="preserve">
+    <value>O campo "{0}" da simulação é inválido: {1}</value>
+  </data>
+  <data name="SimPositive" xml:space="preserve">
+    <value>O campo "{0}" da simulação deve ser maior que zero.</value>
+  </data>
+  <data name="SimOrder" xml:space="preserve">
+    <value>O campo "{0}" deve ser maior que o campo "{1}".</value>
+  </data>
+  <data name="SimTooManyPoints" xml:space="preserve">
+    <value>A simulação pediria {0} pontos e o limite é {1}. Aumente o passo ou reduza o intervalo.</value>
+  </data>
+  <data name="SimPointsPerDecade" xml:space="preserve">
+    <value>Pontos por década deve ser um número inteiro de 1 a {0}.</value>
+  </data>
+  <data name="SimNotASource" xml:space="preserve">
+    <value>{0} não é uma fonte de tensão, bateria ou painel solar.</value>
+  </data>
+  <data name="SimNoNet" xml:space="preserve">
+    <value>A ligação {0} não existe no esquema.</value>
+  </data>
+  <data name="SimBlocked" xml:space="preserve">
+    <value>A simulação não pode rodar: corrija os problemas do esquema.</value>
+  </data>
+  <data name="SimUnavailable" xml:space="preserve">
+    <value>O simulador ngspice não pôde ser carregado (ngspice.dll ausente ou incompleto). Os cálculos do motor continuam funcionando.</value>
+  </data>
+  <data name="SimFailed" xml:space="preserve">
+    <value>Erro na simulação: {0} Veja o log da simulação.</value>
+  </data>
+  <data name="SimNetlistRejected" xml:space="preserve">
+    <value>o ngspice recusou o circuito.</value>
+  </data>
+  <data name="SimAnalysisError" xml:space="preserve">
+    <value>o ngspice não concluiu a análise.</value>
+  </data>
+  <data name="SimSimulatorExit" xml:space="preserve">
+    <value>o ngspice parou de forma inesperada e será recarregado na próxima simulação.</value>
+  </data>
+  <data name="SimNoData" xml:space="preserve">
+    <value>o ngspice não devolveu resultados.</value>
+  </data>
+  <data name="SimWarnings" xml:space="preserve">
+    <value>O ngspice emitiu {0} aviso(s). Veja o log da simulação.</value>
+  </data>
+  <data name="SimField_source" xml:space="preserve">
+    <value>Fonte</value>
+  </data>
+  <data name="SimField_output" xml:space="preserve">
+    <value>Saída</value>
+  </data>
+  <data name="SimField_start" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="SimField_stop" xml:space="preserve">
+    <value>Fim</value>
+  </data>
+  <data name="SimField_step" xml:space="preserve">
+    <value>Passo</value>
+  </data>
+  <data name="SimField_fStart" xml:space="preserve">
+    <value>Frequência inicial</value>
+  </data>
+  <data name="SimField_fStop" xml:space="preserve">
+    <value>Frequência final</value>
+  </data>
+  <data name="SimField_pointsPerDecade" xml:space="preserve">
+    <value>Pontos por década</value>
+  </data>
+  <data name="SimTime" xml:space="preserve">
+    <value>Tempo</value>
+  </data>
+  <data name="SimFrequency" xml:space="preserve">
+    <value>Frequência</value>
+  </data>
+  <data name="SimSweptSource" xml:space="preserve">
+    <value>Tensão de {0}</value>
+  </data>
+  <data name="SimNodeVoltage" xml:space="preserve">
+    <value>V({0})</value>
+  </data>
+  <data name="SimCurrent" xml:space="preserve">
+    <value>I({0})</value>
+  </data>
+  <data name="SimComponentVoltage" xml:space="preserve">
+    <value>V em {0}</value>
+  </data>
+  <data name="SimGain" xml:space="preserve">
+    <value>Ganho de V({0})</value>
+  </data>
+  <data name="SimPhase" xml:space="preserve">
+    <value>Fase de V({0})</value>
+  </data>
+  <data name="SimCutoff" xml:space="preserve">
+    <value>Frequência de corte (−3 dB) de V({0})</value>
+  </data>
+  <data name="SimGainAtCutoff" xml:space="preserve">
+    <value>Ganho de V({0}) na frequência de corte</value>
+  </data>
+  <data name="SimPhaseAtCutoff" xml:space="preserve">
+    <value>Fase de V({0}) na frequência de corte</value>
+  </data>
+  <data name="SimNoCutoff" xml:space="preserve">
+    <value>O ganho de V({0}) não cai 3 dB no intervalo simulado: a frequência de corte fica fora dele.</value>
+  </data>
 </root>

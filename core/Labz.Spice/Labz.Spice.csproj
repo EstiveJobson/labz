@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Function pointers into ngspice.dll and [UnmanagedCallersOnly] callbacks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Labz.Spice.Tests" />
+  </ItemGroup>
+
+  <!-- ngspice and the libraries it imports, plus their licences, ship next to the app (SIM-2). -->
+  <ItemGroup>
+    <None Include="..\..\native\ngspice\x64\*.dll" Link="native\ngspice\x64\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\native\ngspice\licenses\*.txt" Link="licenses\ngspice\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\native\ngspice\README.md" Link="licenses\ngspice\README.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

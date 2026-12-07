@@ -4,6 +4,8 @@ import type {
   DocumentView,
   HistoryView,
   ProblemView,
+  SimulationProgressEvent,
+  SimulationResultEvent,
   SolveResultEvent,
   SolveStatusEvent,
   StateChangedEvent,
@@ -13,6 +15,8 @@ import type {
 import type { CoreEvent } from '../bridge/client';
 
 export type SolveResult = Omit<SolveResultEvent['payload'], 'part'>;
+export type SimulationResult = Omit<SimulationResultEvent['payload'], 'part'>;
+export type SimulationProgress = SimulationProgressEvent['payload'];
 export type Selection = { kind: 'component'; id: string } | { kind: 'wire'; id: string } | undefined;
 
 export interface Toast {
@@ -41,6 +45,10 @@ export interface EditorState {
   solveStatus: SolveStatusEvent['payload'] | undefined;
   /** The core's latest summaries of measured timings, by kind. */
   diagnostics: { latency?: readonly DiagnosticsItem[]; frames?: readonly DiagnosticsItem[] };
+  /** The latest ngspice result, whole once every part is in. */
+  simulation: SimulationResult | undefined;
+  /** State of the newest simulation request. */
+  simulationProgress: SimulationProgress | undefined;
   selection: Selection;
   toast: Toast | undefined;
 }
@@ -58,6 +66,8 @@ export const initialState: EditorState = {
   solve: undefined,
   solveStatus: undefined,
   diagnostics: {},
+  simulation: undefined,
+  simulationProgress: undefined,
   selection: undefined,
   toast: undefined,
 };
@@ -110,6 +120,20 @@ export class EditorStore {
       case 'diagnosticsSummary':
         this.set({ diagnostics: { ...this.state.diagnostics, [event.payload.kind]: event.payload.items } });
         break;
+      case 'simulationProgress':
+        if (newerProgress(this.state.simulationProgress, event.payload)) {
+          this.set({ simulationProgress: event.payload });
+        }
+        break;
+      case 'simulationResult': {
+        const whole = this.assemble('simulationResult', event.payload.simulationId, event.payload);
+        if (whole && (this.state.simulation?.simulationId ?? 0) <= event.payload.simulationId) {
+          const result: SimulationResultEvent['payload'] = { ...(whole as SimulationResultEvent['payload']) };
+          delete result.part;
+          this.set({ simulation: result });
+        }
+        break;
+      }
       case 'error':
         this.showToast(event.payload.message);
         break;
@@ -137,6 +161,11 @@ export class EditorStore {
       this.set({ toast: undefined });
     }
   };
+
+  /** A simulation is current when it ran on the revision on screen. */
+  static simulationCurrent(state: Pick<EditorState, 'simulation' | 'revision'>): boolean {
+    return state.simulation !== undefined && state.simulation.revision >= state.revision;
+  }
 
   /** Results are current when they belong to the revision on screen. */
   static resultsCurrent(state: Pick<EditorState, 'solve' | 'revision'>): boolean {
@@ -259,6 +288,32 @@ export function mergeParts(parts: readonly Partial[]): Record<string, unknown> {
   }
 
   return merged;
+}
+
+const progressStage: Record<SimulationProgress['state'], number> = {
+  scheduled: 0,
+  running: 1,
+  done: 2,
+  cancelled: 2,
+  blocked: 2,
+  failed: 2,
+  unavailable: 2,
+};
+
+/**
+ * True when `next` moves the simulation state on. Events of an older request are dropped, and so
+ * is a reply that arrives after the background events it announced (scheduled after running).
+ */
+export function newerProgress(current: SimulationProgress | undefined, next: SimulationProgress): boolean {
+  if (!current || next.simulationId > current.simulationId) {
+    return true;
+  }
+
+  if (next.simulationId < current.simulationId) {
+    return false;
+  }
+
+  return next.state === 'cancelled' || (progressStage[current.state] < 2 && progressStage[next.state] >= progressStage[current.state]);
 }
 
 /** The id-to-type-label map, or the previous one when it would be equal. */

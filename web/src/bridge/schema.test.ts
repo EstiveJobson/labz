@@ -33,6 +33,10 @@ import type {
   UndoCommand,
   RequestStateCommand,
   ReportUiErrorCommand,
+  RequestSimulationCommand,
+  CancelSimulationCommand,
+  SimulationProgressEvent,
+  SimulationResultEvent,
 } from '../../../schemas/generated/bridge.v1';
 
 const schemasDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'schemas');
@@ -559,6 +563,175 @@ const typedValid = {
     "id": "web-41",
     "payload": {}
   } satisfies ReportUiErrorCommand,
+  'request-simulation.json': {
+    "v": 1,
+    "type": "requestSimulation",
+    "id": "web-41",
+    "payload": {
+      "analysis": "dc",
+      "settings": {
+        "source": "BAT1",
+        "start": "9 V",
+        "stop": "13 V",
+        "step": "10 mV"
+      }
+    }
+  } satisfies RequestSimulationCommand,
+  'cancel-simulation.json': {
+    "v": 1,
+    "type": "cancelSimulation",
+    "id": "web-42",
+    "payload": {}
+  } satisfies CancelSimulationCommand,
+  'simulation-progress.json': {
+    "v": 1,
+    "type": "simulationProgress",
+    "id": "core-m3",
+    "payload": {
+      "simulationId": 2,
+      "revision": 4,
+      "analysis": "tran",
+      "state": "running",
+      "fraction": 0.45,
+      "display": "45 %"
+    }
+  } satisfies SimulationProgressEvent,
+  'simulation-result.json': {
+    "v": 1,
+    "type": "simulationResult",
+    "id": "core-m9",
+    "payload": {
+      "simulationId": 2,
+      "revision": 4,
+      "analysis": "ac",
+      "status": "done",
+      "source": "ngspice",
+      "problems": [],
+      "axes": [
+        {
+          "id": "x",
+          "label": "Frequência (Hz)",
+          "unit": "Hz",
+          "scale": "log",
+          "min": 10,
+          "max": 100000,
+          "ticks": [
+            {
+              "value": 10,
+              "display": "10 Hz"
+            },
+            {
+              "value": 1000,
+              "display": "1 kHz"
+            },
+            {
+              "value": 100000,
+              "display": "100 kHz"
+            }
+          ]
+        },
+        {
+          "id": "dB",
+          "label": "Ganho (dB)",
+          "unit": "dB",
+          "scale": "linear",
+          "min": -40,
+          "max": 0,
+          "ticks": [
+            {
+              "value": -40,
+              "display": "-40 dB"
+            },
+            {
+              "value": -20,
+              "display": "-20 dB"
+            },
+            {
+              "value": 0,
+              "display": "0 dB"
+            }
+          ]
+        },
+        {
+          "id": "°",
+          "label": "Fase (°)",
+          "unit": "°",
+          "scale": "linear",
+          "min": -90,
+          "max": 0,
+          "ticks": [
+            {
+              "value": -90,
+              "display": "-90°"
+            },
+            {
+              "value": -45,
+              "display": "-45°"
+            },
+            {
+              "value": 0,
+              "display": "0°"
+            }
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "node.OUT.V.dB",
+          "resultId": "node.OUT.V",
+          "label": "Ganho de V(OUT)",
+          "axis": "dB"
+        },
+        {
+          "id": "node.OUT.V.phase",
+          "resultId": "node.OUT.V",
+          "label": "Fase de V(OUT)",
+          "axis": "°"
+        }
+      ],
+      "rows": [
+        [
+          10,
+          -0.0004,
+          -0.57
+        ],
+        [
+          1591.55,
+          -3.0103,
+          -45
+        ],
+        [
+          100000,
+          -35.96,
+          -89.09
+        ]
+      ],
+      "values": [
+        {
+          "resultId": "ac.OUT.fc",
+          "label": "Frequência de corte (−3 dB) de V(OUT)",
+          "source": "ngspice",
+          "display": "1,592 kHz"
+        },
+        {
+          "resultId": "ac.OUT.gainAtFc",
+          "label": "Ganho de V(OUT) na frequência de corte",
+          "source": "ngspice",
+          "display": "-3,01 dB"
+        },
+        {
+          "resultId": "ac.OUT.phaseAtFc",
+          "label": "Fase de V(OUT) na frequência de corte",
+          "source": "ngspice",
+          "display": "-45°"
+        }
+      ],
+      "log": [
+        "stdout Circuit: * LABZ netlist for ngspice: .ac",
+        "stdout Doing analysis at TEMP = 27.000000 and TNOM = 27.000000"
+      ]
+    }
+  } satisfies SimulationResultEvent,
 } satisfies Record<string, BridgeMessage>;
 
 interface Expectation {

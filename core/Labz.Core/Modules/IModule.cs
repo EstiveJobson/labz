@@ -5,8 +5,8 @@ namespace Labz.Core.Modules;
 
 /// <summary>
 /// A LABZ module (Circuits in v0). Every module draws and simulates (plan rule G5): it declares its
-/// component types, validates a project, and calculates results through the engine. The simulator
-/// slot stays empty until ngspice lands (R5).
+/// component types, validates a project, calculates results through the engine, and may offer an
+/// external simulator (ngspice for Circuits, R5).
 /// </summary>
 public interface IModule
 {
@@ -44,5 +44,16 @@ public sealed record ModuleCalculation(ResultStore Results, IReadOnlyList<Module
     public bool Succeeded => !Problems.Any(problem => problem.Blocking);
 }
 
-/// <summary>Placeholder for a module's external simulator (R5).</summary>
-public interface IModuleSimulator;
+/// <summary>A module's external simulator (ngspice for Circuits, R5).</summary>
+public interface IModuleSimulator
+{
+    /// <summary>
+    /// Validates the project and the request, then simulates. Never throws for a circuit or simulator
+    /// problem: the outcome carries the status, a pt-BR message and the raw log.
+    /// </summary>
+    SimulationOutcome Simulate(
+        ProjectDocument project,
+        SimulationRequest request,
+        IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default);
+}

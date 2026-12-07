@@ -25,13 +25,17 @@ export type BridgeMessage =
   | GenerateTestSchematicCommand
   | SummarizeDiagnosticsCommand
   | ReportUiErrorCommand
+  | RequestSimulationCommand
+  | CancelSimulationCommand
   | PongEvent
   | CoreErrorEvent
   | StateChangedEvent
   | StatePatchEvent
   | SolveResultEvent
   | SolveStatusEvent
-  | DiagnosticsSummaryEvent;
+  | DiagnosticsSummaryEvent
+  | SimulationProgressEvent
+  | SimulationResultEvent;
 export type MessageId = string;
 export type ComponentType =
   | 'resistor'
@@ -53,10 +57,18 @@ export type Coordinate = number;
  */
 export type EntityId = string;
 /**
+ * ngspice analysis: operating point, DC sweep, AC sweep or transient.
+ */
+export type SimulationAnalysis = 'op' | 'dc' | 'ac' | 'tran';
+/**
  * Core state revision. Results for an older revision are stale.
  */
 export type Revision = number;
 export type Rotation = 0 | 90 | 180 | 270;
+/**
+ * Number of a simulation request, counted by the core. Progress and results name it.
+ */
+export type SimulationId = number;
 
 /**
  * Command. Health check; the core answers with pong.
@@ -315,6 +327,56 @@ export interface ReportUiErrorCommand {
   payload: {};
 }
 /**
+ * Command. Runs one ngspice analysis on a snapshot of the circuit in the background. Settings are the texts the person typed; the core parses them and refuses bad ones with invalid_action. Reply: simulationProgress (scheduled).
+ */
+export interface RequestSimulationCommand {
+  v: 1;
+  type: 'requestSimulation';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    analysis: SimulationAnalysis;
+    settings: {
+      source?: EntityId;
+      output?: EntityId;
+      /**
+       * DC sweep start, such as "9 V".
+       */
+      start?: string;
+      /**
+       * DC sweep end or transient end, such as "13 V" or "5 s".
+       */
+      stop?: string;
+      /**
+       * DC sweep step or transient time step, such as "10 mV" or "1 ms".
+       */
+      step?: string;
+      /**
+       * AC start frequency, such as "10 Hz".
+       */
+      fStart?: string;
+      /**
+       * AC end frequency, such as "100 kHz".
+       */
+      fStop?: string;
+      /**
+       * AC points per decade, such as "100".
+       */
+      pointsPerDecade?: string;
+    };
+  };
+}
+/**
+ * Command. Stops the simulation in progress. The project is not changed. Reply: simulationProgress (cancelled).
+ */
+export interface CancelSimulationCommand {
+  v: 1;
+  type: 'cancelSimulation';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
  * Event. Reply to ping with the core and contract versions.
  */
 export interface PongEvent {
@@ -563,5 +625,110 @@ export interface DiagnosticsSummaryEvent {
 export interface DiagnosticsItem {
   id: string;
   label: string;
+  display: string;
+}
+/**
+ * Event. State of a simulation. While running, fraction (0 to 1) places the progress bar and display is its pt-BR text.
+ */
+export interface SimulationProgressEvent {
+  v: 1;
+  type: 'simulationProgress';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    simulationId: SimulationId;
+    revision: Revision;
+    analysis: SimulationAnalysis;
+    state: 'scheduled' | 'running' | 'done' | 'cancelled' | 'blocked' | 'failed' | 'unavailable';
+    fraction?: number;
+    display?: string;
+  };
+}
+/**
+ * Event. The outcome of a simulation for the revision it ran on: plot axes with core tick labels, curves as rows of numbers, single values with their source, the pt-BR message and the raw ngspice log. May be split into parts.
+ */
+export interface SimulationResultEvent {
+  v: 1;
+  type: 'simulationResult';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    simulationId: SimulationId;
+    revision: Revision;
+    analysis: SimulationAnalysis;
+    part?: MessagePart;
+    status: 'done' | 'blocked' | 'failed' | 'cancelled' | 'unavailable';
+    source: 'ngspice';
+    message?: string;
+    problems: NoteView[];
+    /**
+     * @maxItems 8
+     */
+    axes:
+      | []
+      | [SimulationAxis]
+      | [SimulationAxis, SimulationAxis]
+      | [SimulationAxis, SimulationAxis, SimulationAxis]
+      | [SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis]
+      | [SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis]
+      | [SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis]
+      | [SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis, SimulationAxis]
+      | [
+          SimulationAxis,
+          SimulationAxis,
+          SimulationAxis,
+          SimulationAxis,
+          SimulationAxis,
+          SimulationAxis,
+          SimulationAxis,
+          SimulationAxis
+        ];
+    series: SimulationSeries[];
+    /**
+     * Plot points: x first, then one value per series (null where ngspice gave no finite number).
+     */
+    rows: [number | null, ...(number | null)[]][];
+    values: SimulationValue[];
+    log: string[];
+  };
+}
+/**
+ * A plot axis. Id "x" is the swept value; the others are value axes, one per unit. The web maps values to pixels with min, max and scale and draws only the tick labels given.
+ */
+export interface SimulationAxis {
+  id: string;
+  label: string;
+  unit: string;
+  scale: 'linear' | 'log';
+  min: number;
+  max: number;
+  /**
+   * @maxItems 40
+   */
+  ticks: SimulationTick[];
+}
+/**
+ * An axis tick: where it goes, and its pt-BR label from the core.
+ */
+export interface SimulationTick {
+  value: number;
+  display: string;
+}
+/**
+ * One curve: column index + 1 in each row (column 0 is x), drawn against the named value axis.
+ */
+export interface SimulationSeries {
+  id: string;
+  resultId: string;
+  label: string;
+  axis: string;
+}
+/**
+ * A single result as shown, tagged with where it came from: the C# engine or ngspice.
+ */
+export interface SimulationValue {
+  resultId: string;
+  label: string;
+  source: 'engine' | 'ngspice';
   display: string;
 }

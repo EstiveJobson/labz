@@ -40,8 +40,14 @@ public sealed class BridgeOptions
     /// <summary>Where events and failures are recorded (PKG-2). Null keeps no log.</summary>
     public ILog? Log { get; init; }
 
+    /// <summary>Where ngspice.dll is. Null uses the copy next to the app (native/ngspice/x64).</summary>
+    public string? NgspicePath { get; init; }
+
     // Tests stand in for a slow solve and for an unexpected exception.
     internal Func<CircuitModel, CancellationToken, ModuleCalculation>? Calculate { get; init; }
 
     internal Func<BridgeCommand, BridgeSession, string, IReadOnlyList<string>>? FaultInjection { get; init; }
+
+    // Tests stand in for ngspice.
+    internal SimulationService.Simulate? Simulate { get; init; }
 }

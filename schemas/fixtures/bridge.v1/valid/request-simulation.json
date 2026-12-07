@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "type": "requestSimulation",
+  "id": "web-41",
+  "payload": {
+    "analysis": "dc",
+    "settings": {
+      "source": "BAT1",
+      "start": "9 V",
+      "stop": "13 V",
+      "step": "10 mV"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "type": "simulationProgress",
+  "id": "core-m3",
+  "payload": {
+    "simulationId": 2,
+    "revision": 4,
+    "analysis": "tran",
+    "state": "running",
+    "fraction": 0.45,
+    "display": "45 %"
+  }
+}
