@@ -231,7 +231,7 @@ public sealed partial class AssistantBridgeTests : IDisposable
     [Fact]
     public async Task A_change_is_rejected_without_a_trace_or_accepted_as_one_undo_step()
     {
-        var dispatcher = Dispatcher(key: FakeKey, ref1: true);
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true, solveDelay: TimeSpan.Zero);
         _xai.Reply(ExplainReply).Reply(ExplainReply);
 
         Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "O LED está seguro?" }""");
@@ -264,6 +264,12 @@ public sealed partial class AssistantBridgeTests : IDisposable
         Assert.Equal("R1.resistance: 150 Ω → 180 Ω", history["change"]!.GetValue<string>());
         Assert.Equal("accepted", Payload(replies[1], MessageTypes.ProposalUpdated)["status"]!.GetValue<string>());
         Assert.Equal("grok", dispatcher.Session.Project.History[^1].Source);
+
+        // D5: the engine recalculates the accepted values; the new current is the engine's, not Grok's.
+        var revision2 = patch["revision"]!.GetValue<long>();
+        var solved = await _events.WaitFor(MessageTypes.SolveResult, result => result["revision"]!.GetValue<long>() == revision2);
+        var r1 = solved["components"]!.AsArray().Single(row => row!["componentId"]!.GetValue<string>() == "R1")!;
+        Assert.NotEqual("19,87 mA", r1["current"]!["display"]!.GetValue<string>());
 
         Send(dispatcher, "undo", "{}");
         Assert.Equal("150 Ω", dispatcher.Session.Project.Modules.Circuits.Components.Single(component => component.Id == "R1").Params["resistance"]);
@@ -445,12 +451,13 @@ public sealed partial class AssistantBridgeTests : IDisposable
         AutosaveService? autosave = null,
         Func<string, string?>? readEnvironment = null,
         TimeSpan? timeout = null,
-        bool simulate = false)
+        bool simulate = false,
+        TimeSpan? solveDelay = null)
     {
         var options = new BridgeOptions
         {
             Publish = _events.Add,
-            SolveDelay = TimeSpan.FromHours(1),
+            SolveDelay = solveDelay ?? TimeSpan.FromHours(1),
             Log = log,
             Dialogs = dialogs,
             Autosave = autosave,
