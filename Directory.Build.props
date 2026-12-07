@@ -9,6 +9,8 @@
     <NeutralLanguage>pt-BR</NeutralLanguage>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Restore the win-x64 graph too, so the lock files already cover "dotnet publish -r win-x64" (PKG-1). -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <RestoreLockedMode Condition="'$(GITHUB_ACTIONS)' == 'true'">true</RestoreLockedMode>
     <!-- Keep packages in the global folder so the CI NuGet cache can restore them. -->
     <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>

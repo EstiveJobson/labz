@@ -1,0 +1,92 @@
+// Builds the LABZ release zip (PKG-1): a framework-dependent publish of the WPF host with the web
+// build in wwwroot/, plus the font licenses. No installer and no auto-update.
+// Usage: node tools/package/package.mjs [--out <folder>]   (run "npm run build" in web/ first)
+// Prints the zip path; on GitHub Actions it also sets the "name" and "zip" step outputs.
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkPackage } from './check-package.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const host = path.join(root, 'host', 'Labz.Host', 'Labz.Host.csproj');
+const fonts = path.join(root, 'web', 'src', 'assets', 'fonts');
+
+export const runtime = 'win-x64';
+
+// Windows' own bsdtar writes zip files; a GNU tar earlier in PATH (Git Bash) cannot.
+const tar = path.join(process.env.SystemRoot ?? String.raw`C:\Windows`, 'System32', 'tar.exe');
+
+export function packageName(version) {
+  return `LABZ-${version}-${runtime}`;
+}
+
+function run(command, args) {
+  return execFileSync(command, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
+}
+
+function fail(message, problems = []) {
+  console.error(message);
+  for (const problem of problems) {
+    console.error(`  ${problem}`);
+  }
+  process.exit(1);
+}
+
+function main(args) {
+  const outIndex = args.indexOf('--out');
+  const out = path.resolve(root, outIndex >= 0 ? args[outIndex + 1] : 'artifacts');
+  if (!existsSync(path.join(root, 'web', 'dist', 'index.html'))) {
+    fail('web/dist/index.html is missing. Run "npm ci" and "npm run build" in web/ first.');
+  }
+
+  const version = run('dotnet', ['msbuild', host, '-getProperty:Version']);
+  const name = packageName(version);
+  const folder = path.join(out, name);
+  const zip = path.join(out, `${name}.zip`);
+  rmSync(folder, { recursive: true, force: true });
+  rmSync(zip, { force: true });
+  mkdirSync(out, { recursive: true });
+
+  execFileSync('dotnet', ['publish', host, '-c', 'Release', '-r', runtime, '--self-contained', 'false', '-o', folder], {
+    cwd: root,
+    stdio: 'inherit',
+  });
+
+  // The fonts ship inside the web build; their licenses ship next to them (SIL OFL 1.1).
+  for (const family of readdirSync(fonts, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
+    cpSync(path.join(fonts, family.name, 'OFL.txt'), path.join(folder, 'licenses', 'fonts', family.name, 'OFL.txt'));
+  }
+
+  let problems = checkPackage(folder);
+  if (problems.length > 0) {
+    fail(`The published folder ${folder} is not complete:`, problems);
+  }
+
+  // -a picks the zip format from the extension; the folder is the zip's top level.
+  run(tar, ['-a', '-c', '-f', zip, '-C', out, name]);
+
+  // Check what people will actually unzip.
+  const unzipped = mkdtempSync(path.join(os.tmpdir(), 'labz-package-'));
+  try {
+    run(tar, ['-x', '-f', zip, '-C', unzipped]);
+    problems = checkPackage(path.join(unzipped, name));
+  } finally {
+    rmSync(unzipped, { recursive: true, force: true });
+  }
+
+  if (problems.length > 0) {
+    fail(`The zip ${zip} is not complete:`, problems);
+  }
+
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `name=${name}\nzip=${zip}\n`);
+  }
+
+  console.log(zip);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2));
+}
