@@ -35,6 +35,7 @@ public static class BridgeContract
         MessageTypes.SetAutosaveInterval,
         MessageTypes.GenerateTestSchematic,
         MessageTypes.SummarizeDiagnostics,
+        MessageTypes.ReportUiError,
     ];
 
     /// <summary>Message types the core sends to the web UI.</summary>
@@ -84,6 +85,9 @@ public static class MessageTypes
     public const string SetAutosaveInterval = "setAutosaveInterval";
     public const string GenerateTestSchematic = "generateTestSchematic";
     public const string SummarizeDiagnostics = "summarizeDiagnostics";
+
+    // Hardening (R4).
+    public const string ReportUiError = "reportUiError";
 
     // Editor events (R3).
     public const string StateChanged = "stateChanged";

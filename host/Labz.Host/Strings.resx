@@ -52,6 +52,21 @@
   <data name="WebViewCrashed" xml:space="preserve">
     <value>A interface do LABZ parou de responder. Feche e abra o LABZ de novo.</value>
   </data>
+  <data name="CrashTitle" xml:space="preserve">
+    <value>LABZ: erro inesperado</value>
+  </data>
+  <data name="CrashContinueSaved" xml:space="preserve">
+    <value>Ocorreu um erro inesperado no LABZ. Uma cópia do projeto foi guardada no histórico de autosave. Você pode continuar trabalhando; se algo parecer errado, salve o projeto e abra o LABZ de novo.</value>
+  </data>
+  <data name="CrashContinue" xml:space="preserve">
+    <value>Ocorreu um erro inesperado no LABZ. Você pode continuar trabalhando; se algo parecer errado, salve o projeto e abra o LABZ de novo.</value>
+  </data>
+  <data name="CrashClosingSaved" xml:space="preserve">
+    <value>O LABZ encontrou um erro inesperado e precisa fechar. Uma cópia do projeto foi guardada no histórico de autosave.</value>
+  </data>
+  <data name="CrashClosing" xml:space="preserve">
+    <value>O LABZ encontrou um erro inesperado e precisa fechar.</value>
+  </data>
   <data name="OpenDialogTitle" xml:space="preserve">
     <value>Abrir projeto</value>
   </data>

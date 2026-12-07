@@ -1282,6 +1282,52 @@ input:focus-visible,
   font-weight: 600;
 }
 
+/* Unexpected error (States.dc.html): left aligned, actions in a row, details on request */
+
+.state-body-start {
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 28px 32px;
+}
+
+.state-body-start .state-text {
+  max-width: 520px;
+}
+
+.error-mark path {
+  fill: none;
+  stroke: var(--lz-color-danger);
+  stroke-width: 0.85;
+  stroke-linecap: round;
+}
+
+.error-details {
+  width: 100%;
+  max-width: 720px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--lz-color-field);
+  border: 1px solid var(--lz-color-hairline);
+  font-family: var(--lz-font-mono);
+  font-size: 11px;
+  color: var(--lz-color-text-3);
+}
+
+.error-details summary {
+  cursor: pointer;
+}
+
+.error-details pre {
+  margin: 8px 0 0;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
 .state-text {
   margin: 0;
   max-width: 360px;

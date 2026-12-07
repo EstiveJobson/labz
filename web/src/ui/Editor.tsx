@@ -4,6 +4,7 @@ import { fitOptions, Schematic } from '../canvas/Schematic';
 import { FrameRecorder, measureLatency } from '../diagnostics/meters';
 import { useEditor, useEditorContext } from '../editor/context';
 import { ptBR } from '../i18n/pt-BR';
+import { SimulatedFailure } from './ErrorBoundary';
 import { WarningIcon } from './icons';
 import type { MenuItem } from './Menu';
 import { Palette } from './Palette';
@@ -22,6 +23,7 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
   const [recorder] = useState(() => new FrameRecorder());
   const [showFps, setShowFps] = useState(false);
   const [latency, setLatency] = useState<'off' | 'measuring' | 'done'>('off');
+  const [failing, setFailing] = useState(false);
 
   // The schematic fits once the nodes of the newly opened drawing are in (the first state, too).
   const [fitRequest, setFitRequest] = useState(1);
@@ -102,10 +104,12 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
     { label: ptBR.generateTest, onSelect: () => void actions.generateTestSchematic(testSchematicSize).then(fit) },
     { label: ptBR.measureLatency, onSelect: () => void runLatency(), disabled: latency === 'measuring' },
     { label: ptBR.showFps, onSelect: () => setShowFps((value) => !value), checked: showFps },
+    { label: ptBR.simulateUiError, onSelect: () => setFailing(true) },
   ];
 
   return (
     <div className="app">
+      {failing && <SimulatedFailure />}
       <TopBar coreVersion={coreVersion} diagnostics={diagnostics} onOpened={fit} />
       <div className="workspace">
         <Palette center={center} onWireHint={() => store.showToast(ptBR.wireHint)} />

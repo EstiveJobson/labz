@@ -32,6 +32,7 @@ import type {
   SummarizeDiagnosticsCommand,
   UndoCommand,
   RequestStateCommand,
+  ReportUiErrorCommand,
 } from '../../../schemas/generated/bridge.v1';
 
 const schemasDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'schemas');
@@ -552,6 +553,12 @@ const typedValid = {
     "id": "web-40",
     "payload": {}
   } satisfies RequestStateCommand,
+  'report-ui-error.json': {
+    "v": 1,
+    "type": "reportUiError",
+    "id": "web-41",
+    "payload": {}
+  } satisfies ReportUiErrorCommand,
 } satisfies Record<string, BridgeMessage>;
 
 interface Expectation {

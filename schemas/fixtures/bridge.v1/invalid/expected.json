@@ -155,6 +155,12 @@
     "failsSchema": true,
     "message": "A mensagem não segue o contrato da interface."
   },
+  "report-ui-error-with-field.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-report-ui-error-with-field",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
   "set-autosave-number.json": {
     "code": "schema_invalid",
     "replyTo": "web-set-autosave-number",

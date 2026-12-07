@@ -65,6 +65,9 @@
       "$ref": "#/$defs/summarizeDiagnostics"
     },
     {
+      "$ref": "#/$defs/reportUiError"
+    },
+    {
       "$ref": "#/$defs/pong"
     },
     {
@@ -1512,6 +1515,38 @@
               "maxItems": 2000
             }
           }
+        }
+      }
+    },
+    "reportUiError": {
+      "title": "ReportUiErrorCommand",
+      "description": "Command. The web UI failed and shows its error screen. The core records it in the log, without details, and writes an emergency autosave snapshot (PKG-3). Reply: statePatch with no changes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "reportUiError"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
         }
       }
     },

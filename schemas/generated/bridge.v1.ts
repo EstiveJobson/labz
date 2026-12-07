@@ -24,6 +24,7 @@ export type BridgeMessage =
   | SetAutosaveIntervalCommand
   | GenerateTestSchematicCommand
   | SummarizeDiagnosticsCommand
+  | ReportUiErrorCommand
   | PongEvent
   | CoreErrorEvent
   | StateChangedEvent
@@ -302,6 +303,16 @@ export interface SummarizeDiagnosticsCommand {
      */
     samplesMs: number[];
   };
+}
+/**
+ * Command. The web UI failed and shows its error screen. The core records it in the log, without details, and writes an emergency autosave snapshot (PKG-3). Reply: statePatch with no changes.
+ */
+export interface ReportUiErrorCommand {
+  v: 1;
+  type: 'reportUiError';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
 }
 /**
  * Event. Reply to ping with the core and contract versions.

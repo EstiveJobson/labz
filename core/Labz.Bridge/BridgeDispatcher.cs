@@ -264,6 +264,11 @@ public sealed class BridgeDispatcher
                 var samples = payload.GetProperty("samplesMs").EnumerateArray().Select(sample => sample.GetDouble()).ToList();
                 var summary = DiagnosticsSummary.Summarize(Text(payload, "kind"), samples);
                 return [BridgeJson.Write(MessageTypes.DiagnosticsSummary, NextId(), command.Id, summary)];
+            case MessageTypes.ReportUiError:
+                // The page keeps its error details to itself; the log gets only the code (PKG-2).
+                _log.Event("ui.failed");
+                EmergencySnapshotLocked();
+                return Unchanged(command);
             default:
                 return [Error(command.Id, ErrorCodes.InvalidAction, Strings.ActionFailed)];
         }

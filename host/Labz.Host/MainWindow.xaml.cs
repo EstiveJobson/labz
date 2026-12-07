@@ -35,6 +35,7 @@ public partial class MainWindow : Window
             Log = App.Log,
         });
         _relay = new MessageRelay(_dispatcher);
+        App.Crashes.Dispatcher = _dispatcher;
 
         // The tick only starts the snapshot: the core may be busy behind a file dialog, and the
         // UI thread must never wait for it.
@@ -88,6 +89,7 @@ public partial class MainWindow : Window
             core.ProcessFailed += (_, args) =>
             {
                 App.Log.Event("webview.process_failed." + args.ProcessFailedKind.ToString().ToLowerInvariant());
+                _ = Task.Run(() => _dispatcher.AutosaveNow(force: true));
                 ShowMessage(Strings.WebViewCrashed);
             };
             core.Navigate(NavigationPolicy.StartUri.AbsoluteUri);

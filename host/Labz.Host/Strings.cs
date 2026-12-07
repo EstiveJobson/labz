@@ -16,6 +16,16 @@ internal static class Strings
 
     public static string WebViewCrashed => Get(nameof(WebViewCrashed));
 
+    public static string CrashTitle => Get(nameof(CrashTitle));
+
+    public static string CrashContinueSaved => Get(nameof(CrashContinueSaved));
+
+    public static string CrashContinue => Get(nameof(CrashContinue));
+
+    public static string CrashClosingSaved => Get(nameof(CrashClosingSaved));
+
+    public static string CrashClosing => Get(nameof(CrashClosing));
+
     public static string OpenDialogTitle => Get(nameof(OpenDialogTitle));
 
     public static string SaveDialogTitle => Get(nameof(SaveDialogTitle));

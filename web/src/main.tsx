@@ -9,6 +9,7 @@ import { createBridgeClient } from './bridge/client';
 import { hostWebView } from './bridge/webview';
 import { EditorActions } from './editor/actions';
 import { EditorStore } from './editor/store';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 
 const store = new EditorStore();
 const client = createBridgeClient(hostWebView(), { onRefused: store.showToast });
@@ -17,6 +18,8 @@ const actions = new EditorActions(client, store);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App client={client} editor={{ store, actions }} />
+    <ErrorBoundary onError={() => void client.request('reportUiError', {}).catch(() => undefined)}>
+      <App client={client} editor={{ store, actions }} />
+    </ErrorBoundary>
   </StrictMode>,
 );

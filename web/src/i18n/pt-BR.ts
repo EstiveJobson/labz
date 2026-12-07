@@ -30,6 +30,7 @@ export const ptBR = {
   generateTest: 'Gerar esquema de teste (500 componentes)',
   measureLatency: 'Medir latência',
   showFps: 'Mostrar quadros por segundo',
+  simulateUiError: 'Simular erro na interface',
   version: 'Versão {version}',
 
   // Palette
@@ -109,6 +110,15 @@ export const ptBR = {
   framesHint: 'Arraste, faça pan ou zoom para medir. Os quadros contam só durante a interação.',
   latencyNeedsComponent: 'Abra ou monte um circuito antes de medir a latência.',
   reset: 'Zerar',
+
+  // Unexpected error (States.dc.html)
+  uiErrorTitle: 'Algo deu errado na interface',
+  uiErrorText: 'O núcleo continua com o seu projeto. Recarregar a interface traz de volta o último estado, sem perder nada.',
+  reloadUi: 'Recarregar a interface',
+  copyDetails: 'Copiar detalhes',
+  detailsCopied: 'Detalhes copiados',
+  copyFailed: 'Não foi possível copiar',
+  technicalDetails: 'Detalhes técnicos',
 } as const;
 
 /** Replaces `{name}` placeholders with values the core already formatted. */

@@ -128,6 +128,29 @@ public sealed class LogAndCrashTests : IDisposable
         Assert.Contains("ERROR dispatcher.failed", File.ReadAllText(Assert.Single(Directory.GetFiles(logs, "*.log"))), StringComparison.Ordinal);
     }
 
+    // PKG-3: when the web UI fails it tells the core, which logs only a code and keeps a snapshot.
+    [Fact]
+    public void A_ui_failure_report_keeps_a_snapshot_and_changes_nothing()
+    {
+        var logs = LogFolder("ui-failure");
+        var dispatcher = new BridgeDispatcher(new BridgeOptions
+        {
+            Autosave = new AutosaveService(_folder.FullName, new StepClock()),
+            Log = new FileLog(logs),
+        });
+        dispatcher.Handle(Command("openProject", """{ "example": "REF-1" }"""));
+        dispatcher.Handle(Command("rotateComponent", """{ "componentId": "R1" }"""));
+        var revision = dispatcher.Session.Revision;
+
+        var patch = BridgeAssert.Event(Assert.Single(dispatcher.Handle(Command("reportUiError", "{}"))), MessageTypes.StatePatch)["payload"]!;
+
+        Assert.Equal(revision, patch["revision"]!.GetValue<long>());
+        Assert.Equal(revision, dispatcher.Session.Revision);
+        var snapshot = Assert.Single(Directory.GetFiles(_folder.FullName, "*" + AutosaveService.SnapshotExtension, SearchOption.AllDirectories));
+        Assert.Equal(ProjectJson.Serialize(dispatcher.Session.Project), ProjectJson.Serialize(ProjectLoader.Load(File.ReadAllText(snapshot)).Document!));
+        Assert.Contains("INFO ui.failed", File.ReadAllText(Assert.Single(Directory.GetFiles(logs, "*.log"))), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_failure_without_autosave_still_answers_in_ptbr()
     {
