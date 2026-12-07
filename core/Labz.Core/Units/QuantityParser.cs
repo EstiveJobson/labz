@@ -72,6 +72,100 @@ public static class QuantityParser
         return new Quantity(value, unit.Dimension);
     }
 
+    /// <summary>
+    /// Reads one quantity as it is written in free text, such as an assistant reply: a number, an optional
+    /// space and a unit that decides the dimension ("19,87 mA", "17,6 h", "23,7 %", "12 V", "-45°").
+    /// Here "h" is the hour and "%" a percent (a ratio of 0.01). It never throws: text without a known unit,
+    /// with an ambiguous separator or a non-finite value gives false.
+    /// </summary>
+    public static bool TryParseWithUnit(string text, out Quantity quantity, out Unit unit)
+    {
+        quantity = default;
+        unit = KnownUnits.Dimensionless;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        var source = text.Trim();
+        var index = 0;
+        double number;
+        try
+        {
+            var sign = ReadSign(source, ref index);
+            if (!TryReadNumber(source, ref index, out number, source))
+            {
+                return false;
+            }
+
+            number *= sign;
+        }
+        catch (QuantityFormatException)
+        {
+            return false;
+        }
+
+        SkipSpace(source, ref index);
+        var token = source[index..].Trim();
+        if (!TryFreeTextUnit(token, out var factor, out unit))
+        {
+            return false;
+        }
+
+        var value = number * factor * unit.SiPerUnit;
+        if (!double.IsFinite(value))
+        {
+            return false;
+        }
+
+        quantity = new Quantity(value, unit.Dimension);
+        return true;
+    }
+
+    private static readonly Unit Percent = new("%", Dimension.None, 0.01, NoPrefix: true);
+
+    private static bool TryFreeTextUnit(string token, out double factor, out Unit unit)
+    {
+        factor = 1;
+        unit = KnownUnits.Dimensionless;
+        switch (token)
+        {
+            case "":
+                return false;
+            case "%":
+                unit = Percent;
+                return true;
+            case "h":
+                unit = KnownUnits.Hour;
+                return true;
+            case "dB":
+                unit = KnownUnits.Decibel;
+                return true;
+            case "°":
+                unit = KnownUnits.Degree;
+                return true;
+        }
+
+        if (KnownUnits.TryParseSymbol(token, out unit))
+        {
+            return true;
+        }
+
+        if (token.Length > 1
+            && TryPrefix(token[0], out factor)
+            && KnownUnits.TryParseSymbol(token[1..], out unit)
+            && token[1..] != "h"
+            && UnprefixedUnitName(unit.Symbol) is null
+            && !unit.NoPrefix)
+        {
+            return true;
+        }
+
+        factor = 1;
+        unit = KnownUnits.Dimensionless;
+        return false;
+    }
+
     private static bool IsRkmDimension(Dimension dimension) =>
         dimension == Dimension.Resistance
         || dimension == Dimension.Capacitance
