@@ -1,32 +1,31 @@
-# Part 3 progress (R5: ngspice)
+# Part 4 progress (R6: Grok assistant)
 
-Branch: `feat/p3-ngspice`, PR #16. Plan: `docs/restart-plan.md` (R5 and §3 global rules). Part 2 (R3 + R4) is merged in #15; its notebook checks are still Sérgio's and are listed in that PR and `docs/regression-checklist.md`.
+Branch: `feat/p4-grok-assistant`. Plan: `docs/restart-plan.md` (R6 and §3 global rules). Parts 1–3 are merged (#12, #15, #16); their notebook checks stay in those PRs and `docs/regression-checklist.md`.
 
 ## Decisions for this part
-- ngspice 47 (official SourceForge release). `ngspice.dll` needs `sndfile.dll`, `samplerate.dll` and `libomp140.x86_64.dll`; all four are committed under `native/ngspice/x64` with their licences (`native/ngspice/README.md`, `docs/ngspice.md`).
-- Spice tests (`Category=Spice`) run in CI on `windows-2025` with no filter (open decision 10).
-- LED: a fixed offset source in series with a fitted junction (N = 0.2, RS = 0, junction drop at most 0.25 V), because ngspice 47 floors IS near 1e-28 A.
-- Transient: `.tran step stop 0 step uic`, starting at rest.
-- Plot library: uPlot (open decision 12), loaded in its own chunk; ticks, labels and ranges come from the core.
-- Plot data: at most 2001 rows and 200,000 numbers per result.
+- xAI docs re-checked on 2026-12-07: `grok-4.3` is active ($1.25 / $2.50 per 1M tokens, 1M context, structured outputs). It stays the default. `grok-4.7` is the flagship ($2 / $6, 500k context) and is offered as the option for complex cases.
+- Endpoint: the Responses API (`POST https://api.x.ai/v1/responses`), `store: false`, JSON-schema structured output.
+- New core project `core/Labz.Assistant` (xAI client, prompts, explain payload, number check). Proposal reading and auto-layout live in `Labz.Modules.Circuits`. The bridge runs assistant work in the background, like simulation.
+- The key comes from Configurações (protected with Windows DPAPI by the host, behind `ISecretProtector`) or `XAI_API_KEY`. It goes web → core once and never core → web. CI uses only fake HTTP handlers.
 
-## Done (all Part 3 IDs have automated evidence; notebook items below)
-1. ngspice binaries and licence notices.
-2. dB and degree units; `IModuleSimulator` contract.
-3. `Labz.Spice`: P/Invoke session with progress, cancel (< 1 s) and a missing-DLL result.
-4. Netlist writer with golden files (SIM-1); fitted LED model (SIM-9).
-5. `CircuitSimulator`: `.op`, `.dc`, `.ac`, `.tran` with the reference checks (SIM-2 to SIM-6, SIM-8).
-6. Contract messages, fixtures and generated types (BRG-5).
-7. Bridge: background runs, progress, cancel, split results, core tick labels.
-8. CI note and the package check for the ngspice files.
-9. Web: Simulação screen with uPlot. Smoke run in a browser with replies recorded from the real core: all four analyses draw.
-10. Docs: `docs/ngspice.md`, README, regression checklist.
+## Acceptance IDs
+- Done: none yet.
+- Remaining: AI-1, AI-2, AI-3, AI-4, AI-5, AI-6, AI-7, AI-8, BRG-6.
+- Notebook (Sérgio): AI-9, one real explain flow, offline mode.
 
-## Notebook: pending (Sérgio)
-- SIM-7: cancel a long transient; the UI stays responsive and the project unchanged.
-- The look of the plots (Bode, `.dc`, `.tran`).
-- SIM-2 by hand: rename `ngspice.dll`.
-- PRF-1 and PRF-2 repeated with the Simulação screen open.
+## Slices
+1. Branch, this note, draft PR. **(in progress)**
+2. Units: parse a quantity whose dimension comes from its unit.
+3. Proposal schemas and fixtures.
+4. Proposal readers with full reject (AI-2, AI-3).
+5. Auto-layout (AI-4).
+6. Editor batch apply and grok history (AI-7 core).
+7. `Labz.Assistant`: client, prompts, explain payload, number check (AI-5, AI-6, AI-8 core).
+8. Contract messages, fixtures, generated types (BRG-6).
+9. Bridge: settings, credential store, assistant service (AI-1, AI-7, AI-8).
+10. Host: DPAPI and wiring.
+11. Web: Configurações and the Assistente panel.
+12. Docs, checks, PR ready.
 
 ## Next step
-Review of PR #16.
+Slice 2.
