@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <!-- The xAI client, prompts, explain payload and number check (R6). HTTP is in-box System.Net.Http. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Labz.Core\Labz.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Labz.Assistant.Tests" />
+  </ItemGroup>
+
+</Project>
