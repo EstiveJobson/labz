@@ -169,6 +169,21 @@ public sealed class SimulationBridgeTests
         Assert.All(rows, row => Assert.Equal(13, row!.AsArray().Count));
     }
 
+    // A sweep of the 500-component test schematic has about 1000 curves: fewer rows keep it to a few MB.
+    [Fact]
+    public void A_wide_run_gets_fewer_rows_so_the_plot_stays_a_few_megabytes()
+    {
+        var dispatcher = OpenRef1(new BridgeOptions { Simulate = (_, request, _, _) => Long(request, 150_001, 999) });
+
+        var replies = dispatcher.Handle(Command("requestSimulation", """{ "analysis": "tran", "settings": { "step": "1 ms", "stop": "150 s" } }"""));
+
+        var rows = replies.Take(replies.Count - 1).SelectMany(reply => JsonNode.Parse(reply)!["payload"]!["rows"]!.AsArray()).ToList();
+        Assert.Equal(SimulationProjector.MaxCells / 1000, rows.Count);
+        Assert.InRange(replies.Sum(reply => (long)Encoding.UTF8.GetByteCount(reply)), 1, 6_000_000);
+        Assert.Equal(SimulationProjector.MinRows, SimulationProjector.RowLimit(100_000));
+        Assert.Equal(SimulationProjector.MaxRows, SimulationProjector.RowLimit(13));
+    }
+
     [Fact]
     public void Non_finite_points_are_sent_as_null()
     {

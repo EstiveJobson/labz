@@ -16,6 +16,16 @@ public static class SimulationProjector
     /// <summary>Most plot rows sent; longer runs are thinned evenly, keeping the first and last point.</summary>
     public const int MaxRows = 2001;
 
+    /// <summary>
+    /// Most numbers sent for a plot (rows times columns). A sweep of a large circuit has a curve per
+    /// node and component, so it gets fewer rows: about 4 MB of JSON at most, instead of tens of MB
+    /// that the web would have to parse and draw.
+    /// </summary>
+    public const int MaxCells = 200_000;
+
+    /// <summary>Fewest rows a plot gets, however many curves it has.</summary>
+    public const int MinRows = 101;
+
     /// <summary>Longest raw log line sent, as the schema allows.</summary>
     public const int MaxLogLine = 2000;
 
@@ -81,7 +91,7 @@ public static class SimulationProjector
 
             // Columns follow the series order above, grouped by axis.
             var columns = outcome.Series.GroupBy(item => item.Unit.Symbol, StringComparer.Ordinal).SelectMany(group => group).ToList();
-            foreach (var index in RowIndexes(sweep.Values.Count))
+            foreach (var index in RowIndexes(sweep.Values.Count, RowLimit(columns.Count + 1)))
             {
                 var row = new double?[columns.Count + 1];
                 row[0] = Finite(sweep.Values[index]);
@@ -122,18 +132,22 @@ public static class SimulationProjector
             log);
     }
 
-    /// <summary>Evenly spread indexes into a run of <paramref name="count"/> points, at most <see cref="MaxRows"/>.</summary>
-    public static IReadOnlyList<int> RowIndexes(int count)
+    /// <summary>How many rows a plot of <paramref name="columns"/> numbers per row may have.</summary>
+    public static int RowLimit(int columns) => Math.Clamp(MaxCells / Math.Max(columns, 1), MinRows, MaxRows);
+
+    /// <summary>Evenly spread indexes into a run of <paramref name="count"/> points, at most <paramref name="limit"/>.</summary>
+    public static IReadOnlyList<int> RowIndexes(int count, int limit = MaxRows)
     {
-        if (count <= MaxRows)
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 2);
+        if (count <= limit)
         {
             return [.. Enumerable.Range(0, count)];
         }
 
-        var indexes = new int[MaxRows];
-        for (var i = 0; i < MaxRows; i++)
+        var indexes = new int[limit];
+        for (var i = 0; i < limit; i++)
         {
-            indexes[i] = (int)Math.Round((double)i * (count - 1) / (MaxRows - 1));
+            indexes[i] = (int)Math.Round((double)i * (count - 1) / (limit - 1));
         }
 
         return indexes;
