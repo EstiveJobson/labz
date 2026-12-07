@@ -55,7 +55,7 @@ body{margin:0;background:var(--lz-color-bg)}
       <div class="st"><svg viewBox="-10 -10 80 120" role="img" aria-label="Zoom 100%"><path class="s" d="M20 0V22M20 58V80"/><rect class="s" x="13" y="22" width="14" height="36" rx="1.5"/><path class="s" d="M20 80V96M10 96H30L20 86ZM10 86H30"/><text class="t" x="34" y="38">R1</text><text class="tv" x="34" y="52">150 Ω</text></svg><span class="m">100%</span></div>
       <div class="st"><svg viewBox="-10 -10 100 120" role="img" aria-label="Zoom 200%"><g transform="scale(2)"><path class="s" d="M10 0V11M10 29V40"/><rect class="s" x="3" y="11" width="14" height="18" rx="1.5"/><text class="t" x="20" y="18">R1</text><text class="tv" x="20" y="30">150 Ω</text></g></svg><span class="m">200%</span></div>
     </div>
-    <p style="margin: 0; font-size: 12px; line-height: 1.55; color: var(--lz-color-text-2)">Três níveis trocados só ao cruzar o limite, nunca a cada quadro: abaixo de 75% somem os valores e o traço vai a 3 px de canvas; de 75% a 150% é o desenho padrão; acima de 150% o desenho só escala.</p>
+    <p style="margin: 0; font-size: 12px; line-height: 1.55; color: var(--lz-color-text-2)">Três níveis trocados só ao cruzar o limite, nunca a cada quadro: abaixo de 75% somem os valores e o traço vai a 3 px na escala do esquema; de 75% a 150% é o desenho padrão; acima de 150% o desenho só escala.</p>
   </section>
 
   <section class="pan">
@@ -68,7 +68,7 @@ body{margin:0;background:var(--lz-color-bg)}
       <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="Arrastando"><rect x="-13" y="-4" width="26" height="88" rx="6" fill="none" stroke-dasharray="3 3" style="stroke:var(--lz-canvas-drag-origin)"/><path d="M0 0V-6H80V0" fill="none" stroke-width="1.5" stroke-opacity=".6" style="stroke:var(--lz-color-accent)"/><rect x="67" y="-4" width="26" height="88" rx="6" stroke-width="1.5" style="fill:var(--lz-color-accent-wash);stroke:var(--lz-color-accent)"/><path class="s" d="M80 0V22M80 58V80"/><rect class="s" x="73" y="22" width="14" height="36" rx="1.5"/><path d="M80 80V86" stroke-width="1" style="stroke:var(--lz-color-accent)"/><text class="t" x="100" y="38">R1</text></svg>Arrastando · origem tracejada</div>
       <div class="st"><svg viewBox="-60 -8 200 96" role="img" aria-label="LED tratado como aberto"><path class="s" d="M40 0V30M40 50V80M30 50H50"/><path d="M30 30L40 50L50 30Z" fill="none" stroke-width="1.5" stroke-dasharray="3 2.5" style="stroke:var(--lz-color-text-3)"/><text class="t" x="58" y="36">L3A</text><rect x="56" y="44" width="50" height="17" rx="8.5" fill="none" style="stroke:var(--lz-color-hairline-bold)"/><text class="tv" x="81" y="56" text-anchor="middle" style="font-size:10px">aberto</text></svg>Não conduz · tracejado + rótulo</div>
     </div>
-    <p style="margin: 0; font-size: 12px; line-height: 1.55; color: var(--lz-color-text-2)">Nenhum estado usa sombra, desfoque ou filtro no canvas: só traço, preenchimento de 7% e opacidade. Cada estado tem forma própria além da cor.</p>
+    <p style="margin: 0; font-size: 12px; line-height: 1.55; color: var(--lz-color-text-2)">Nenhum estado usa sombra, desfoque ou filtro no esquema: só traço, preenchimento de 7% e opacidade. Cada estado tem forma própria além da cor.</p>
   </section>
 
   <section class="pan">

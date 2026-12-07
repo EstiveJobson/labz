@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "newProject",
+  "id": "web-new-project-with-name",
+  "payload": {
+    "name": "x"
+  }
+}

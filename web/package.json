@@ -16,6 +16,7 @@
     "check:generated": "node scripts/check-generated.mjs"
   },
   "dependencies": {
+    "@xyflow/react": "13.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

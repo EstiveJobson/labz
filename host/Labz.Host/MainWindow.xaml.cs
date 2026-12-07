@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Labz.Bridge;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -17,13 +18,40 @@ public partial class MainWindow : Window
 {
     private const string WebView2DownloadUrl = "https://developer.microsoft.com/microsoft-edge/webview2/";
 
-    private readonly MessageRelay _relay = new(new BridgeDispatcher());
+    private readonly BridgeDispatcher _dispatcher;
+    private readonly MessageRelay _relay;
+    private readonly EventPump _events;
+    private readonly DispatcherTimer _autosaveTimer = new();
 
     public MainWindow()
     {
         InitializeComponent();
+        _events = new EventPump(Dispatcher);
+        _dispatcher = new BridgeDispatcher(new BridgeOptions
+        {
+            Publish = _events.Publish,
+            Dialogs = new FileDialogs(this),
+            Autosave = new AutosaveService(DataRoot),
+            Log = App.Log,
+        });
+        _relay = new MessageRelay(_dispatcher);
+        App.Crashes.Dispatcher = _dispatcher;
+
+        // The tick only starts the snapshot: the core may be busy behind a file dialog, and the
+        // UI thread must never wait for it.
+        _autosaveTimer.Interval = TimeSpan.FromMinutes(_dispatcher.Session.AutosaveMinutes);
+        _autosaveTimer.Tick += (_, _) => _ = Task.Run(() => _dispatcher.AutosaveNow());
+        _dispatcher.AutosaveIntervalChanged += (_, _) => Dispatcher.BeginInvoke(() =>
+            _autosaveTimer.Interval = TimeSpan.FromMinutes(_dispatcher.Session.AutosaveMinutes));
+        _autosaveTimer.Start();
+
         Loaded += OnLoaded;
+        Closing += (_, _) => _ = Task.Run(() => _dispatcher.AutosaveNow()).Wait(TimeSpan.FromSeconds(2));
     }
+
+    /// <summary>The app's data folder: settings, unsaved snapshots and the WebView2 profile.</summary>
+    internal static string DataRoot { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LABZ");
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -46,8 +74,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            var userData = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LABZ", "WebView2");
+            var userData = Path.Combine(DataRoot, "WebView2");
             var environment = await CoreWebView2Environment.CreateAsync(null, userData);
             var webView = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(0xF4, 0xF7, 0xFB) };
             Host.Children.Add(webView);
@@ -58,7 +85,13 @@ public partial class MainWindow : Window
             core.SetVirtualHostNameToFolderMapping(
                 NavigationPolicy.VirtualHost, webRoot, CoreWebView2HostResourceAccessKind.Deny);
             core.WebMessageReceived += OnWebMessageReceived;
-            core.ProcessFailed += (_, _) => ShowMessage(Strings.WebViewCrashed);
+            _events.Attach(core.PostWebMessageAsString);
+            core.ProcessFailed += (_, args) =>
+            {
+                App.Log.Event("webview.process_failed." + args.ProcessFailedKind.ToString().ToLowerInvariant());
+                _ = Task.Run(() => _dispatcher.AutosaveNow(force: true));
+                ShowMessage(Strings.WebViewCrashed);
+            };
             core.Navigate(NavigationPolicy.StartUri.AbsoluteUri);
         }
         catch (WebView2RuntimeNotFoundException)
@@ -67,7 +100,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            Trace.TraceError($"WebView2 start failed: {exception}");
+            App.Log.Error("webview.start.failed", exception);
             ShowMessage(Strings.WebViewFailed);
         }
     }
@@ -137,7 +170,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            Trace.TraceError($"Web message handling failed: {exception}");
+            App.Log.Error("webview.message.failed", exception);
         }
     }
 

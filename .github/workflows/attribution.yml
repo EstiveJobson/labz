@@ -1,7 +1,8 @@
 name: Attribution guard
 
-# Fails when a commit message or the pull request body carries a Co-authored-by trailer or an
-# AI tool attribution. It also runs when the pull request text is edited.
+# Fails when a commit (author, committer or message) or the pull request title or body carries a
+# Co-authored-by style trailer or an AI tool attribution. It also runs when the pull request text
+# is edited. The title and body are passed through env and never interpolated into the script.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -27,10 +28,11 @@ jobs:
         with:
           node-version-file: web/.nvmrc
 
-      - name: Check pull request commits and body
+      - name: Check pull request commits, title and body
         if: github.event_name == 'pull_request'
         shell: bash
         env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

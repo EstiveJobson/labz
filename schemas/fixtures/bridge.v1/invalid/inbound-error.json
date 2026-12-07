@@ -1,0 +1,1 @@
+{ "v": 1, "type": "error", "id": "web-inbound-error", "payload": { "code": "invalid_action", "message": "Erro vindo da interface." } }

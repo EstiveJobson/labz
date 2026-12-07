@@ -9,7 +9,7 @@ The message contract between the web UI and the core. Every message is `{ "v": 1
 - Commands go from the web UI to the core: `ping`.
 - Events go from the core to the web UI: `pong`, `error`.
 - The `error` event carries one of `malformed_json`, `unknown_type`, `wrong_version`, `schema_invalid` or `invalid_action`, and a pt-BR message that is ready to show.
-- The core refuses messages larger than 64 KiB.
+- Both sides refuse messages larger than 64 KiB (65,536 UTF-8 bytes). The limit lives in `bridge.limits.json`, which C# and TypeScript tests both read.
 
 Additive changes (a new message type or a new optional field) keep `v: 1`. Breaking changes bump `v` and go in their own pull request, with tests.
 

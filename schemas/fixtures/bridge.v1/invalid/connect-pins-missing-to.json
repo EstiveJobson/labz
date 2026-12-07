@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "connectPins",
+  "id": "web-connect-pins-missing-to",
+  "payload": {
+    "from": {
+      "componentId": "R1",
+      "pin": "1"
+    }
+  }
+}

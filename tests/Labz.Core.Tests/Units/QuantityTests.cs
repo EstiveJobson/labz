@@ -129,6 +129,70 @@ public class QuantityTests
     }
 
     [Theory]
+    [InlineData(1e30, "1,000E+30 Ω")]
+    [InlineData(1e-20, "1,000E-20 Ω")]
+    [InlineData(-2.5e18, "-2,500E+18 Ω")]
+    [InlineData(4.9406564584124654E-324, "4,941E-324 Ω")]
+    public void Values_outside_the_prefix_range_use_scientific_notation_with_a_comma(double ohms, string text)
+    {
+        var formatted = QuantityFormatter.Format(new Quantity(ohms, Dimension.Resistance));
+        Assert.Equal(text, formatted);
+        Assert.Contains(',', formatted);
+    }
+
+    [Fact]
+    public void Double_epsilon_is_scientific_with_a_comma()
+    {
+        var formatted = QuantityFormatter.Format(new Quantity(double.Epsilon, Dimension.Resistance));
+        Assert.Equal("4,941E-324 Ω", formatted);
+        Assert.Contains(',', formatted);
+    }
+
+    [Fact]
+    public void The_prefix_range_edges_still_use_prefixes()
+    {
+        Assert.Equal("999,9 TΩ", QuantityFormatter.Format(new Quantity(999.9e12, Dimension.Resistance)));
+        Assert.Equal("1 pΩ", QuantityFormatter.Format(new Quantity(1e-12, Dimension.Resistance)));
+    }
+
+    [Theory]
+    [InlineData(1e30, "1,000E+30")]
+    [InlineData(-1e-20, "-1,000E-20")]
+    [InlineData(1.5, "1,5")]
+    public void Bare_values_use_the_same_scientific_fallback(double value, string text)
+    {
+        // Power squared has no named unit, so it takes the bare (G) path.
+        var formatted = QuantityFormatter.Format(new Quantity(value, Dimension.Power * Dimension.Power));
+        Assert.Equal(text, formatted);
+        Assert.Contains(',', formatted);
+    }
+
+    [Theory]
+    [InlineData(0.2368, "23,68 %")]
+    [InlineData(2.109, "210,9 %")]
+    [InlineData(0.5, "50 %")]
+    [InlineData(0, "0 %")]
+    public void Ratios_format_as_percentages_with_a_comma(double ratio, string text) =>
+        Assert.Equal(text, QuantityFormatter.FormatPercent(ratio));
+
+    [Theory]
+    [InlineData(59.84, "59,84")]
+    [InlineData(1500, "1500")]
+    [InlineData(0.5, "0,5")]
+    public void Plain_numbers_have_a_comma_and_no_prefix(double value, string text) =>
+        Assert.Equal(text, QuantityFormatter.FormatNumber(value));
+
+    [Theory]
+    [InlineData(1e30)]
+    [InlineData(1e-20)]
+    public void Scientific_text_parses_back(double value)
+    {
+        var quantity = new Quantity(value, Dimension.Resistance);
+        var parsed = QuantityParser.Parse(QuantityFormatter.Format(quantity), Dimension.Resistance);
+        Assert.True(Math.Abs(parsed.Value - value) / value < 5e-4);
+    }
+
+    [Theory]
     [InlineData(1500)]
     [InlineData(4700)]
     [InlineData(0.0198675)]
@@ -189,6 +253,26 @@ public class QuantityTests
     {
         var error = Assert.Throws<QuantityFormatException>(() => QuantityParser.Parse(text, Dimension.Resistance));
         Assert.Contains("não é um número finito", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("-1e400 Ω", "A quantidade \"-1e400 Ω\" não é um número finito.")]
+    [InlineData("  −1e400 kΩ ", "A quantidade \"−1e400 kΩ\" não é um número finito.")]
+    [InlineData("1e99999999999999999999 Ω", "A quantidade \"1e99999999999999999999 Ω\" não é um número finito.")]
+    [InlineData("-1.8e308 Ω", "A quantidade \"-1.8e308 Ω\" não é um número finito.")]
+    [InlineData("1e308 TΩ", "A quantidade \"1e308 TΩ\" não é um número finito.")]
+    public void Non_finite_message_echoes_the_input_with_sign_and_unit(string text, string message)
+    {
+        var error = Assert.Throws<QuantityFormatException>(() => QuantityParser.Parse(text, Dimension.Resistance));
+        Assert.Equal(message, error.Message);
+    }
+
+    [Fact]
+    public void Non_finite_message_shortens_long_input()
+    {
+        var text = "-1e400 Ω" + new string(' ', 10) + new string('x', 40);
+        var error = Assert.Throws<QuantityFormatException>(() => QuantityParser.Parse(text, Dimension.Resistance));
+        Assert.Equal($"A quantidade \"{text[..40]}…\" não é um número finito.", error.Message);
     }
 
     [Fact]

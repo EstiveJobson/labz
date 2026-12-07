@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "moveComponent",
+  "id": "web-11",
+  "payload": {
+    "componentId": "R1",
+    "x": 240,
+    "y": 100,
+    "dragging": true
+  }
+}

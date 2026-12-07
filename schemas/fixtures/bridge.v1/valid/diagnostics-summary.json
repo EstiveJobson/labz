@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "type": "diagnosticsSummary",
+  "id": "core-32",
+  "replyTo": "web-32",
+  "payload": {
+    "kind": "latency",
+    "items": [
+      {
+        "id": "avg",
+        "label": "Média",
+        "display": "0,5 ms"
+      },
+      {
+        "id": "p95",
+        "label": "p95",
+        "display": "0,9 ms"
+      }
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "v": 1,
+  "type": "stateChanged",
+  "id": "web-inbound-state-changed",
+  "payload": {
+    "revision": 3,
+    "document": {
+      "name": "Projeto sem nome",
+      "saveState": "unsaved",
+      "status": "Alterações não salvas",
+      "autosave": "2 min"
+    },
+    "usage": {
+      "load": {
+        "target": "LOAD",
+        "label": "Horas de uso por dia",
+        "display": "6 h"
+      },
+      "panels": []
+    },
+    "history": {
+      "canUndo": true,
+      "canRedo": false
+    },
+    "components": [
+      {
+        "id": "V1",
+        "type": "dc_voltage_source",
+        "typeLabel": "Fonte de tensão CC",
+        "x": 100,
+        "y": 100,
+        "rotation": 90,
+        "summary": "12 V",
+        "params": [
+          {
+            "name": "voltage",
+            "label": "Tensão",
+            "kind": "quantity",
+            "display": "12 V",
+            "unit": "V",
+            "required": true
+          }
+        ],
+        "pins": [
+          {
+            "name": "+",
+            "label": "+",
+            "x": 100,
+            "y": 100
+          },
+          {
+            "name": "-",
+            "label": "−",
+            "x": 100,
+            "y": 180
+          }
+        ]
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "typeLabel": "Resistor",
+        "x": 200,
+        "y": 100,
+        "rotation": 0,
+        "summary": "150 Ω",
+        "params": [
+          {
+            "name": "resistance",
+            "label": "Resistência",
+            "kind": "quantity",
+            "display": "150 Ω",
+            "unit": "Ω",
+            "required": true
+          },
+          {
+            "name": "powerRating",
+            "label": "Potência nominal",
+            "kind": "quantity",
+            "display": "250 mW",
+            "unit": "W",
+            "required": false
+          }
+        ],
+        "pins": [
+          {
+            "name": "1",
+            "label": "1",
+            "x": 200,
+            "y": 100
+          },
+          {
+            "name": "2",
+            "label": "2",
+            "x": 280,
+            "y": 100
+          }
+        ]
+      }
+    ],
+    "wires": [
+      {
+        "id": "N1:R1.1",
+        "netId": "N1",
+        "from": {
+          "componentId": "V1",
+          "pin": "+"
+        },
+        "to": {
+          "componentId": "R1",
+          "pin": "1"
+        },
+        "points": [
+          {
+            "x": 100,
+            "y": 100
+          },
+          {
+            "x": 200,
+            "y": 100
+          }
+        ]
+      }
+    ],
+    "problems": [
+      {
+        "number": 1,
+        "code": "missing_ground",
+        "message": "O circuito não tem terra. Ligue um componente Terra ao circuito.",
+        "componentIds": [
+          "V1",
+          "R1"
+        ],
+        "blocking": true
+      }
+    ]
+  }
+}

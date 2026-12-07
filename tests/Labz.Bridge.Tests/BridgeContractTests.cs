@@ -28,12 +28,26 @@ public class BridgeContractTests
     }
 
     [Fact]
+    public void Limits_match_the_file_shared_with_the_web()
+    {
+        using var limits = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "schemas", "bridge.limits.json")));
+        Assert.Equal(BridgeContract.MaxMessageBytes, limits.RootElement.GetProperty("maxMessageBytes").GetInt32());
+        Assert.Equal(BridgeContract.MaxIdLength, limits.RootElement.GetProperty("maxIdLength").GetInt32());
+
+        using var schema = JsonDocument.Parse(BridgeSchema.Text);
+        var messageId = schema.RootElement.GetProperty("$defs").GetProperty("messageId");
+        Assert.Equal(BridgeContract.MaxIdLength, messageId.GetProperty("maxLength").GetInt32());
+    }
+
+    [Fact]
     public void Known_types_match_the_schema()
     {
         using var schema = JsonDocument.Parse(BridgeSchema.Text);
         var types = schema.RootElement.GetProperty("$defs").EnumerateObject()
             .Where(def => def.Value.TryGetProperty("properties", out var properties)
-                && properties.TryGetProperty("type", out _))
+                && properties.TryGetProperty("type", out var type)
+                && type.ValueKind == JsonValueKind.Object
+                && type.TryGetProperty("const", out _))
             .Select(def => def.Value.GetProperty("properties").GetProperty("type").GetProperty("const").GetString()!)
             .Order(StringComparer.Ordinal);
 
@@ -82,6 +96,39 @@ public class BridgeContractTests
         {
             Assert.Contains(Expected, entry => entry.Value!["code"]!.GetValue<string>() == code);
         }
+    }
+
+    // BRG-1: every message type beyond the R1 health pair has at least one invalid fixture of its own type.
+    [Fact]
+    public void Every_message_type_has_an_invalid_fixture()
+    {
+        var typed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.GetFiles(RepoPaths.Fixtures("invalid"), "*.json"))
+        {
+            if (Path.GetFileName(file) == "expected.json")
+            {
+                continue;
+            }
+
+            try
+            {
+                // JsonDocument tolerates duplicate keys, which some fixtures use on purpose.
+                using var message = JsonDocument.Parse(File.ReadAllText(file));
+                if (message.RootElement.ValueKind == JsonValueKind.Object
+                    && message.RootElement.TryGetProperty("type", out var type)
+                    && type.ValueKind == JsonValueKind.String)
+                {
+                    typed.Add(type.GetString()!);
+                }
+            }
+            catch (JsonException)
+            {
+                // Malformed fixtures have no type to count.
+            }
+        }
+
+        var missing = BridgeContract.AllTypes.Where(type => !typed.Contains(type)).ToList();
+        Assert.True(missing.Count == 0, "No invalid fixture for: " + string.Join(", ", missing));
     }
 
     // FND-3: every invalid fixture is refused with its code and a pt-BR message, with no state change and no crash.
@@ -149,7 +196,7 @@ public class BridgeContractTests
         var overCap = PaddedPing(BridgeContract.MaxMessageBytes + 1);
         var error = BridgeAssert.Event(Assert.Single(dispatcher.Handle(overCap)), MessageTypes.Error);
         Assert.Equal(ErrorCodes.MalformedJson, error["payload"]!["code"]!.GetValue<string>());
-        Assert.Equal("A mensagem não pode passar de 64 KB.", error["payload"]!["message"]!.GetValue<string>());
+        Assert.Equal("A mensagem não pode passar de 64 KiB.", error["payload"]!["message"]!.GetValue<string>());
         Assert.Null(error["replyTo"]);
         Assert.Equal(0, dispatcher.Session.Revision);
     }
@@ -161,7 +208,7 @@ public class BridgeContractTests
         var text = "\"" + new string('é', (BridgeContract.MaxMessageBytes / 2) + 1) + "\"";
         Assert.True(text.Length < BridgeContract.MaxMessageBytes);
         var error = BridgeAssert.Event(Assert.Single(new BridgeDispatcher().Handle(text)), MessageTypes.Error);
-        Assert.Equal("A mensagem não pode passar de 64 KB.", error["payload"]!["message"]!.GetValue<string>());
+        Assert.Equal("A mensagem não pode passar de 64 KiB.", error["payload"]!["message"]!.GetValue<string>());
     }
 
     [Theory]
@@ -177,7 +224,7 @@ public class BridgeContractTests
     [Fact]
     public void An_unexpected_exception_becomes_an_error_event()
     {
-        var dispatcher = new BridgeDispatcher(null, (_, _, _) => throw new InvalidOperationException("boom"));
+        var dispatcher = new BridgeDispatcher(new BridgeOptions { FaultInjection = (_, _, _) => throw new InvalidOperationException("boom") });
 
         var reply = Assert.Single(dispatcher.Handle("""{ "v": 1, "type": "ping", "id": "web-9", "payload": {} }"""));
 

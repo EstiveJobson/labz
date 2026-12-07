@@ -40,7 +40,7 @@ public static class QuantityParser
         var index = 0;
         var sign = ReadSign(source, ref index);
 
-        if (!TryReadNumber(source, ref index, out var number))
+        if (!TryReadNumber(source, ref index, out var number, source))
         {
             throw new QuantityFormatException(Strings.FormatInvalid(text));
         }
@@ -183,7 +183,7 @@ public static class QuantityParser
         return KnownUnits.TryParseSymbol(token, out _);
     }
 
-    private static bool TryReadNumber(string source, ref int index, out double number)
+    private static bool TryReadNumber(string source, ref int index, out double number, string original)
     {
         number = 0;
         var start = index;
@@ -267,7 +267,7 @@ public static class QuantityParser
                 var exponentText = source[exponentStart..index];
                 if (!long.TryParse(exponentText, NumberStyles.None, CultureInfo.InvariantCulture, out var magnitude))
                 {
-                    throw new QuantityFormatException(Strings.NonFinite(source[start..index]));
+                    throw NonFinite(original);
                 }
 
                 exponent = exponentSign * magnitude;
@@ -286,7 +286,7 @@ public static class QuantityParser
 
         if (exponent is long power && (power > MaxPositiveExponent || power < MinExponent))
         {
-            throw new QuantityFormatException(Strings.NonFinite(source[start..index]));
+            throw NonFinite(original);
         }
 
         var mantissa = fraction.Length == 0 ? integerPart : integerPart + "." + fraction;
@@ -338,8 +338,25 @@ public static class QuantityParser
     {
         if (!double.IsFinite(value))
         {
-            throw new QuantityFormatException(Strings.NonFinite(text));
+            throw NonFinite(text);
         }
+    }
+
+    private const int MaxEchoLength = 40;
+
+    /// <summary>
+    /// The non-finite error quotes the whole input as typed (trimmed), so the sign and unit stay
+    /// visible ("-1e400 Ω"). Long input is cut to 40 characters plus "…".
+    /// </summary>
+    private static QuantityFormatException NonFinite(string text)
+    {
+        var echo = text.Trim();
+        if (echo.Length > MaxEchoLength)
+        {
+            echo = echo[..MaxEchoLength] + "…";
+        }
+
+        return new QuantityFormatException(Strings.NonFinite(echo));
     }
 
     private static void SkipSpace(string source, ref int index)

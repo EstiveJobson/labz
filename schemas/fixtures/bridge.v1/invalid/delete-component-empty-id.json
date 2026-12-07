@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "deleteComponent",
+  "id": "web-delete-component-empty-id",
+  "payload": {
+    "componentId": ""
+  }
+}

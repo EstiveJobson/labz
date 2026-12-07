@@ -16,6 +16,26 @@ internal static class Strings
 
     public static string WebViewCrashed => Get(nameof(WebViewCrashed));
 
+    public static string CrashTitle => Get(nameof(CrashTitle));
+
+    public static string CrashContinueSaved => Get(nameof(CrashContinueSaved));
+
+    public static string CrashContinue => Get(nameof(CrashContinue));
+
+    public static string CrashClosingSaved => Get(nameof(CrashClosingSaved));
+
+    public static string CrashClosing => Get(nameof(CrashClosing));
+
+    public static string OpenDialogTitle => Get(nameof(OpenDialogTitle));
+
+    public static string SaveDialogTitle => Get(nameof(SaveDialogTitle));
+
+    public static string ProjectFileFilter => Get(nameof(ProjectFileFilter));
+
+    public static string DiscardTitle => Get(nameof(DiscardTitle));
+
+    public static string DiscardQuestion => Get(nameof(DiscardQuestion));
+
     private static string Get(string name) =>
         Resources.GetString(name, CultureInfo.InvariantCulture)
         ?? throw new InvalidOperationException($"Missing string resource '{name}'.");

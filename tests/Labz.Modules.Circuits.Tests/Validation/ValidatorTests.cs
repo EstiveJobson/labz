@@ -206,7 +206,7 @@ public sealed class ValidatorTests
         var problem = Assert.Single(CircuitValidator.Validate(model));
 
         Assert.Equal(ProblemCodes.OutOfRange, problem.Code);
-        Assert.StartsWith("R1.resistance = ", problem.Message, StringComparison.Ordinal);
+        Assert.StartsWith("R1.resistência = ", problem.Message, StringComparison.Ordinal);
         Assert.EndsWith("está fora da faixa permitida (de 1 mΩ a 1 TΩ).", problem.Message, StringComparison.Ordinal);
         Assert.Equal(["R1"], problem.ComponentIds);
     }

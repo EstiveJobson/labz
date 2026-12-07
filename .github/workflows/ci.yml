@@ -36,7 +36,7 @@ jobs:
           npm run build
 
       - name: Tool tests
-        run: node --test tools/
+        run: node --test "tools/**/*.test.mjs"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -51,5 +51,24 @@ jobs:
       - name: Build
         run: dotnet build -c Release --no-restore
 
+      # The log tests also write their logs here, so the scan below checks real log files (PKG-2).
       - name: Test
         run: dotnet test -c Release --no-build
+        env:
+          LABZ_LOG_SCAN_DIR: ${{ runner.temp }}/labz-logs
+
+      - name: Scan test logs for secrets and profile paths
+        run: node tools/log-scan/scan-logs.mjs "${{ runner.temp }}/labz-logs" --require-logs
+
+      # PKG-1: framework-dependent publish of the host with the web build, zipped. The script checks
+      # the folder and the unzipped zip (exe, wwwroot, fonts and their licenses, no runtime, no logs).
+      - name: Package
+        id: package
+        run: node tools/package/package.mjs
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.package.outputs.zip }}
+          archive: false
+          if-no-files-found: error

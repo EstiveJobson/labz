@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "addComponent",
+  "id": "web-add-component-out-of-range",
+  "payload": {
+    "componentType": "resistor",
+    "x": 100001,
+    "y": 0
+  }
+}

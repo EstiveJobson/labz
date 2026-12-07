@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Labz.Bridge;
 
 namespace Labz.Host;
@@ -18,7 +17,7 @@ internal sealed class MessageRelay(BridgeDispatcher dispatcher)
         catch (Exception exception)
         {
             // The dispatcher never throws; this only keeps the window alive if that ever changes.
-            Trace.TraceError($"Bridge relay failed: {exception}");
+            App.Log.Error("relay.failed", exception);
             return [];
         }
     }

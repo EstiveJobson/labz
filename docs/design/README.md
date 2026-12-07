@@ -9,7 +9,7 @@ Visual direction for the Part 2 web editor (plan section R3 in `docs/restart-pla
   - `Main.dc.html`: the editor with REF-1 in scenario A, R1 selected, L3A under the cursor.
   - `Symbols.dc.html`: the 10 component symbols, zoom levels, component states, wires and pins.
   - `Results.dc.html`: the three rating states, the energy summary for scenarios A, B and C, and the LED treated as open.
-  - `Problems.dc.html`: blocking validation problems on the canvas and in the list.
+  - `Problems.dc.html`: blocking validation problems on the canvas and in the list, in two frames. "Com terra" shows the floating-island item, which the validator reports only when there is a ground. "Sem terra" shows the missing ground as a banner at the top of the schematic and the first list item, with no component chips and no island item.
   - `States.dc.html`: first run, loading, bridge unavailable, unexpected error, the Diagnóstico menu and save states.
   - `Tokens.dc.html`: the tokens as a visual sheet.
 
@@ -100,7 +100,7 @@ Text on filled and tinted backgrounds:
 
 - No fonts or assets from a CDN; the app runs offline.
 - UI: Segoe UI Variable (ships with Windows 11), falling back to Segoe UI on Windows 10. Nothing to bundle.
-- Readouts and labels: JetBrains Mono, OFL 1.1. Dot-matrix accent: Doto, OFL 1.1, only at 20px and above and never for readouts. Part 2 bundles both as local `woff2` files under `web/src/` with their `OFL.txt`, and states the reason in its PR. Until then the stacks fall back to Cascadia Mono, Consolas or the platform mono, which is what the mockups show.
+- Readouts and labels: JetBrains Mono, OFL 1.1. Dot-matrix accent: Doto, OFL 1.1, only at 20px and above and never for readouts. Both are bundled as local `woff2` files under `web/src/assets/fonts/`, each with its `OFL.txt`, and loaded with `@font-face` from the app (no CDN). The mockups do not load them, so they show the fallback stack (Cascadia Mono, Consolas or the platform mono).
 - Icons are inline stroke SVG at 1.5px, drawn in the same style as the symbols.
 
 ## Screens
@@ -110,7 +110,7 @@ Text on filled and tinted backgrounds:
 - **Canvas**: 20px dot grid. Symbols have 80px bodies, so pins land on the grid at 50–200% zoom. Ids in platinum mono 11px, values in muted mono below. Zoom control and component count float in the corners.
 - **Properties** (304px): selected id in large mono, unit-aware fields with a hint ("Digite com unidade: 4,7 kΩ, 100 nF"), the component's own results and rating, then rotate and delete.
 - **Results panel**: tabs Resultados, Problemas and Notas. A per-component table (tensão, corrente, potência, situação) and the energy cards with the power-balance line.
-- **Problems**: numbered list with the core message and the components involved; the same numbers mark the canvas. A circuit-wide problem, such as a missing ground, has no component, so it shows as a banner on the canvas and first in the list.
+- **Problems**: numbered list with the core message and the components involved; the same numbers mark the canvas. A circuit-wide problem, such as a missing ground, has no component, so it shows as a banner at the top of the canvas and first in the list, without component chips. The validator checks floating islands only when the circuit has a ground, so the two never appear together.
 - **Notes**: non-blocking messages, such as an LED treated as open, go to the Notas tab, never to Problemas.
 
 ## Open points for Part 2

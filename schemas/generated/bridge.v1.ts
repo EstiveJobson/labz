@@ -3,8 +3,60 @@
 /**
  * LABZ message contract v1 between the web UI and the C# core. Commands go from the web UI to the core; events go from the core to the web UI.
  */
-export type BridgeMessage = PingCommand | PongEvent | CoreErrorEvent;
+export type BridgeMessage =
+  | PingCommand
+  | AddComponentCommand
+  | MoveComponentCommand
+  | RotateComponentCommand
+  | DeleteComponentCommand
+  | ConnectPinsCommand
+  | DeleteWireCommand
+  | SetParamCommand
+  | SetUsageCommand
+  | UndoCommand
+  | RedoCommand
+  | RequestStateCommand
+  | NewProjectCommand
+  | OpenProjectCommand
+  | SaveProjectCommand
+  | RequestSolveCommand
+  | CancelSolveCommand
+  | SetAutosaveIntervalCommand
+  | GenerateTestSchematicCommand
+  | SummarizeDiagnosticsCommand
+  | ReportUiErrorCommand
+  | PongEvent
+  | CoreErrorEvent
+  | StateChangedEvent
+  | StatePatchEvent
+  | SolveResultEvent
+  | SolveStatusEvent
+  | DiagnosticsSummaryEvent;
 export type MessageId = string;
+export type ComponentType =
+  | 'resistor'
+  | 'capacitor'
+  | 'inductor'
+  | 'diode'
+  | 'led'
+  | 'dc_voltage_source'
+  | 'solar_panel'
+  | 'battery'
+  | 'switch'
+  | 'ground';
+/**
+ * Schematic coordinate in pixels at 100% zoom.
+ */
+export type Coordinate = number;
+/**
+ * A component, net or panel id.
+ */
+export type EntityId = string;
+/**
+ * Core state revision. Results for an older revision are stale.
+ */
+export type Revision = number;
+export type Rotation = 0 | 90 | 180 | 270;
 
 /**
  * Command. Health check; the core answers with pong.
@@ -12,6 +64,252 @@ export type MessageId = string;
 export interface PingCommand {
   v: 1;
   type: 'ping';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Places a component with pin 1 at (x, y); the core snaps it to the 20 px grid. Reply: statePatch.
+ */
+export interface AddComponentCommand {
+  v: 1;
+  type: 'addComponent';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    componentType: ComponentType;
+    x: Coordinate;
+    y: Coordinate;
+  };
+}
+/**
+ * Command. Moves pin 1 of a component to (x, y), snapped to the grid. Reply: statePatch with the component and the wires of its nets. Moves sent with dragging true, and the move that ends them, form one undo step.
+ */
+export interface MoveComponentCommand {
+  v: 1;
+  type: 'moveComponent';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    componentId: EntityId;
+    x: Coordinate;
+    y: Coordinate;
+    /**
+     * True while the pointer is still down. The web sends at most one move in flight.
+     */
+    dragging?: boolean;
+  };
+}
+/**
+ * Command. Rotates a component 90° clockwise about pin 1. Reply: statePatch.
+ */
+export interface RotateComponentCommand {
+  v: 1;
+  type: 'rotateComponent';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    componentId: EntityId;
+  };
+}
+/**
+ * Command. Deletes a component and its connections. Reply: statePatch.
+ */
+export interface DeleteComponentCommand {
+  v: 1;
+  type: 'deleteComponent';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    componentId: EntityId;
+  };
+}
+/**
+ * Command. Connects two pins, merging their nets. Reply: statePatch.
+ */
+export interface ConnectPinsCommand {
+  v: 1;
+  type: 'connectPins';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    from: PinRef;
+    to: PinRef;
+  };
+}
+export interface PinRef {
+  componentId: EntityId;
+  pin: string;
+}
+/**
+ * Command. Deletes one drawn wire, splitting its net in two. Reply: statePatch.
+ */
+export interface DeleteWireCommand {
+  v: 1;
+  type: 'deleteWire';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    wireId: string;
+  };
+}
+/**
+ * Command. Sets a parameter from the text the user typed, such as "4,7 kΩ". The core parses and checks it. Reply: statePatch, or error with a pt-BR message.
+ */
+export interface SetParamCommand {
+  v: 1;
+  type: 'setParam';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    componentId: EntityId;
+    name: string;
+    text: string;
+  };
+}
+/**
+ * Command. Sets hours per day of use (target LOAD) or peak-sun hours (target is a panel id) from typed text. Reply: statePatch.
+ */
+export interface SetUsageCommand {
+  v: 1;
+  type: 'setUsage';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    target: EntityId;
+    text: string;
+  };
+}
+/**
+ * Command. Undoes the last edit. Reply: stateChanged.
+ */
+export interface UndoCommand {
+  v: 1;
+  type: 'undo';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Redoes the last undone edit. Reply: stateChanged.
+ */
+export interface RedoCommand {
+  v: 1;
+  type: 'redo';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Asks for the whole picture without changing anything, as after a page reload. Reply: stateChanged.
+ */
+export interface RequestStateCommand {
+  v: 1;
+  type: 'requestState';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Starts an empty project. Reply: stateChanged.
+ */
+export interface NewProjectCommand {
+  v: 1;
+  type: 'newProject';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Opens a project. Without example, the host shows the file dialog. Reply: stateChanged, or an empty statePatch when the dialog is cancelled.
+ */
+export interface OpenProjectCommand {
+  v: 1;
+  type: 'openProject';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    example?: 'REF-1';
+  };
+}
+/**
+ * Command. Saves the project; asks for a path when there is none or saveAs is true. Reply: statePatch with the document.
+ */
+export interface SaveProjectCommand {
+  v: 1;
+  type: 'saveProject';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    saveAs?: boolean;
+  };
+}
+/**
+ * Command. Solves now. Reply: solveResult.
+ */
+export interface RequestSolveCommand {
+  v: 1;
+  type: 'requestSolve';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Cancels a calculation in progress. Reply: solveStatus.
+ */
+export interface CancelSolveCommand {
+  v: 1;
+  type: 'cancelSolve';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {};
+}
+/**
+ * Command. Sets the autosave interval from typed text, 1 to 60 minutes. Reply: statePatch with the document.
+ */
+export interface SetAutosaveIntervalCommand {
+  v: 1;
+  type: 'setAutosaveInterval';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    text: string;
+  };
+}
+/**
+ * Command. Diagnostics: replaces the project with a generated test schematic. Reply: stateChanged.
+ */
+export interface GenerateTestSchematicCommand {
+  v: 1;
+  type: 'generateTestSchematic';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    count: number;
+  };
+}
+/**
+ * Command. Diagnostics: the web sends raw timings in milliseconds and the core computes and formats the summary. Reply: diagnosticsSummary.
+ */
+export interface SummarizeDiagnosticsCommand {
+  v: 1;
+  type: 'summarizeDiagnostics';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    kind: 'latency' | 'frames';
+    /**
+     * @maxItems 2000
+     */
+    samplesMs: number[];
+  };
+}
+/**
+ * Command. The web UI failed and shows its error screen. The core records it in the log, without details, and writes an emergency autosave snapshot (PKG-3). Reply: statePatch with no changes.
+ */
+export interface ReportUiErrorCommand {
+  v: 1;
+  type: 'reportUiError';
   id: MessageId;
   replyTo?: MessageId;
   payload: {};
@@ -41,4 +339,229 @@ export interface CoreErrorEvent {
     code: 'malformed_json' | 'unknown_type' | 'wrong_version' | 'schema_invalid' | 'invalid_action';
     message: string;
   };
+}
+/**
+ * Event. The whole editor state, sent on open, new, undo, redo and test schematics. May be split into parts.
+ */
+export interface StateChangedEvent {
+  v: 1;
+  type: 'stateChanged';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    revision: Revision;
+    part?: MessagePart;
+    document: DocumentView;
+    usage: UsageView;
+    history: HistoryView;
+    components: ComponentView[];
+    wires: WireView[];
+    problems: ProblemView[];
+  };
+}
+/**
+ * Present when a large event is split so each message stays within 64 KiB. Apply only when every part of the revision has arrived.
+ */
+export interface MessagePart {
+  index: number;
+  count: number;
+}
+/**
+ * Project name and save state. Every text is pt-BR and ready to show.
+ */
+export interface DocumentView {
+  name: string;
+  saveState: 'saved' | 'unsaved' | 'failed';
+  status: string;
+  /**
+   * The autosave interval as shown, such as "2 min".
+   */
+  autosave: string;
+}
+/**
+ * Hours per day of load use and peak-sun hours per panel, as display strings.
+ */
+export interface UsageView {
+  load: UsageEntry;
+  panels: UsageEntry[];
+}
+export interface UsageEntry {
+  target: EntityId;
+  label: string;
+  display: string;
+}
+export interface HistoryView {
+  canUndo: boolean;
+  canRedo: boolean;
+}
+/**
+ * A placed component with its pins in schematic coordinates. Values are display strings.
+ */
+export interface ComponentView {
+  id: EntityId;
+  type: ComponentType;
+  typeLabel: string;
+  x: number;
+  y: number;
+  rotation: Rotation;
+  summary: string;
+  params: ParamView[];
+  pins: PinView[];
+}
+export interface ParamView {
+  name: string;
+  label: string;
+  kind: 'quantity' | 'choice' | 'text';
+  display: string;
+  unit: string;
+  required: boolean;
+  choices?: ChoiceView[];
+}
+export interface ChoiceView {
+  value: string;
+  label: string;
+}
+export interface PinView {
+  name: string;
+  label: string;
+  x: number;
+  y: number;
+}
+/**
+ * One drawn wire between two pins of a net, as an orthogonal polyline computed by the core.
+ */
+export interface WireView {
+  id: string;
+  netId: EntityId;
+  from: PinRef;
+  to: PinRef;
+  /**
+   * @minItems 2
+   */
+  points: [Point, Point, ...Point[]];
+}
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface ProblemView {
+  number: number;
+  code: string;
+  message: string;
+  componentIds: EntityId[];
+  blocking: boolean;
+}
+/**
+ * Event. Changes after an edit: upserted components and wires, removed ids, and the full problem list when it changed.
+ */
+export interface StatePatchEvent {
+  v: 1;
+  type: 'statePatch';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    revision: Revision;
+    document?: DocumentView;
+    usage?: UsageView;
+    history?: HistoryView;
+    components?: ComponentView[];
+    removedComponentIds?: EntityId[];
+    wires?: WireView[];
+    removedWireIds?: string[];
+    problems?: ProblemView[];
+  };
+}
+/**
+ * Event. DC results for a revision as display strings with result ids. Empty while blocking problems exist. May be split into parts.
+ */
+export interface SolveResultEvent {
+  v: 1;
+  type: 'solveResult';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    revision: Revision;
+    part?: MessagePart;
+    status: 'ok' | 'blocked' | 'failed';
+    components: ResultRow[];
+    nodes: NodeResult[];
+    cards: EnergyCard[];
+    balance?: BalanceView;
+    notes: NoteView[];
+    ledsOff: EntityId[];
+  };
+}
+export interface ResultRow {
+  componentId: EntityId;
+  voltage?: QuantityView;
+  current?: QuantityView;
+  power?: QuantityView;
+  rating?: RatingView;
+}
+/**
+ * An engine result as shown: its result id and the pt-BR display string. The web never formats the number.
+ */
+export interface QuantityView {
+  resultId: string;
+  display: string;
+}
+export interface RatingView {
+  status: 'ok' | 'warning' | 'exceeded';
+  label: string;
+  usage: QuantityView;
+  nominal: QuantityView;
+}
+export interface NodeResult {
+  netId: EntityId;
+  voltage: QuantityView;
+}
+export interface EnergyCard {
+  id: string;
+  label: string;
+  value: string;
+  hint: string;
+  applies: boolean;
+  resultId?: string;
+}
+export interface BalanceView {
+  closed: boolean;
+  label: string;
+  display: string;
+  resultId: string;
+}
+export interface NoteView {
+  code: string;
+  message: string;
+  componentIds: EntityId[];
+}
+/**
+ * Event. Progress of the background calculation for a revision.
+ */
+export interface SolveStatusEvent {
+  v: 1;
+  type: 'solveStatus';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    revision: Revision;
+    state: 'scheduled' | 'running' | 'done' | 'cancelled' | 'blocked' | 'failed';
+  };
+}
+/**
+ * Event. The core summary of measured timings, as display strings.
+ */
+export interface DiagnosticsSummaryEvent {
+  v: 1;
+  type: 'diagnosticsSummary';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    kind: 'latency' | 'frames';
+    items: DiagnosticsItem[];
+  };
+}
+export interface DiagnosticsItem {
+  id: string;
+  label: string;
+  display: string;
 }

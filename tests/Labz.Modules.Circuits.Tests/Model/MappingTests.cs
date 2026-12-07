@@ -64,9 +64,9 @@ public sealed class MappingTests
     }
 
     [Theory]
-    [InlineData("R1", "resistance", "abc", ProblemCodes.BadValue, "Valor inválido em R1.resistance")]
-    [InlineData("R1", "resistance", "150 V", ProblemCodes.BadValue, "Valor inválido em R1.resistance")]
-    [InlineData("S1", "state", "meio", ProblemCodes.BadValue, "O valor de S1.state deve ser um destes: open, closed.")]
+    [InlineData("R1", "resistance", "abc", ProblemCodes.BadValue, "Valor inválido em R1.resistência: ")]
+    [InlineData("R1", "resistance", "150 V", ProblemCodes.BadValue, "Valor inválido em R1.resistência: ")]
+    [InlineData("S1", "state", "meio", ProblemCodes.BadValue, "O valor de S1.estado deve ser um destes: aberta, fechada.")]
     [InlineData("R1", "tolerance", "5", ProblemCodes.UnknownParameter, "O componente R1 não tem o parâmetro \"tolerance\".")]
     public void Bad_parameters_become_pt_BR_problems(string id, string name, string text, string code, string message)
     {
@@ -91,7 +91,7 @@ public sealed class MappingTests
         var problem = Assert.Single(CircuitProjectMapper.Map(document).Problems);
 
         Assert.Equal(ProblemCodes.MissingParameter, problem.Code);
-        Assert.Equal("Falta o valor de \"resistance\" no componente R1.", problem.Message);
+        Assert.Equal("Falta o valor de \"resistência\" no componente R1.", problem.Message);
     }
 
     [Fact]

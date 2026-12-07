@@ -1,16 +1,38 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
-import { findAttribution } from './check-attribution.mjs';
+import {
+  checkCommits,
+  checkPullRequest,
+  findAttribution,
+  findIdentityAttribution,
+  main,
+} from './check-attribution.mjs';
 
 const flagged = [
   'feat: add parser\n\nCo-authored-by: Someone <someone@example.com>',
   'fix: thing\n\n  co-authored-by:bot <bot@example.com>',
+  'feat: add parser\n\nCo-developed-by: Someone <someone@example.com>',
+  'fix: thing\n\nAssisted-by: Some Tool',
   'Generated with [Claude Code](https://claude.ai/code)',
   'This change was written by Claude.',
   'Created using Cursor',
   'Made with ChatGPT',
   'Assisted by an AI assistant',
   'Built with the help of Copilot',
+  'Claude-assisted refactor of the solver',
+  'An AI-assisted change',
+  'Cursor assisted edit',
+  'Written with the assistance of Copilot',
+  'Done with assistance from Claude',
+  'Código gerado com Claude',
+  'Texto escrito pelo ChatGPT',
+  'Arquivo criado por uma IA',
+  'Teste gerado pela IA',
+  'Resumo escrita com a ajuda do Copilot',
   'Author: x <noreply@anthropic.com>',
   'See https://claude.com/claude-code for details',
   'cursoragent@cursor.com',
@@ -25,6 +47,11 @@ const allowed = [
   'Created with React and Vite.',
   'chore: add attribution guard',
   'Mentions of Claude Code in CLAUDE.md are project notes.',
+  'Assisted by the review notes from PR #12.',
+  'Written with the assistance of the design notes.',
+  'Ícone criado com SVG inline.',
+  'Valor gerado pelo núcleo em C#.',
+  'Texto criado pela iniciativa do projeto.',
   '',
 ];
 
@@ -43,3 +70,140 @@ for (const text of allowed) {
 test('treats a missing body as clean', () => {
   assert.deepEqual(findAttribution(undefined), []);
 });
+
+const flaggedIdentities = [
+  'Cursor Agent <cursoragent@cursor.com>',
+  'Claude <noreply@anthropic.com>',
+  'Claude Code <someone@example.com>',
+  'GitHub Copilot <copilot@example.com>',
+  'Devin AI <devin-ai-integration[bot]@users.noreply.github.com>',
+  'Someone <someone@openai.com>',
+];
+
+const allowedIdentities = [
+  'Sérgio Vieira <sergio@example.com>',
+  'Claudete Souza <claudete@example.com>',
+  'GitHub <noreply@github.com>',
+  'dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>',
+];
+
+for (const identity of flaggedIdentities) {
+  test(`flags identity: ${identity}`, () => {
+    assert.notEqual(findIdentityAttribution(identity).length, 0);
+  });
+}
+
+for (const identity of allowedIdentities) {
+  test(`allows identity: ${identity}`, () => {
+    assert.deepEqual(findIdentityAttribution(identity), []);
+  });
+}
+
+test('checks the pull request title', () => {
+  assert.deepEqual(checkPullRequest({ title: 'feat: editor (generated with Claude)', body: undefined }), [
+    'pull request title: AI tool attribution',
+  ]);
+});
+
+test('checks the pull request body', () => {
+  assert.deepEqual(checkPullRequest({ title: 'feat: editor', body: 'Co-authored-by: x <x@example.com>' }), [
+    'pull request body: Co-authored-by trailer',
+  ]);
+});
+
+test('a clean title and body pass', () => {
+  assert.deepEqual(checkPullRequest({ title: 'feat: editor', body: 'Adds the editor.' }), []);
+});
+
+test('main reads the title and body from the environment', () => {
+  const quiet = silence();
+  try {
+    assert.equal(main([], { PR_TITLE: 'Cursor-assisted fix', PR_BODY: 'ok' }), 1);
+    assert.equal(main([], { PR_TITLE: 'fix: thing', PR_BODY: 'ok' }), 0);
+  } finally {
+    quiet.restore();
+  }
+});
+
+function git(cwd, args, env = {}) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...env } }).trim();
+}
+
+function tempRepo() {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'labz-attribution-'));
+  git(dir, ['init', '-q']);
+  git(dir, ['config', 'user.name', 'Test User']);
+  git(dir, ['config', 'user.email', 'test@example.com']);
+  git(dir, ['config', 'commit.gpgsign', 'false']);
+  writeFileSync(path.join(dir, 'a.txt'), 'a');
+  git(dir, ['add', 'a.txt']);
+  git(dir, ['commit', '-q', '-m', 'chore: first']);
+  return dir;
+}
+
+function commitFile(dir, name, message, extra = [], env = {}) {
+  writeFileSync(path.join(dir, name), name);
+  git(dir, ['add', name]);
+  git(dir, ['commit', '-q', '-m', message, ...extra], env);
+}
+
+test('a temp-repo commit authored by Cursor Agent fails', () => {
+  const dir = tempRepo();
+  try {
+    const base = git(dir, ['rev-parse', 'HEAD']);
+    commitFile(dir, 'b.txt', 'fix: clean message', ['--author', 'Cursor Agent <cursoragent@cursor.com>']);
+    const result = checkCommits(`${base}..HEAD`, dir);
+    assert.equal(result.count, 1);
+    assert.ok(result.problems.some((problem) => problem.includes('author: AI tool identity')));
+    assert.ok(result.problems.every((problem) => !problem.includes('message:')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a temp-repo commit with an AI committer fails', () => {
+  const dir = tempRepo();
+  try {
+    const base = git(dir, ['rev-parse', 'HEAD']);
+    commitFile(dir, 'b.txt', 'fix: clean message', [], {
+      GIT_COMMITTER_NAME: 'Claude',
+      GIT_COMMITTER_EMAIL: 'noreply@anthropic.com',
+    });
+    const result = checkCommits(`${base}..HEAD`, dir);
+    assert.ok(result.problems.some((problem) => problem.includes('committer:')));
+    assert.ok(result.problems.every((problem) => !problem.includes('author:')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a temp-repo commit with a trailer in the message fails, and a clean one passes', () => {
+  const dir = tempRepo();
+  try {
+    const base = git(dir, ['rev-parse', 'HEAD']);
+    commitFile(dir, 'b.txt', 'fix: clean message');
+    assert.deepEqual(checkCommits(`${base}..HEAD`, dir).problems, []);
+    commitFile(dir, 'c.txt', 'fix: other\n\nCo-developed-by: Someone <someone@example.com>');
+    const result = checkCommits(`${base}..HEAD`, dir);
+    assert.equal(result.count, 2);
+    assert.deepEqual(
+      result.problems.map((problem) => problem.replace(/^commit \w+ /, '')),
+      ['message: Co-developed-by trailer'],
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function silence() {
+  const log = console.log;
+  const error = console.error;
+  console.log = () => {};
+  console.error = () => {};
+  return {
+    restore() {
+      console.log = log;
+      console.error = error;
+    },
+  };
+}

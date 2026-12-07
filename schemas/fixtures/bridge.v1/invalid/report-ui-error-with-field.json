@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "reportUiError",
+  "id": "web-report-ui-error-with-field",
+  "payload": {
+    "details": "TypeError"
+  }
+}

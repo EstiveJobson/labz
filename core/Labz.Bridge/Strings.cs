@@ -18,6 +18,96 @@ internal static class Strings
 
     public static string ActionFailed => Get(nameof(ActionFailed));
 
+    public static string ActionFailedSnapshot => Get(nameof(ActionFailedSnapshot));
+
+    public static string UntitledProject => Get(nameof(UntitledProject));
+
+    public static string StatusSaved => Get(nameof(StatusSaved));
+
+    public static string StatusUnsaved => Get(nameof(StatusUnsaved));
+
+    public static string StatusSaveFailed => Get(nameof(StatusSaveFailed));
+
+    public static string StatusNeverSaved => Get(nameof(StatusNeverSaved));
+
+    public static string UsageLoadLabel => Get(nameof(UsageLoadLabel));
+
+    public static string AutosaveEvery(int minutes) => Format(nameof(AutosaveEvery), minutes);
+
+    public static string UsagePanelLabel(string panelId) => Format(nameof(UsagePanelLabel), panelId);
+
+    public static string TestSchematicName(int count) => Format(nameof(TestSchematicName), count);
+
+    public static string CardEnergyPerDay => Get(nameof(CardEnergyPerDay));
+
+    public static string CardChargePerDay => Get(nameof(CardChargePerDay));
+
+    public static string CardAutonomy => Get(nameof(CardAutonomy));
+
+    public static string CardRuntime => Get(nameof(CardRuntime));
+
+    public static string CardChargeCurrent => Get(nameof(CardChargeCurrent));
+
+    public static string CardRecharge => Get(nameof(CardRecharge));
+
+    public static string CardNotApplicable => Get(nameof(CardNotApplicable));
+
+    public static string HintNoDischarge => Get(nameof(HintNoDischarge));
+
+    public static string HintNoCharge => Get(nameof(HintNoCharge));
+
+    public static string HintNeedLoadHours => Get(nameof(HintNeedLoadHours));
+
+    public static string HintNeedSunHours => Get(nameof(HintNeedSunHours));
+
+    public static string BalanceClosed => Get(nameof(BalanceClosed));
+
+    public static string BalanceOpen => Get(nameof(BalanceOpen));
+
+    public static string CardLabelFor(string label, string battery) => Format(nameof(CardLabelFor), label, battery);
+
+    public static string HintLoadHours(string battery, string hours) => Format(nameof(HintLoadHours), battery, hours);
+
+    public static string HintSunHours(string panel, string hours) => Format(nameof(HintSunHours), panel, hours);
+
+    public static string HintUsable(string amount) => Format(nameof(HintUsable), amount);
+
+    public static string HintUntilUsable(string amount) => Format(nameof(HintUntilUsable), amount);
+
+    public static string HintInto(string battery) => Format(nameof(HintInto), battery);
+
+    public static string HintIdle(string battery) => Format(nameof(HintIdle), battery);
+
+    public static string DiagSamples => Get(nameof(DiagSamples));
+
+    public static string DiagAverage => Get(nameof(DiagAverage));
+
+    public static string DiagP50 => Get(nameof(DiagP50));
+
+    public static string DiagP95 => Get(nameof(DiagP95));
+
+    public static string DiagP5 => Get(nameof(DiagP5));
+
+    public static string DiagMax => Get(nameof(DiagMax));
+
+    public static string DiagUnder50 => Get(nameof(DiagUnder50));
+
+    public static string DiagAtLeast30 => Get(nameof(DiagAtLeast30));
+
+    public static string DiagWorst => Get(nameof(DiagWorst));
+
+    public static string FilesUnavailable => Get(nameof(FilesUnavailable));
+
+    public static string AutosaveRange => Get(nameof(AutosaveRange));
+
+    public static string OpenUnreadable(string file) => Format(nameof(OpenUnreadable), file);
+
+    public static string OpenFailed(string file, string reason) => Format(nameof(OpenFailed), file, reason);
+
+    public static string SaveFailed(string file) => Format(nameof(SaveFailed), file);
+
+    public static string AutosaveBadText(string reason) => Format(nameof(AutosaveBadText), reason);
+
     public static string UnknownType(string type) => Format(nameof(UnknownType), type);
 
     public static string WrongVersion(string version) => Format(nameof(WrongVersion), version);

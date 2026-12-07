@@ -152,7 +152,8 @@
         "type": "Project",
         "dependencies": {
           "JsonSchema.Net": "[9.7.1, )",
-          "Labz.Core": "[0.1.0, )"
+          "Labz.Core": "[0.1.0, )",
+          "Labz.Modules.Circuits": "[0.1.0, )"
         }
       },
       "labz.core": {
@@ -168,6 +169,12 @@
           "Microsoft.Web.WebView2": "[1.0.4370.26, )"
         }
       },
+      "labz.modules.circuits": {
+        "type": "Project",
+        "dependencies": {
+          "Labz.Core": "[0.1.0, )"
+        }
+      },
       "JsonSchema.Net": {
         "type": "CentralTransitive",
         "requested": "[9.7.1, )",
@@ -176,6 +183,24 @@
         "dependencies": {
           "JsonPointer.Net": "7.1.0"
         }
+      },
+      "Microsoft.Web.WebView2": {
+        "type": "CentralTransitive",
+        "requested": "[1.0.4370.26, )",
+        "resolved": "1.0.4370.26",
+        "contentHash": "fCmdjhw8Gg+cbvEkyF+ygObcByFk35WVxTUmLkjSwjhDuLg4V9P7EVPn3rj3g9M2I3WHes/efHS2tIpGX/NCEA=="
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "Microsoft.Win32.Registry": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
+      },
+      "System.Security.AccessControl": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
       },
       "Microsoft.Web.WebView2": {
         "type": "CentralTransitive",

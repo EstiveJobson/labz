@@ -4,9 +4,90 @@
   "title": "BridgeMessage",
   "description": "LABZ message contract v1 between the web UI and the C# core. Commands go from the web UI to the core; events go from the core to the web UI.",
   "oneOf": [
-    { "$ref": "#/$defs/ping" },
-    { "$ref": "#/$defs/pong" },
-    { "$ref": "#/$defs/error" }
+    {
+      "$ref": "#/$defs/ping"
+    },
+    {
+      "$ref": "#/$defs/addComponent"
+    },
+    {
+      "$ref": "#/$defs/moveComponent"
+    },
+    {
+      "$ref": "#/$defs/rotateComponent"
+    },
+    {
+      "$ref": "#/$defs/deleteComponent"
+    },
+    {
+      "$ref": "#/$defs/connectPins"
+    },
+    {
+      "$ref": "#/$defs/deleteWire"
+    },
+    {
+      "$ref": "#/$defs/setParam"
+    },
+    {
+      "$ref": "#/$defs/setUsage"
+    },
+    {
+      "$ref": "#/$defs/undo"
+    },
+    {
+      "$ref": "#/$defs/redo"
+    },
+    {
+      "$ref": "#/$defs/requestState"
+    },
+    {
+      "$ref": "#/$defs/newProject"
+    },
+    {
+      "$ref": "#/$defs/openProject"
+    },
+    {
+      "$ref": "#/$defs/saveProject"
+    },
+    {
+      "$ref": "#/$defs/requestSolve"
+    },
+    {
+      "$ref": "#/$defs/cancelSolve"
+    },
+    {
+      "$ref": "#/$defs/setAutosaveInterval"
+    },
+    {
+      "$ref": "#/$defs/generateTestSchematic"
+    },
+    {
+      "$ref": "#/$defs/summarizeDiagnostics"
+    },
+    {
+      "$ref": "#/$defs/reportUiError"
+    },
+    {
+      "$ref": "#/$defs/pong"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/stateChanged"
+    },
+    {
+      "$ref": "#/$defs/statePatch"
+    },
+    {
+      "$ref": "#/$defs/solveResult"
+    },
+    {
+      "$ref": "#/$defs/solveStatus"
+    },
+    {
+      "$ref": "#/$defs/diagnosticsSummary"
+    }
   ],
   "$defs": {
     "messageId": {
@@ -14,20 +95,1457 @@
       "minLength": 1,
       "maxLength": 64
     },
+    "entityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "A component, net or panel id."
+    },
+    "coordinate": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "Schematic coordinate in pixels at 100% zoom."
+    },
+    "componentType": {
+      "enum": [
+        "resistor",
+        "capacitor",
+        "inductor",
+        "diode",
+        "led",
+        "dc_voltage_source",
+        "solar_panel",
+        "battery",
+        "switch",
+        "ground"
+      ]
+    },
+    "rotation": {
+      "enum": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Core state revision. Results for an older revision are stale."
+    },
+    "part": {
+      "title": "MessagePart",
+      "description": "Present when a large event is split so each message stays within 64 KiB. Apply only when every part of the revision has arrived.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "count"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      }
+    },
+    "point": {
+      "title": "Point",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "pinRef": {
+      "title": "PinRef",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "pin"
+      ],
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/entityId"
+        },
+        "pin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        }
+      }
+    },
+    "documentView": {
+      "title": "DocumentView",
+      "description": "Project name and save state. Every text is pt-BR and ready to show.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "saveState",
+        "status",
+        "autosave"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "saveState": {
+          "enum": [
+            "saved",
+            "unsaved",
+            "failed"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "autosave": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The autosave interval as shown, such as \"2 min\"."
+        }
+      }
+    },
+    "usageEntry": {
+      "title": "UsageEntry",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "label",
+        "display"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/entityId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "display": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        }
+      }
+    },
+    "usageView": {
+      "title": "UsageView",
+      "description": "Hours per day of load use and peak-sun hours per panel, as display strings.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "load",
+        "panels"
+      ],
+      "properties": {
+        "load": {
+          "$ref": "#/$defs/usageEntry"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/usageEntry"
+          }
+        }
+      }
+    },
+    "historyView": {
+      "title": "HistoryView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canUndo",
+        "canRedo"
+      ],
+      "properties": {
+        "canUndo": {
+          "type": "boolean"
+        },
+        "canRedo": {
+          "type": "boolean"
+        }
+      }
+    },
+    "choiceView": {
+      "title": "ChoiceView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "paramView": {
+      "title": "ParamView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "label",
+        "kind",
+        "display",
+        "unit",
+        "required"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "enum": [
+            "quantity",
+            "choice",
+            "text"
+          ]
+        },
+        "display": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choiceView"
+          }
+        }
+      }
+    },
+    "pinView": {
+      "title": "PinView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "label",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "componentView": {
+      "title": "ComponentView",
+      "description": "A placed component with its pins in schematic coordinates. Values are display strings.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "typeLabel",
+        "x",
+        "y",
+        "rotation",
+        "summary",
+        "params",
+        "pins"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/entityId"
+        },
+        "type": {
+          "$ref": "#/$defs/componentType"
+        },
+        "typeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "rotation": {
+          "$ref": "#/$defs/rotation"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paramView"
+          }
+        },
+        "pins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pinView"
+          }
+        }
+      }
+    },
+    "wireView": {
+      "title": "WireView",
+      "description": "One drawn wire between two pins of a net, as an orthogonal polyline computed by the core.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "netId",
+        "from",
+        "to",
+        "points"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "netId": {
+          "$ref": "#/$defs/entityId"
+        },
+        "from": {
+          "$ref": "#/$defs/pinRef"
+        },
+        "to": {
+          "$ref": "#/$defs/pinRef"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 2
+        }
+      }
+    },
+    "problemView": {
+      "title": "ProblemView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "code",
+        "message",
+        "componentIds",
+        "blocking"
+      ],
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "componentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entityId"
+          }
+        },
+        "blocking": {
+          "type": "boolean"
+        }
+      }
+    },
+    "quantityView": {
+      "title": "QuantityView",
+      "description": "An engine result as shown: its result id and the pt-BR display string. The web never formats the number.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resultId",
+        "display"
+      ],
+      "properties": {
+        "resultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "ratingView": {
+      "title": "RatingView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "label",
+        "usage",
+        "nominal"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "warning",
+            "exceeded"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "usage": {
+          "$ref": "#/$defs/quantityView"
+        },
+        "nominal": {
+          "$ref": "#/$defs/quantityView"
+        }
+      }
+    },
+    "resultRow": {
+      "title": "ResultRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "componentId"
+      ],
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/entityId"
+        },
+        "voltage": {
+          "$ref": "#/$defs/quantityView"
+        },
+        "current": {
+          "$ref": "#/$defs/quantityView"
+        },
+        "power": {
+          "$ref": "#/$defs/quantityView"
+        },
+        "rating": {
+          "$ref": "#/$defs/ratingView"
+        }
+      }
+    },
+    "nodeResult": {
+      "title": "NodeResult",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "netId",
+        "voltage"
+      ],
+      "properties": {
+        "netId": {
+          "$ref": "#/$defs/entityId"
+        },
+        "voltage": {
+          "$ref": "#/$defs/quantityView"
+        }
+      }
+    },
+    "energyCard": {
+      "title": "EnergyCard",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "value",
+        "hint",
+        "applies"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "applies": {
+          "type": "boolean"
+        },
+        "resultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "balanceView": {
+      "title": "BalanceView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "closed",
+        "label",
+        "display",
+        "resultId"
+      ],
+      "properties": {
+        "closed": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "resultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "noteView": {
+      "title": "NoteView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "componentIds"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "componentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entityId"
+          }
+        }
+      }
+    },
+    "diagnosticsItem": {
+      "title": "DiagnosticsItem",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "display"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
     "ping": {
       "title": "PingCommand",
       "description": "Command. Health check; the core answers with pong.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["v", "type", "id", "payload"],
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
       "properties": {
-        "v": { "const": 1 },
-        "type": { "const": "ping" },
-        "id": { "$ref": "#/$defs/messageId" },
-        "replyTo": { "$ref": "#/$defs/messageId" },
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "ping"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
         "payload": {
           "type": "object",
           "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "addComponent": {
+      "title": "AddComponentCommand",
+      "description": "Command. Places a component with pin 1 at (x, y); the core snaps it to the 20 px grid. Reply: statePatch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "addComponent"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "componentType",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "componentType": {
+              "$ref": "#/$defs/componentType"
+            },
+            "x": {
+              "$ref": "#/$defs/coordinate"
+            },
+            "y": {
+              "$ref": "#/$defs/coordinate"
+            }
+          }
+        }
+      }
+    },
+    "moveComponent": {
+      "title": "MoveComponentCommand",
+      "description": "Command. Moves pin 1 of a component to (x, y), snapped to the grid. Reply: statePatch with the component and the wires of its nets. Moves sent with dragging true, and the move that ends them, form one undo step.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "moveComponent"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "componentId",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "componentId": {
+              "$ref": "#/$defs/entityId"
+            },
+            "x": {
+              "$ref": "#/$defs/coordinate"
+            },
+            "y": {
+              "$ref": "#/$defs/coordinate"
+            },
+            "dragging": {
+              "type": "boolean",
+              "description": "True while the pointer is still down. The web sends at most one move in flight."
+            }
+          }
+        }
+      }
+    },
+    "rotateComponent": {
+      "title": "RotateComponentCommand",
+      "description": "Command. Rotates a component 90° clockwise about pin 1. Reply: statePatch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "rotateComponent"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "componentId"
+          ],
+          "properties": {
+            "componentId": {
+              "$ref": "#/$defs/entityId"
+            }
+          }
+        }
+      }
+    },
+    "deleteComponent": {
+      "title": "DeleteComponentCommand",
+      "description": "Command. Deletes a component and its connections. Reply: statePatch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "deleteComponent"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "componentId"
+          ],
+          "properties": {
+            "componentId": {
+              "$ref": "#/$defs/entityId"
+            }
+          }
+        }
+      }
+    },
+    "connectPins": {
+      "title": "ConnectPinsCommand",
+      "description": "Command. Connects two pins, merging their nets. Reply: statePatch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "connectPins"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/pinRef"
+            },
+            "to": {
+              "$ref": "#/$defs/pinRef"
+            }
+          }
+        }
+      }
+    },
+    "deleteWire": {
+      "title": "DeleteWireCommand",
+      "description": "Command. Deletes one drawn wire, splitting its net in two. Reply: statePatch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "deleteWire"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wireId"
+          ],
+          "properties": {
+            "wireId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "setParam": {
+      "title": "SetParamCommand",
+      "description": "Command. Sets a parameter from the text the user typed, such as \"4,7 kΩ\". The core parses and checks it. Reply: statePatch, or error with a pt-BR message.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "setParam"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "componentId",
+            "name",
+            "text"
+          ],
+          "properties": {
+            "componentId": {
+              "$ref": "#/$defs/entityId"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "text": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "setUsage": {
+      "title": "SetUsageCommand",
+      "description": "Command. Sets hours per day of use (target LOAD) or peak-sun hours (target is a panel id) from typed text. Reply: statePatch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "setUsage"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "text"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/entityId"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "undo": {
+      "title": "UndoCommand",
+      "description": "Command. Undoes the last edit. Reply: stateChanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "undo"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "redo": {
+      "title": "RedoCommand",
+      "description": "Command. Redoes the last undone edit. Reply: stateChanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "redo"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "requestState": {
+      "title": "RequestStateCommand",
+      "description": "Command. Asks for the whole picture without changing anything, as after a page reload. Reply: stateChanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "requestState"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "newProject": {
+      "title": "NewProjectCommand",
+      "description": "Command. Starts an empty project. Reply: stateChanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "newProject"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "openProject": {
+      "title": "OpenProjectCommand",
+      "description": "Command. Opens a project. Without example, the host shows the file dialog. Reply: stateChanged, or an empty statePatch when the dialog is cancelled.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "openProject"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "example": {
+              "enum": [
+                "REF-1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "saveProject": {
+      "title": "SaveProjectCommand",
+      "description": "Command. Saves the project; asks for a path when there is none or saveAs is true. Reply: statePatch with the document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "saveProject"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "saveAs": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "requestSolve": {
+      "title": "RequestSolveCommand",
+      "description": "Command. Solves now. Reply: solveResult.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "requestSolve"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "cancelSolve": {
+      "title": "CancelSolveCommand",
+      "description": "Command. Cancels a calculation in progress. Reply: solveStatus.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "cancelSolve"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "setAutosaveInterval": {
+      "title": "SetAutosaveIntervalCommand",
+      "description": "Command. Sets the autosave interval from typed text, 1 to 60 minutes. Reply: statePatch with the document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "setAutosaveInterval"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 40
+            }
+          }
+        }
+      }
+    },
+    "generateTestSchematic": {
+      "title": "GenerateTestSchematicCommand",
+      "description": "Command. Diagnostics: replaces the project with a generated test schematic. Reply: stateChanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "generateTestSchematic"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          }
+        }
+      }
+    },
+    "summarizeDiagnostics": {
+      "title": "SummarizeDiagnosticsCommand",
+      "description": "Command. Diagnostics: the web sends raw timings in milliseconds and the core computes and formats the summary. Reply: diagnosticsSummary.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "summarizeDiagnostics"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "samplesMs"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "latency",
+                "frames"
+              ]
+            },
+            "samplesMs": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600000
+              },
+              "maxItems": 2000
+            }
+          }
+        }
+      }
+    },
+    "reportUiError": {
+      "title": "ReportUiErrorCommand",
+      "description": "Command. The web UI failed and shows its error screen. The core records it in the log, without details, and writes an emergency autosave snapshot (PKG-3). Reply: statePatch with no changes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "reportUiError"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
           "properties": {}
         }
       }
@@ -37,19 +1555,41 @@
       "description": "Event. Reply to ping with the core and contract versions.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["v", "type", "id", "payload"],
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
       "properties": {
-        "v": { "const": 1 },
-        "type": { "const": "pong" },
-        "id": { "$ref": "#/$defs/messageId" },
-        "replyTo": { "$ref": "#/$defs/messageId" },
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "pong"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
         "payload": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["coreVersion", "contractVersion"],
+          "required": [
+            "coreVersion",
+            "contractVersion"
+          ],
           "properties": {
-            "coreVersion": { "type": "string", "minLength": 1, "maxLength": 64 },
-            "contractVersion": { "const": 1 }
+            "coreVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "contractVersion": {
+              "const": 1
+            }
           }
         }
       }
@@ -59,21 +1599,383 @@
       "description": "Event. The core refused a message. The message text is pt-BR and ready to show.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["v", "type", "id", "payload"],
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
       "properties": {
-        "v": { "const": 1 },
-        "type": { "const": "error" },
-        "id": { "$ref": "#/$defs/messageId" },
-        "replyTo": { "$ref": "#/$defs/messageId" },
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "error"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
         "payload": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["code", "message"],
+          "required": [
+            "code",
+            "message"
+          ],
           "properties": {
             "code": {
-              "enum": ["malformed_json", "unknown_type", "wrong_version", "schema_invalid", "invalid_action"]
+              "enum": [
+                "malformed_json",
+                "unknown_type",
+                "wrong_version",
+                "schema_invalid",
+                "invalid_action"
+              ]
             },
-            "message": { "type": "string", "minLength": 1 }
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "stateChanged": {
+      "title": "StateChangedEvent",
+      "description": "Event. The whole editor state, sent on open, new, undo, redo and test schematics. May be split into parts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "stateChanged"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "document",
+            "usage",
+            "history",
+            "components",
+            "wires",
+            "problems"
+          ],
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
+            "part": {
+              "$ref": "#/$defs/part"
+            },
+            "document": {
+              "$ref": "#/$defs/documentView"
+            },
+            "usage": {
+              "$ref": "#/$defs/usageView"
+            },
+            "history": {
+              "$ref": "#/$defs/historyView"
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/componentView"
+              }
+            },
+            "wires": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/wireView"
+              }
+            },
+            "problems": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/problemView"
+              }
+            }
+          }
+        }
+      }
+    },
+    "statePatch": {
+      "title": "StatePatchEvent",
+      "description": "Event. Changes after an edit: upserted components and wires, removed ids, and the full problem list when it changed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "statePatch"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision"
+          ],
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
+            "document": {
+              "$ref": "#/$defs/documentView"
+            },
+            "usage": {
+              "$ref": "#/$defs/usageView"
+            },
+            "history": {
+              "$ref": "#/$defs/historyView"
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/componentView"
+              }
+            },
+            "removedComponentIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/entityId"
+              }
+            },
+            "wires": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/wireView"
+              }
+            },
+            "removedWireIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "problems": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/problemView"
+              }
+            }
+          }
+        }
+      }
+    },
+    "solveResult": {
+      "title": "SolveResultEvent",
+      "description": "Event. DC results for a revision as display strings with result ids. Empty while blocking problems exist. May be split into parts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "solveResult"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "status",
+            "components",
+            "nodes",
+            "cards",
+            "notes",
+            "ledsOff"
+          ],
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
+            "part": {
+              "$ref": "#/$defs/part"
+            },
+            "status": {
+              "enum": [
+                "ok",
+                "blocked",
+                "failed"
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/resultRow"
+              }
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nodeResult"
+              }
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/energyCard"
+              }
+            },
+            "balance": {
+              "$ref": "#/$defs/balanceView"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/noteView"
+              }
+            },
+            "ledsOff": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/entityId"
+              }
+            }
+          }
+        }
+      }
+    },
+    "solveStatus": {
+      "title": "SolveStatusEvent",
+      "description": "Event. Progress of the background calculation for a revision.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "solveStatus"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "state"
+          ],
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
+            "state": {
+              "enum": [
+                "scheduled",
+                "running",
+                "done",
+                "cancelled",
+                "blocked",
+                "failed"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "diagnosticsSummary": {
+      "title": "DiagnosticsSummaryEvent",
+      "description": "Event. The core summary of measured timings, as display strings.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "diagnosticsSummary"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "latency",
+                "frames"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/diagnosticsItem"
+              }
+            }
           }
         }
       }

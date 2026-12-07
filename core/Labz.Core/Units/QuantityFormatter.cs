@@ -11,6 +11,10 @@ public static class QuantityFormatter
 {
     public const int DefaultSignificantDigits = 4;
 
+    // A bare (unitless) value switches to scientific notation outside the range the prefixes cover.
+    private const double ScientificAbove = 1e15;
+    private const double ScientificBelow = 1e-12;
+
     public static string Format(Quantity quantity, int significantDigits = DefaultSignificantDigits)
     {
         if (significantDigits < 1)
@@ -46,6 +50,28 @@ public static class QuantityFormatter
         return FormatScaled(unit.FromSi(quantity.Value), unit.Display, significantDigits);
     }
 
+    /// <summary>A plain number with a pt-BR comma and no prefix, such as 59.84 shown as "59,84".</summary>
+    public static string FormatNumber(double value, int significantDigits = DefaultSignificantDigits)
+    {
+        if (significantDigits < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(significantDigits), Strings.SignificantDigits());
+        }
+
+        return FormatBare(value, significantDigits);
+    }
+
+    /// <summary>A ratio as a percentage with a pt-BR comma, such as 0,2368 shown as "23,68 %".</summary>
+    public static string FormatPercent(double ratio, int significantDigits = DefaultSignificantDigits)
+    {
+        if (significantDigits < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(significantDigits), Strings.SignificantDigits());
+        }
+
+        return FormatBare(ratio * 100, significantDigits) + " %";
+    }
+
     private static string FormatBare(double value, int significantDigits)
     {
         if (double.IsNaN(value))
@@ -61,6 +87,18 @@ public static class QuantityFormatter
         if (double.IsNegativeInfinity(value))
         {
             return "-" + Strings.Infinity();
+        }
+
+        if (value == 0)
+        {
+            return "0";
+        }
+
+        // Outside the T..p prefix range a bare value uses the same scientific notation as a quantity.
+        var absolute = Math.Abs(value);
+        if (absolute >= ScientificAbove || absolute < ScientificBelow)
+        {
+            return (value < 0 ? "-" : string.Empty) + Scientific(absolute, significantDigits);
         }
 
         return value.ToString("G" + significantDigits, CultureInfo.InvariantCulture).Replace('.', ',');
@@ -117,14 +155,26 @@ public static class QuantityFormatter
                 return Join(sign + Scientific(absolute, significantDigits), string.Empty, symbol);
             }
 
-            if (rounded >= 1000 && engineering < 12)
+            if (rounded >= 1000)
             {
+                if (engineering >= 12)
+                {
+                    // Above the T prefix (D1): scientific notation instead of a long mantissa.
+                    return Join(sign + Scientific(absolute, significantDigits), string.Empty, symbol);
+                }
+
                 engineering += 3;
                 continue;
             }
 
-            if (rounded is > 0 and < 1 && engineering > -12)
+            if (rounded is > 0 and < 1)
             {
+                if (engineering <= -12)
+                {
+                    // Below the p prefix: scientific notation instead of leading zeros.
+                    return Join(sign + Scientific(absolute, significantDigits), string.Empty, symbol);
+                }
+
                 engineering -= 3;
                 continue;
             }
@@ -142,10 +192,17 @@ public static class QuantityFormatter
         return Join(sign + Scientific(absolute, significantDigits), string.Empty, symbol);
     }
 
+    /// <summary>
+    /// Scientific notation with a pt-BR decimal comma and an unpadded exponent: 1e30 is "1,000E+30".
+    /// </summary>
     private static string Scientific(double absolute, int significantDigits)
     {
         var text = absolute.ToString("E" + Math.Max(0, significantDigits - 1), CultureInfo.InvariantCulture);
-        return text.Replace('.', ',');
+        var mark = text.IndexOf('E', StringComparison.Ordinal);
+        var mantissa = text[..mark].Replace('.', ',');
+        var exponentSign = text[mark + 1];
+        var exponentDigits = text[(mark + 2)..].TrimStart('0');
+        return $"{mantissa}E{exponentSign}{(exponentDigits.Length == 0 ? "0" : exponentDigits)}";
     }
 
     private static string TrimTrailingZeros(string digits)

@@ -68,6 +68,38 @@ internal static class Strings
 
     public static string RatingExceededNote(string id, string power, string rating) => Format(nameof(RatingExceededNote), id, power, rating);
 
+    // Editing
+    public static string EditUnknownType(string type) => Format(nameof(EditUnknownType), type);
+
+    public static string EditNoComponent(string id) => Format(nameof(EditNoComponent), id);
+
+    public static string EditNoParameter(string id, string name) => Format(nameof(EditNoParameter), id, name);
+
+    public static string EditNoPin(string id, string pin) => Format(nameof(EditNoPin), id, pin);
+
+    public static string EditSamePin() => Format(nameof(EditSamePin));
+
+    public static string EditAlreadyConnected() => Format(nameof(EditAlreadyConnected));
+
+    public static string EditNoWire() => Format(nameof(EditNoWire));
+
+    public static string EditNoUsageTarget(string target) => Format(nameof(EditNoUsageTarget), target);
+
+    public static string EditBadHours(string reason) => Format(nameof(EditBadHours), reason);
+
+    public static string EditHoursRange() => Format(nameof(EditHoursRange));
+
+    public static string EditNothingToUndo() => Format(nameof(EditNothingToUndo));
+
+    public static string EditNothingToRedo() => Format(nameof(EditNothingToRedo));
+
+    public static string EditTooManyComponents(int max) => Format(nameof(EditTooManyComponents), max);
+
+    // Parameter and choice labels
+    public static string ParameterLabel(string name) => Format("Param_" + name);
+
+    public static string ChoiceLabel(string value) => Format("Choice_" + value);
+
     internal static string Format(string name, params object[] args)
     {
         var template = Resources.GetString(name, CultureInfo.InvariantCulture)

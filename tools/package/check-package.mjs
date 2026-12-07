@@ -1,0 +1,116 @@
+// Checks a published LABZ folder before and after it is zipped (PKG-1, PKG-2).
+// Usage: node tools/package/check-package.mjs <folder>
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Files the app needs to start from the folder, with only the .NET 10 and WebView2 runtimes installed. */
+export const requiredFiles = [
+  'Labz.Host.exe',
+  'Labz.Host.dll',
+  'Labz.Host.runtimeconfig.json',
+  'Labz.Core.dll',
+  'Labz.Bridge.dll',
+  'Labz.Modules.Circuits.dll',
+  'Microsoft.Web.WebView2.Core.dll',
+  'Microsoft.Web.WebView2.Wpf.dll',
+  'WebView2Loader.dll',
+  'wwwroot/index.html',
+  'licenses/fonts/jetbrains-mono/OFL.txt',
+  'licenses/fonts/doto/OFL.txt',
+];
+
+// A framework-dependent publish carries none of the runtime itself.
+const runtimeFiles = ['hostfxr.dll', 'hostpolicy.dll', 'coreclr.dll', 'System.Private.CoreLib.dll'];
+
+// Nothing from a developer's machine or a run of the app may ship.
+const forbidden = [
+  { test: (name) => name.toLowerCase().endsWith('.log'), why: 'log file' },
+  { test: (name) => /^\.env(\..*)?$/i.test(name), why: 'environment file' },
+  { test: (name) => name.toLowerCase() === 'settings.json', why: 'app settings file' },
+  { test: (name) => name.toLowerCase().endsWith('.labz.json'), why: 'project file' },
+  { test: (name) => /\.(pfx|snk|pem|key)$/i.test(name), why: 'key or certificate' },
+];
+
+function listFiles(folder) {
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(folder, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+}
+
+/** Returns the problems found in a published folder; an empty list means it is fine to ship. */
+export function checkPackage(folder) {
+  if (!existsSync(folder)) {
+    return [`${folder} does not exist.`];
+  }
+
+  const files = listFiles(folder);
+  const present = new Set(files.map((file) => file.toLowerCase()));
+  const problems = [];
+
+  for (const file of requiredFiles) {
+    if (!present.has(file.toLowerCase())) {
+      problems.push(`missing ${file}`);
+    }
+  }
+
+  const assets = files.filter((file) => file.startsWith('wwwroot/assets/'));
+  if (!assets.some((file) => file.endsWith('.js'))) {
+    problems.push('missing the web script in wwwroot/assets');
+  }
+
+  if (!assets.some((file) => file.endsWith('.css'))) {
+    problems.push('missing the web styles in wwwroot/assets');
+  }
+
+  for (const family of ['jetbrains-mono', 'doto']) {
+    if (!assets.some((file) => path.posix.basename(file).startsWith(family) && file.endsWith('.woff2'))) {
+      problems.push(`missing the ${family} font in wwwroot/assets`);
+    }
+  }
+
+  for (const file of runtimeFiles) {
+    if (present.has(file.toLowerCase())) {
+      problems.push(`${file} is part of the .NET runtime; the package must be framework-dependent`);
+    }
+  }
+
+  const config = path.join(folder, 'Labz.Host.runtimeconfig.json');
+  if (existsSync(config)) {
+    const options = JSON.parse(readFileSync(config, 'utf8')).runtimeOptions ?? {};
+    const frameworks = [options.framework, ...(options.frameworks ?? [])].filter(Boolean).map((framework) => framework.name);
+    if (!frameworks.includes('Microsoft.WindowsDesktop.App')) {
+      problems.push('Labz.Host.runtimeconfig.json does not ask for the Windows Desktop runtime');
+    }
+  }
+
+  for (const file of files) {
+    const name = path.posix.basename(file);
+    const rule = forbidden.find((candidate) => candidate.test(name));
+    if (rule) {
+      problems.push(`${file} must not ship (${rule.why})`);
+    }
+  }
+
+  return problems;
+}
+
+export function main(args, out = console) {
+  const [folder] = args;
+  if (!folder) {
+    out.error('Usage: node tools/package/check-package.mjs <folder>');
+    return 2;
+  }
+
+  const problems = checkPackage(folder);
+  for (const problem of problems) {
+    out.error(problem);
+  }
+
+  out.log(problems.length === 0 ? `${folder}: package is complete.` : `${folder}: ${problems.length} problem(s).`);
+  return problems.length === 0 ? 0 : 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2));
+}

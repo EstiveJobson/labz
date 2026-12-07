@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "deleteWire",
+  "id": "web-delete-wire-number",
+  "payload": {
+    "wireId": 7
+  }
+}

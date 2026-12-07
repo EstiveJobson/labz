@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "type": "statePatch",
+  "id": "core-29",
+  "replyTo": "web-29",
+  "payload": {
+    "revision": 4,
+    "history": {
+      "canUndo": true,
+      "canRedo": false
+    },
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "typeLabel": "Resistor",
+        "x": 240,
+        "y": 100,
+        "rotation": 0,
+        "summary": "150 Ω",
+        "params": [
+          {
+            "name": "resistance",
+            "label": "Resistência",
+            "kind": "quantity",
+            "display": "150 Ω",
+            "unit": "Ω",
+            "required": true
+          },
+          {
+            "name": "powerRating",
+            "label": "Potência nominal",
+            "kind": "quantity",
+            "display": "250 mW",
+            "unit": "W",
+            "required": false
+          }
+        ],
+        "pins": [
+          {
+            "name": "1",
+            "label": "1",
+            "x": 240,
+            "y": 100
+          },
+          {
+            "name": "2",
+            "label": "2",
+            "x": 320,
+            "y": 100
+          }
+        ]
+      }
+    ],
+    "wires": [
+      {
+        "id": "N1:R1.1",
+        "netId": "N1",
+        "from": {
+          "componentId": "V1",
+          "pin": "+"
+        },
+        "to": {
+          "componentId": "R1",
+          "pin": "1"
+        },
+        "points": [
+          {
+            "x": 100,
+            "y": 100
+          },
+          {
+            "x": 240,
+            "y": 100
+          }
+        ]
+      }
+    ]
+  }
+}

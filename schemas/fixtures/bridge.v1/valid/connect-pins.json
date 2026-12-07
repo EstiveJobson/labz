@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "type": "connectPins",
+  "id": "web-14",
+  "payload": {
+    "from": {
+      "componentId": "V1",
+      "pin": "+"
+    },
+    "to": {
+      "componentId": "R1",
+      "pin": "1"
+    }
+  }
+}

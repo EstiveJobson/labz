@@ -31,13 +31,20 @@
         "type": "Project",
         "dependencies": {
           "JsonSchema.Net": "[9.7.1, )",
-          "Labz.Core": "[0.1.0, )"
+          "Labz.Core": "[0.1.0, )",
+          "Labz.Modules.Circuits": "[0.1.0, )"
         }
       },
       "labz.core": {
         "type": "Project",
         "dependencies": {
           "JsonSchema.Net": "[9.7.1, )"
+        }
+      },
+      "labz.modules.circuits": {
+        "type": "Project",
+        "dependencies": {
+          "Labz.Core": "[0.1.0, )"
         }
       },
       "JsonSchema.Net": {
@@ -48,6 +55,14 @@
         "dependencies": {
           "JsonPointer.Net": "7.1.0"
         }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "Microsoft.Web.WebView2": {
+        "type": "Direct",
+        "requested": "[1.0.4370.26, )",
+        "resolved": "1.0.4370.26",
+        "contentHash": "fCmdjhw8Gg+cbvEkyF+ygObcByFk35WVxTUmLkjSwjhDuLg4V9P7EVPn3rj3g9M2I3WHes/efHS2tIpGX/NCEA=="
       }
     }
   }

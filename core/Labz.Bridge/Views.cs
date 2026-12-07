@@ -1,0 +1,96 @@
+namespace Labz.Bridge;
+
+// Payloads and views of the R3 events, shaped like their $defs in schemas/bridge.v1.json.
+// Property names are written in camelCase and null properties are left out (BridgeJson.Options).
+// Every text a person reads is pt-BR and every number is already a display string.
+
+public sealed record DocumentView(string Name, string SaveState, string Status, string Autosave);
+
+public sealed record UsageEntryView(string Target, string Label, string Display);
+
+public sealed record UsageView(UsageEntryView Load, IReadOnlyList<UsageEntryView> Panels);
+
+public sealed record HistoryView(bool CanUndo, bool CanRedo);
+
+public sealed record ChoiceView(string Value, string Label);
+
+public sealed record ParamView(
+    string Name,
+    string Label,
+    string Kind,
+    string Display,
+    string Unit,
+    bool Required,
+    IReadOnlyList<ChoiceView>? Choices);
+
+public sealed record PinView(string Name, string Label, double X, double Y);
+
+public sealed record ComponentView(
+    string Id,
+    string Type,
+    string TypeLabel,
+    double X,
+    double Y,
+    int Rotation,
+    string Summary,
+    IReadOnlyList<ParamView> Params,
+    IReadOnlyList<PinView> Pins);
+
+public sealed record PinRefView(string ComponentId, string Pin);
+
+public sealed record PointView(double X, double Y);
+
+public sealed record WireView(string Id, string NetId, PinRefView From, PinRefView To, IReadOnlyList<PointView> Points);
+
+public sealed record ProblemView(int Number, string Code, string Message, IReadOnlyList<string> ComponentIds, bool Blocking);
+
+/// <summary>Which part of a split event this is. Parts share the event's revision.</summary>
+public sealed record PartView(int Index, int Count);
+
+public sealed record StateChangedPayload(
+    long Revision,
+    PartView? Part,
+    DocumentView Document,
+    UsageView Usage,
+    HistoryView History,
+    IReadOnlyList<ComponentView> Components,
+    IReadOnlyList<WireView> Wires,
+    IReadOnlyList<ProblemView> Problems);
+
+public sealed record StatePatchPayload(
+    long Revision,
+    DocumentView? Document = null,
+    UsageView? Usage = null,
+    HistoryView? History = null,
+    IReadOnlyList<ComponentView>? Components = null,
+    IReadOnlyList<string>? RemovedComponentIds = null,
+    IReadOnlyList<WireView>? Wires = null,
+    IReadOnlyList<string>? RemovedWireIds = null,
+    IReadOnlyList<ProblemView>? Problems = null);
+
+public sealed record QuantityView(string ResultId, string Display);
+
+public sealed record RatingView(string Status, string Label, QuantityView Usage, QuantityView Nominal);
+
+public sealed record ResultRowView(string ComponentId, QuantityView? Voltage, QuantityView? Current, QuantityView? Power, RatingView? Rating);
+
+public sealed record NodeResultView(string NetId, QuantityView Voltage);
+
+public sealed record EnergyCardView(string Id, string Label, string Value, string Hint, bool Applies, string? ResultId);
+
+public sealed record BalanceView(bool Closed, string Label, string Display, string ResultId);
+
+public sealed record NoteView(string Code, string Message, IReadOnlyList<string> ComponentIds);
+
+public sealed record SolveResultPayload(
+    long Revision,
+    PartView? Part,
+    string Status,
+    IReadOnlyList<ResultRowView> Components,
+    IReadOnlyList<NodeResultView> Nodes,
+    IReadOnlyList<EnergyCardView> Cards,
+    BalanceView? Balance,
+    IReadOnlyList<NoteView> Notes,
+    IReadOnlyList<string> LedsOff);
+
+public sealed record SolveStatusPayload(long Revision, string State);
