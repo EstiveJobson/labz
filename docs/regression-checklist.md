@@ -39,6 +39,7 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 ## Simulação (ngspice)
 
 - [ ] The package has `native/ngspice/x64/ngspice.dll` (with `sndfile.dll`, `samplerate.dll`, `libomp140.x86_64.dll`) and `licenses/ngspice/` (SIM-2).
+- [ ] The zip has no `*.xml`, no `Microsoft.Web.WebView2.WinForms.dll` and one `WebView2Loader.dll`, next to `Labz.Host.exe`; the app starts and shows the editor (PR15-P3-8).
 - [ ] The package has `licenses/THIRD-PARTY-NOTICES.txt`, naming React, @xyflow, d3, zustand, uPlot, JsonSchema.Net, Humanizer and WebView2 with their licence texts (PR15-P2-3).
 - [ ] REF-1, Simulação → Ponto de operação → Simular: each value shows ngspice and motor, within 3% in A and C and 0.5% in B (SIM-3).
 - [ ] REF-1 A, Varredura CC of BAT1 from `9 V` to `13 V` in `10 mV`: the load current rises smoothly from 9 V to 10 V and then follows (V − 9)/15,1 (SIM-6).

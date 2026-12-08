@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkPackage, main, noticePackages, requiredFiles } from './check-package.mjs';
-import { packageName } from './package.mjs';
+import { packageName, trimPublish } from './package.mjs';
 
 const quiet = { log() {}, error() {} };
 
@@ -14,12 +14,17 @@ function write(folder, file, text = 'x') {
   writeFileSync(target, text);
 }
 
-function completePackage(t) {
-  const folder = mkdtempSync(path.join(os.tmpdir(), 'labz-check-'));
-  t.after(() => rmSync(folder, { recursive: true, force: true }));
+function completePackage(t, version = '0.1.0') {
+  const parent = mkdtempSync(path.join(os.tmpdir(), 'labz-check-'));
+  t.after(() => rmSync(parent, { recursive: true, force: true }));
+  const folder = path.join(parent, packageName(version));
   for (const file of requiredFiles) {
     write(folder, file);
   }
+
+  write(folder, 'Labz.Host.deps.json', JSON.stringify({
+    targets: { 'net10.0-windows7.0/win-x64': { [`Labz.Host/${version}`]: { dependencies: {} }, 'Labz.Core/1.0.0': {} } },
+  }));
 
   write(folder, 'Labz.Host.runtimeconfig.json', JSON.stringify({
     runtimeOptions: { tfm: 'net10.0', frameworks: [{ name: 'Microsoft.NETCore.App' }, { name: 'Microsoft.WindowsDesktop.App' }] },
@@ -106,4 +111,44 @@ test('the libomp licence must ship next to the ngspice licences (PR16-P3-1)', (t
   rmSync(path.join(folder, 'licenses', 'ngspice', 'llvm-openmp-LICENSE.txt'));
 
   assert.deepEqual(checkPackage(folder), ['missing licenses/ngspice/llvm-openmp-LICENSE.txt']);
+});
+
+test('API docs, the WinForms control and a second WebView2 loader must not ship (PR15-P3-8)', (t) => {
+  const folder = completePackage(t);
+  write(folder, 'Microsoft.Web.WebView2.Core.xml');
+  write(folder, 'Microsoft.Web.WebView2.WinForms.dll');
+  write(folder, 'runtimes/win-x64/native/WebView2Loader.dll');
+
+  assert.deepEqual(checkPackage(folder).sort(), [
+    'Microsoft.Web.WebView2.Core.xml must not ship (API documentation, not used at run time)',
+    'Microsoft.Web.WebView2.WinForms.dll must not ship (WinForms control; LABZ is WPF)',
+    'runtimes/win-x64/native/WebView2Loader.dll must not ship (second copy of WebView2Loader.dll)',
+  ]);
+});
+
+test('the version inside the package must match its name (PR15-P3-8)', (t) => {
+  const folder = completePackage(t);
+  write(folder, 'Labz.Host.deps.json', JSON.stringify({ targets: { 'net10.0-windows7.0/win-x64': { 'Labz.Host/0.2.0': {} } } }));
+  assert.deepEqual(checkPackage(folder), ['the package holds Labz.Host 0.2.0, but its name says 0.1.0']);
+
+  write(folder, 'Labz.Host.deps.json', JSON.stringify({ targets: {} }));
+  assert.deepEqual(checkPackage(folder), ['Labz.Host.deps.json does not name the Labz.Host version']);
+
+  assert.deepEqual(checkPackage(completePackage(t, '1.4.2')), []);
+});
+
+test('trimPublish keeps the loader next to the exe and drops the unused publish files (PR15-P3-8)', (t) => {
+  const folder = completePackage(t);
+  write(folder, 'Microsoft.Web.WebView2.Core.xml');
+  write(folder, 'Microsoft.Web.WebView2.Wpf.xml');
+  write(folder, 'Microsoft.Web.WebView2.WinForms.dll');
+  write(folder, 'runtimes/win-x64/native/WebView2Loader.dll');
+  write(folder, 'runtimes/win-x64/lib/keep.dll');
+
+  trimPublish(folder);
+
+  assert.deepEqual(checkPackage(folder), []);
+  assert.ok(existsSync(path.join(folder, 'WebView2Loader.dll')));
+  assert.ok(existsSync(path.join(folder, 'runtimes', 'win-x64', 'lib', 'keep.dll')));
+  assert.ok(!existsSync(path.join(folder, 'runtimes', 'win-x64', 'native')));
 });

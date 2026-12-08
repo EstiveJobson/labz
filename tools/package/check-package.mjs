@@ -9,6 +9,7 @@ export const requiredFiles = [
   'Labz.Host.exe',
   'Labz.Host.dll',
   'Labz.Host.runtimeconfig.json',
+  'Labz.Host.deps.json',
   'Labz.Core.dll',
   'Labz.Bridge.dll',
   'Labz.Assistant.dll',
@@ -41,8 +42,11 @@ export const noticePackages = ['react', '@xyflow/react', 'd3-', 'zustand', 'uplo
 // A framework-dependent publish carries none of the runtime itself.
 const runtimeFiles = ['hostfxr.dll', 'hostpolicy.dll', 'coreclr.dll', 'System.Private.CoreLib.dll'];
 
-// Nothing from a developer's machine or a run of the app may ship.
+// Nothing from a developer's machine or a run of the app may ship, nor what the publish copies but the app
+// never uses (PR15-P3-8).
 const forbidden = [
+  { test: (name) => name.toLowerCase().endsWith('.xml'), why: 'API documentation, not used at run time' },
+  { test: (name) => name.toLowerCase() === 'microsoft.web.webview2.winforms.dll', why: 'WinForms control; LABZ is WPF' },
   { test: (name) => name.toLowerCase().endsWith('.log'), why: 'log file' },
   { test: (name) => /^\.env(\..*)?$/i.test(name), why: 'environment file' },
   { test: (name) => name.toLowerCase() === 'settings.json', why: 'app settings file' },
@@ -114,6 +118,13 @@ export function checkPackage(folder) {
     }
   }
 
+  // WebView2 loads the loader next to the exe; a second copy under runtimes/ is dead weight.
+  for (const file of files.filter((candidate) => candidate.includes('/') && path.posix.basename(candidate).toLowerCase() === 'webview2loader.dll')) {
+    problems.push(`${file} must not ship (second copy of WebView2Loader.dll)`);
+  }
+
+  problems.push(...versionProblems(folder));
+
   for (const file of files) {
     const name = path.posix.basename(file);
     const rule = forbidden.find((candidate) => candidate.test(name));
@@ -123,6 +134,33 @@ export function checkPackage(folder) {
   }
 
   return problems;
+}
+
+/**
+ * The version inside the package, the one of Labz.Host in Labz.Host.deps.json, must be the version in the
+ * folder's name, LABZ-<version>-win-x64, which is also the zip's name (PR15-P3-8).
+ */
+function versionProblems(folder) {
+  const deps = path.join(folder, 'Labz.Host.deps.json');
+  if (!existsSync(deps)) {
+    return [];
+  }
+
+  let version;
+  try {
+    const targets = JSON.parse(readFileSync(deps, 'utf8')).targets ?? {};
+    const host = Object.values(targets).flatMap((target) => Object.keys(target)).find((key) => key.startsWith('Labz.Host/'));
+    version = host?.slice('Labz.Host/'.length);
+  } catch {
+    return ['Labz.Host.deps.json is not valid JSON'];
+  }
+
+  if (!version) {
+    return ['Labz.Host.deps.json does not name the Labz.Host version'];
+  }
+
+  const named = /^LABZ-(.+)-win-x64$/.exec(path.basename(path.resolve(folder)))?.[1];
+  return named === version ? [] : [`the package holds Labz.Host ${version}, but its name says ${named ?? 'no version'}`];
 }
 
 export function main(args, out = console) {

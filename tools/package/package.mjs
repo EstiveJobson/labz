@@ -35,6 +35,38 @@ function fail(message, problems = []) {
   process.exit(1);
 }
 
+/**
+ * Drops what the publish copies but the app never uses (PR15-P3-8): the WebView2 API docs (*.xml, about 820 kB),
+ * the WinForms control (LABZ is WPF) and the second copy of WebView2Loader.dll. WebView2 loads the loader next to
+ * Labz.Host.exe; a start with only runtimes/win-x64/native/WebView2Loader.dll fails with DllNotFoundException.
+ */
+export function trimPublish(folder) {
+  for (const entry of readdirSync(folder)) {
+    if (/^Microsoft\.Web\.WebView2\..*\.xml$/i.test(entry) || entry === 'Microsoft.Web.WebView2.WinForms.dll') {
+      rmSync(path.join(folder, entry));
+    }
+  }
+
+  const runtimes = path.join(folder, 'runtimes');
+  if (!existsSync(path.join(folder, 'WebView2Loader.dll')) || !existsSync(runtimes)) {
+    return;
+  }
+
+  for (const rid of readdirSync(runtimes)) {
+    const native = path.join(runtimes, rid, 'native');
+    rmSync(path.join(native, 'WebView2Loader.dll'), { force: true });
+    for (const empty of [native, path.join(runtimes, rid)]) {
+      if (existsSync(empty) && readdirSync(empty).length === 0) {
+        rmSync(empty, { recursive: true });
+      }
+    }
+  }
+
+  if (readdirSync(runtimes).length === 0) {
+    rmSync(runtimes, { recursive: true });
+  }
+}
+
 function main(args) {
   const outIndex = args.indexOf('--out');
   const out = path.resolve(root, outIndex >= 0 ? args[outIndex + 1] : 'artifacts');
@@ -54,6 +86,8 @@ function main(args) {
     cwd: root,
     stdio: 'inherit',
   });
+
+  trimPublish(folder);
 
   // The fonts ship inside the web build; their licenses ship next to them (SIL OFL 1.1).
   for (const family of readdirSync(fonts, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
