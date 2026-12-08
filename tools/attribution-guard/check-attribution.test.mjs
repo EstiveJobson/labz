@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import {
   checkCommits,
@@ -235,3 +236,17 @@ function silence() {
     },
   };
 }
+
+// PR15-P3-12: the docs speak of an "agent identity attribution case", never of a named tool's agent.
+test('no committed Markdown file names a tool agent identity (PR15-P3-12)', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const files = execFileSync('git', ['ls-files', '*.md'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const tools = [piece('cur', 'sor'), piece('cla', 'ude(?:\\s+code)?'), piece('co', 'pilot'), piece('co', 'dex'), piece('de', 'vin')];
+  const agent = new RegExp(String.raw`\b(?:${tools.join('|')})[\s-]+agent\b`, 'i');
+  assert.ok(files.length > 10);
+
+  const hits = files.filter((file) => agent.test(readFileSync(path.join(root, file), 'utf8')));
+
+  assert.deepEqual(hits, []);
+  assert.ok(agent.test(piece('a ', 'Cur', 'sor Agent', ' commit')));
+});
