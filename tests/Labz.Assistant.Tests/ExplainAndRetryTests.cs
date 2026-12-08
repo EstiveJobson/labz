@@ -47,6 +47,21 @@ public class ExplainAndRetryTests
         Assert.Contains("never compute", AssistantPrompts.Idea("- resistor"), StringComparison.OrdinalIgnoreCase);
     }
 
+    // AI-5 regression: a Windows checkout gives raw string literals CRLF line endings. The prompts, and the
+    // request body built from them, must hold "\n" only, so the golden body is the same on every machine.
+    [Fact]
+    public void Prompts_end_lines_with_lf_whatever_the_source_line_endings()
+    {
+        Assert.Equal("a\nb\nc\n", AssistantPrompts.Lf("a\r\nb\rc\r\n"));
+        Assert.DoesNotContain('\r', AssistantPrompts.Question);
+        Assert.DoesNotContain('\r', AssistantPrompts.Idea("- resistor: pins 1, 2\r\n- led: pins A, K"));
+        Assert.Contains("engine's warnings.\n" + AssistantPrompts.NeverCompute, AssistantPrompts.Question, StringComparison.Ordinal);
+
+        var body = XaiClient.Body(ExplainRequestBuilder.Request("grok-4.3", "{}", "change-proposal.v0", new JsonObject()));
+        Assert.DoesNotContain("\\r\\n", body, StringComparison.Ordinal);
+        Assert.DoesNotContain('\r', body);
+    }
+
     [Fact]
     public async Task A_refused_reply_is_retried_once_with_the_reasons()
     {

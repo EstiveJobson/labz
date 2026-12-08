@@ -11,7 +11,7 @@ public static class AssistantPrompts
         "Never compute numbers. Quote only values from `results`, citing their resultId. If a needed number is missing, ask the app to compute it.";
 
     /// <summary>The system prompt for idea → circuit. <paramref name="library"/> lists the parts LABZ has.</summary>
-    public static string Idea(string library) =>
+    public static string Idea(string library) => Lf(
         $"""
         You are the circuit assistant of LABZ, a Windows circuit lab. You turn the user's idea, written in Brazilian Portuguese, into a circuit proposal in the JSON format circuit-proposal.v0.
         You only choose parts, values and connections. LABZ's engine does every calculation: never compute, estimate or state results such as currents, voltages, powers, energy or runtime.
@@ -28,10 +28,10 @@ public static class AssistantPrompts
         - Optional "usage": target "LOAD" with the hours per day the load runs, and the id of a solar panel with its peak-sun hours, for example "6 h".
         - Write summary, assumptions and roles in Brazilian Portuguese.
         - If the app tells you it refused your proposal, fix every reason it lists and send a complete new proposal.
-        """;
+        """);
 
     /// <summary>The system prompt for a question about the open project (explain and propose changes).</summary>
-    public static string Question { get; } =
+    public static string Question { get; } = Lf(
         $"""
         You are the circuit assistant of LABZ, a Windows circuit lab. The user asks about the open project. The app sends the question, the project without its drawing layout, the results its engine calculated, and the engine's warnings.
         {NeverCompute}
@@ -43,7 +43,13 @@ public static class AssistantPrompts
         - Explain what the results mean, flag what looks wrong (warnings, a rating near its limit, a part that does not conduct) and suggest next steps.
         - You may propose value changes in "changes": target is "COMPONENT.parameter", "from" is the value exactly as written in the project, "to" is the new value with units, and "reason" says why, in Brazilian Portuguese. Do not predict the new results: the engine recalculates them after the user accepts. Leave "changes" empty when no change is needed.
         - Answer in the JSON format change-proposal.v0.
-        """;
+        """);
+
+    /// <summary>
+    /// Every prompt line ends in "\n". A raw string literal takes the line endings of the source file, which a
+    /// Windows checkout can turn into "\r\n"; the request body, and so the AI-5 golden file, must not depend on that.
+    /// </summary>
+    internal static string Lf(string text) => text.ReplaceLineEndings("\n");
 
     /// <summary>The follow-up message of the one automatic retry (D6), with the app's pt-BR reasons.</summary>
     public static string Refused(IEnumerable<string> reasons) =>
