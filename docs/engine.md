@@ -78,8 +78,9 @@ Tests: `SolverTests` (reversed LED, three LEDs at 5 V, parallel LEDs, anti-paral
 Before solving, `CircuitValidator` reports, each with a pt-BR message and the components to highlight:
 
 - unconnected pins;
-- a missing ground;
+- a missing ground: ground comes only from a Terra (GND) component. A net id never makes a ground on its own; a net with the id `0` from an older file or a circuit proposal is renamed to a fresh `N{n}` id on load (PR15-P2-1);
 - parts with no path to ground through any component;
+- sources whose network reaches the Terra only through LEDs, diodes or open switches, so no current can return (for example REF-1 after the wire from BAT1.- to the Terra is deleted). The network is joined through resistors, closed switches, inductors, capacitors and sources, so a source loop behind a capacitor still solves as an island;
 - a source shorted by closed switches or inductors;
 - loops of ideal sources and conductors;
 - an LED with no series resistor across a source;

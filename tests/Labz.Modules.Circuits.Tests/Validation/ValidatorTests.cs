@@ -48,6 +48,95 @@ public sealed class ValidatorTests
         Assert.Equal(["V1", "R1"], problem.ComponentIds);
     }
 
+    // PR15-P2-1: a net named "0" used to count as ground on its own, so a circuit with no Terra still solved.
+    [Fact]
+    public void A_net_named_0_is_not_a_ground()
+    {
+        var model = new CircuitBuilder()
+            .Source("V1", "5 V")
+            .Resistor("R1", "1 kΩ")
+            .Net("N1", "V1.+", "R1.1")
+            .Net("0", "V1.-", "R1.2")
+            .Build();
+
+        var problem = Assert.Single(CircuitValidator.Validate(model));
+
+        Assert.Equal(ProblemCodes.MissingGround, problem.Code);
+        Assert.True(problem.Blocking);
+    }
+
+    // PR15-P2-1: a source whose network touches ground only through an LED has no return path, so no
+    // ground reference, even though every part is structurally connected to the Terra.
+    [Fact]
+    public void A_source_tied_to_ground_only_through_an_led_has_no_ground_reference()
+    {
+        var model = new CircuitBuilder()
+            .Source("V1", "12 V")
+            .Resistor("R1", "470 Ω")
+            .Resistor("R2", "1 kΩ")
+            .Led("D1")
+            .Ground()
+            .Net("N1", "V1.+", "R1.1")
+            .Net("N2", "R1.2", "D1.A")
+            .Net("N3", "V1.-", "R2.1")
+            .Net("NG", "D1.K", "R2.2", "GND.g")
+            .Build();
+        Assert.Empty(CircuitValidator.Validate(model));
+
+        var cut = new CircuitBuilder()
+            .Source("V1", "12 V")
+            .Resistor("R1", "470 Ω")
+            .Led("D1")
+            .Ground()
+            .Net("N1", "V1.+", "R1.1")
+            .Net("N2", "R1.2", "D1.A", "R2.2")
+            .Net("NG", "D1.K", "GND.g")
+            .Resistor("R2", "1 kΩ")
+            .Net("N3", "V1.-", "R2.1")
+            .Build();
+
+        var problem = Assert.Single(CircuitValidator.Validate(cut));
+        Assert.Equal(ProblemCodes.FloatingNode, problem.Code);
+        Assert.True(problem.Blocking);
+        Assert.Equal(["D1", "R1", "R2", "V1"], problem.ComponentIds);
+    }
+
+    // A source loop behind a capacitor still solves as an island (docs/engine.md): no ground-reference problem.
+    [Fact]
+    public void A_source_loop_behind_a_capacitor_keeps_its_ground_reference()
+    {
+        var model = new CircuitBuilder()
+            .Add("BAT1", ComponentLibrary.Battery, ("nominalVoltage", "12 V"), ("internalResistance", "0,1 Ω"), ("capacity", "7 Ah"), ("usableDepthOfDischarge", "0,5"))
+            .Resistor("R1", "100 Ω")
+            .Add("C1", ComponentLibrary.Capacitor, ("capacitance", "1 µF"))
+            .Ground()
+            .Net("NP", "BAT1.+", "R1.1")
+            .Net("NM", "BAT1.-", "R1.2", "C1.1")
+            .Net("NG", "C1.2", "GND.g")
+            .Build();
+
+        Assert.Empty(CircuitValidator.Validate(model));
+    }
+
+    // PR15-P2-1: with a Terra that touches nothing else, the rest of the circuit has no path to ground.
+    [Fact]
+    public void A_circuit_cut_off_from_its_terra_is_floating_and_blocking()
+    {
+        var model = new CircuitBuilder()
+            .Source("V1", "5 V")
+            .Resistor("R1", "1 kΩ")
+            .Ground()
+            .Net("N1", "V1.+", "R1.1")
+            .Net("0", "V1.-", "R1.2")
+            .Build();
+
+        var problems = CircuitValidator.Validate(model);
+
+        var floating = Assert.Single(problems, problem => problem.Code == ProblemCodes.FloatingNode);
+        Assert.True(floating.Blocking);
+        Assert.Equal(["R1", "V1"], floating.ComponentIds);
+    }
+
     [Fact]
     public void Floating_part_is_reported_with_its_components()
     {

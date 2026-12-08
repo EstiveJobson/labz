@@ -9,7 +9,7 @@ import { ptBR } from '../i18n/pt-BR';
 import { SettingsDialog } from '../settings/SettingsDialog';
 import { SimulatedFailure } from './ErrorBoundary';
 import { shortcutFor } from './shortcuts';
-import { WarningIcon } from './icons';
+import { ProblemBanner, SuspendedChip } from './ProblemBanner';
 import type { MenuItem } from './Menu';
 import { Palette } from './Palette';
 import { PropertiesPanel } from './PropertiesPanel';
@@ -192,7 +192,6 @@ function SchematicOverlays({ onOpened }: { onOpened: () => void }) {
   const problems = useEditor((state) => state.problems);
   const blocked = useEditor((state) => state.solveStatus?.state === 'blocked');
   const toast = useEditor((state) => state.toast);
-  const circuitWide = problems.find((problem) => problem.componentIds.length === 0);
 
   useEffect(() => {
     if (!toast) {
@@ -205,12 +204,7 @@ function SchematicOverlays({ onOpened }: { onOpened: () => void }) {
 
   return (
     <>
-      {circuitWide && !empty && (
-        <div className="banner" role="status">
-          <span className="mono banner-number">{circuitWide.number}</span>
-          {circuitWide.message}
-        </div>
-      )}
+      {!empty && <ProblemBanner problems={problems} />}
       {loaded && empty && (
         <div className="empty-state">
           <svg width="132" height="52" viewBox="-26 -26 132 52" aria-hidden="true">
@@ -230,12 +224,7 @@ function SchematicOverlays({ onOpened }: { onOpened: () => void }) {
           </div>
         </div>
       )}
-      {blocked && !empty && (
-        <div className="suspended" role="status">
-          <WarningIcon />
-          {ptBR.suspended}
-        </div>
-      )}
+      {blocked && !empty && <SuspendedChip />}
       {toast && (
         <div className="toast" role="alert" key={toast.serial}>
           <span>{toast.message}</span>
