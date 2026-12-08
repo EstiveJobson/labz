@@ -72,6 +72,7 @@ public sealed class SimulationTests
         Within(CircuitSimulator.Interpolate(time, vc, 5.0), 12 * (1 - Math.Exp(-5)), Linear);
         Assert.Equal(7.5854, Math.Round(12 * (1 - Math.Exp(-1)), 4));
         Assert.Equal(11.919, Math.Round(12 * (1 - Math.Exp(-5)), 3));
+        Assert.DoesNotContain(outcome.Series, series => series.Default);
     }
 
     [Fact]
@@ -90,6 +91,7 @@ public sealed class SimulationTests
         Assert.InRange(outcome.Values.Get("ac.OUT.gainAtFc").Value, -3.01 - 0.05, -3.01 + 0.05);
         Assert.InRange(outcome.Values.Get("ac.OUT.phaseAtFc").Value, -45 - 0.5, -45 + 0.5);
         Assert.Equal("dB", outcome.Values.Get("ac.OUT.gainAtFc").Unit.Symbol);
+        Assert.DoesNotContain(outcome.Series, series => series.Default);
         Assert.Null(outcome.Message);
     }
 
@@ -156,6 +158,26 @@ public sealed class SimulationTests
             Assert.True(load[i] >= load[i - 1], $"not monotonic at {voltage[i]} V");
             Assert.True(load[i] - load[i - 1] <= (voltage[i] - voltage[i - 1]) / 15.0, $"jump at {voltage[i]} V");
         }
+    }
+
+    // UX-DC: REF-1 has dozens of curves; the core marks the main ones and still returns all of them.
+    [Fact]
+    public void Dc_sweep_of_ref1_marks_four_to_six_main_curves_per_axis_and_keeps_every_curve()
+    {
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.Ref1(s1: false, s2: true), SpiceCircuits.Dc("BAT1", "9 V", "13 V", "100 mV")));
+        var marked = outcome.Series.Where(series => series.Default).Select(series => series.Id).ToList();
+
+        foreach (var group in outcome.Series.GroupBy(series => series.Unit.Symbol))
+        {
+            Assert.InRange(group.Count(series => series.Default), 4, DcDefaults.MaxPerAxis);
+        }
+
+        Assert.Contains("BAT1.I", marked);
+        Assert.Contains("node.N_BAT.V", marked);
+        Assert.Contains("PV1.I", marked);
+        Assert.Contains("node.N_LOAD.V", marked);
+        Assert.All(Enumerable.Range(1, 10), branch => Assert.Contains(outcome.Series, series => series.Id == $"R{branch}.I"));
+        Assert.True(outcome.Series.Count > 2 * DcDefaults.MaxPerAxis, $"{outcome.Series.Count} curves");
     }
 
     [Fact]

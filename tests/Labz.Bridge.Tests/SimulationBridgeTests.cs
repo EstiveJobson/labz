@@ -258,6 +258,33 @@ public sealed class SimulationBridgeTests
         Assert.Equal((-40.0, 0.0), (curve.Min, curve.Max));
     }
 
+    // UX-DC: the main curves carry "default": true; the others leave the field out, so v1 readers see no change.
+    [Fact]
+    public void Main_dc_curves_are_marked_default_and_the_others_leave_the_field_out()
+    {
+        var outcome = new SimulationOutcome(
+            SimulationStatus.Done,
+            SimulationAnalysis.Dc,
+            null,
+            [],
+            new SimulationSweep("Tensão de BAT1", KnownUnits.Volt, false, [9, 13]),
+            [
+                new SimulationSeries("node.N_BAT.V", "node.N_BAT.V", "V(N_BAT)", KnownUnits.Volt, [9, 13], Default: true),
+                new SimulationSeries("node.N1AB.V", "node.N1AB.V", "V(N1AB)", KnownUnits.Volt, [3, 3.1]),
+                new SimulationSeries("BAT1.I", "BAT1.I", "I(BAT1)", KnownUnits.Ampere, [0, 0.2], Default: true),
+            ],
+            new ResultStore(),
+            []);
+
+        var json = JsonNode.Parse(BridgeJson.Write(MessageTypes.SimulationResult, "core-m1", null, SimulationProjector.Project(1, 1, outcome)))!;
+        Assert.True(BridgeSchema.IsValid(json.ToJsonString()));
+
+        var series = json["payload"]!["series"]!.AsArray().ToDictionary(item => item!["id"]!.GetValue<string>(), item => item!.AsObject());
+        Assert.True(series["node.N_BAT.V"]["default"]!.GetValue<bool>());
+        Assert.True(series["BAT1.I"]["default"]!.GetValue<bool>());
+        Assert.False(series["node.N1AB.V"].ContainsKey("default"));
+    }
+
     [Fact]
     public void Op_values_show_ngspice_and_the_engine_side_by_side()
     {

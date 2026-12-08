@@ -106,7 +106,8 @@ public sealed record SimulationTickView(double Value, string Display);
 
 public sealed record SimulationAxisView(string Id, string Label, string Unit, string Scale, double Min, double Max, IReadOnlyList<SimulationTickView> Ticks);
 
-public sealed record SimulationSeriesView(string Id, string ResultId, string Label, string Axis);
+/// <param name="Default">True for a main curve the plot shows first (UX-DC). Null, and so left out of the JSON, otherwise.</param>
+public sealed record SimulationSeriesView(string Id, string ResultId, string Label, string Axis, bool? Default = null);
 
 public sealed record SimulationValueView(string ResultId, string Label, string Source, string Display);
 

@@ -86,7 +86,7 @@ public static class SimulationProjector
             {
                 var unit = group.First().Unit;
                 axes.Add(LinearAxis(group.Key, AxisLabel(QuantityName(unit), unit), unit, group.SelectMany(item => item.Values), pad: true, MinSpan(unit)));
-                series.AddRange(group.Select(item => new SimulationSeriesView(item.Id, item.ResultId, item.Label, group.Key)));
+                series.AddRange(group.Select(item => new SimulationSeriesView(item.Id, item.ResultId, item.Label, group.Key, item.Default ? true : null)));
             }
 
             // Columns follow the series order above, grouped by axis.

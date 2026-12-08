@@ -187,9 +187,19 @@ public sealed class CircuitSimulator : IModuleSimulator
             }
         }
 
-        return series.Count == 0
-            ? null
-            : new SimulationOutcome(SimulationStatus.Done, settings.Analysis, null, notes, sweep, series, new ResultStore(), run.Log);
+        if (series.Count == 0)
+        {
+            return null;
+        }
+
+        if (!tran)
+        {
+            // UX-DC: a .dc sweep lists every curve but marks the main ones, which the plot shows first.
+            var defaults = DcDefaults.Pick(model, settings.SourceId, series);
+            series = [.. series.Select(item => defaults.Contains(item.Id) ? item with { Default = true } : item)];
+        }
+
+        return new SimulationOutcome(SimulationStatus.Done, settings.Analysis, null, notes, sweep, series, new ResultStore(), run.Log);
     }
 
     private SimulationOutcome? Ac(CircuitModel model, SimulationSettings settings, Netlist netlist, SpiceRun run, List<ModuleProblem> notes)

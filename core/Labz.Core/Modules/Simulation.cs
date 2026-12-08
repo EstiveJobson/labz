@@ -62,8 +62,9 @@ public sealed record SimulationSweep(string Label, Unit Unit, bool Logarithmic, 
 /// <summary>
 /// One simulated curve over <see cref="SimulationSweep.Values"/>, in <see cref="Unit"/>.
 /// <see cref="ResultId"/> uses the engine's ids (for example <c>node.N_BAT.V</c>), so a curve can be matched to an engine result.
+/// <see cref="Default"/> marks one of the main curves a plot shows first (set for <c>.dc</c> only).
 /// </summary>
-public sealed record SimulationSeries(string Id, string ResultId, string Label, Unit Unit, IReadOnlyList<double> Values);
+public sealed record SimulationSeries(string Id, string ResultId, string Label, Unit Unit, IReadOnlyList<double> Values, bool Default = false);
 
 /// <summary>
 /// The outcome of a simulation. <see cref="Values"/> holds single numbers (the operating point,

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SimulationResultEvent } from '../../../schemas/generated/bridge.v1';
 import { EditorStore } from '../editor/store';
 import { ptBR } from '../i18n/pt-BR';
-import { simulationProgress, simulationResult, stringsOf } from '../test/fixtures';
+import { simulationDcResult, simulationProgress, simulationResult, stringsOf } from '../test/fixtures';
 import { initialForm, settingsFor, SimulationView, sourcesOf, type SimulationData, type SimulationForm } from './SimulationPanel';
 
 const noop = () => undefined;
@@ -103,6 +103,35 @@ describe('Simulação screen', () => {
     const both = render(stateWith(flat));
     expect(both).toContain('sim-plot');
     expect(both).toContain(note);
+  });
+
+  // UX-DC: the legend lists every curve, but only the core's main curves are plotted at first.
+  it('lists every .dc curve and checks only the main ones at first', () => {
+    const markup = render(stateWith(simulationDcResult()));
+
+    expect(markup).toMatch(/<input type="checkbox" checked=""\/><span class="sim-swatch"[^>]*><\/span>V\(IN\)/);
+    expect(markup).toMatch(/<input type="checkbox"\/><span class="sim-swatch"[^>]*><\/span>V\(MID\)/);
+    expect(markup).toContain(`>${ptBR.simMainCurves}</button>`);
+    expect(markup).toContain(`>${ptBR.simAllCurves}</button>`);
+    expect(markup).not.toContain('sim-legend-filter');
+
+    // With no curve marked (.ac here), every curve is plotted and there is nothing to go back to.
+    const ac = render(stateWith(simulationResult()));
+    expect(ac).not.toContain('<input type="checkbox"/>');
+    expect(ac).not.toContain(ptBR.simMainCurves);
+  });
+
+  it('adds a filter box to a legend with more than 8 curves', () => {
+    const many = simulationDcResult();
+    const series = Array.from({ length: 9 }, (_, index) => ({ id: `node.N${index}.V`, resultId: `node.N${index}.V`, label: `V(N${index})`, axis: 'V', ...(index < 2 ? { default: true } : {}) }));
+    many.payload = { ...many.payload, series, rows: many.payload.rows.map((row) => [row[0]!, ...series.map(() => row[1]!)]) };
+
+    const markup = render(stateWith(many));
+
+    expect(markup).toContain(`aria-label="${ptBR.simFilterCurves}"`);
+    expect(markup).toContain(`placeholder="${ptBR.simFilterPlaceholder}"`);
+    expect(markup.match(/type="checkbox"/g)).toHaveLength(9);
+    expect(markup.match(/type="checkbox" checked=""/g)).toHaveLength(2);
   });
 
   it('marks a result from an older revision as out of date', () => {
