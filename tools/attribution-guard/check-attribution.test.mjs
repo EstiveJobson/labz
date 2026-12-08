@@ -67,6 +67,34 @@ for (const text of allowed) {
   });
 }
 
+// PR15-P3-7: the cases the review found getting through. They are built from pieces so this file does not
+// carry them as plain text; each has a look-alike that must still pass.
+const piece = (...parts) => parts.join('');
+const reviewCases = [
+  { flagged: piece('Made', '-with: ', 'Cur', 'sor'), rule: 'Tool trailer', passes: 'Reviewed-by: Sérgio Vieira' },
+  { flagged: piece('Generated', '-by: ', 'Cla', 'ude'), rule: 'Tool trailer', passes: 'Signed-off-by: Sérgio Vieira <sergio@example.com>' },
+  { flagged: piece('Generated', '-with: ', 'Cla', 'ude Code'), rule: 'Tool trailer', passes: 'Tested-with: Windows 11 and WebView2 131' },
+  { flagged: piece('A', 'I', '-generated'), rule: 'AI-generated attribution', passes: 'Auto-generated TypeScript types from the schema.' },
+  { flagged: piece('Cla', 'ude', '-generated code'), rule: 'AI-generated attribution', passes: 'uPlot gets cursor: { show: false } and generated series.' },
+  { flagged: piece('with help ', 'from ', 'Cla', 'ude'), rule: 'AI assistance attribution', passes: 'with help from the review notes' },
+  { flagged: piece('feito ', 'com ', 'Cur', 'sor'), rule: 'pt-BR AI attribution', passes: 'Painel feito com React e CSS.' },
+  { flagged: piece('gerado com ', 'auxílio do ', 'Cla', 'ude'), rule: 'pt-BR AI attribution', passes: 'Valor gerado com auxílio do núcleo em C#.' },
+  { flagged: piece('desenvolvido ', 'com o ', 'Cla', 'ude'), rule: 'pt-BR AI attribution', passes: 'Motor desenvolvido com o ngspice como referência.' },
+  { flagged: piece('assistido ', 'por ', 'I', 'A'), rule: 'pt-BR AI attribution', passes: 'Teste assistido por Sérgio no notebook.' },
+  { flagged: piece('Texto produzido ', 'com a ajuda da ', 'I', 'A'), rule: 'pt-BR AI attribution', passes: 'Gráfico produzido com uPlot.' },
+];
+
+for (const { flagged: text, rule, passes } of reviewCases) {
+  test(`flags the review case for ${rule}: ${text.length} characters (PR15-P3-7)`, () => {
+    assert.ok(findAttribution(text).includes(rule), `${JSON.stringify(findAttribution(text))}`);
+    assert.ok(findAttribution(`feat: thing\n\n${text}`).length > 0);
+  });
+
+  test(`allows the look-alike ${JSON.stringify(passes).slice(0, 50)} (PR15-P3-7)`, () => {
+    assert.deepEqual(findAttribution(passes), []);
+  });
+}
+
 test('treats a missing body as clean', () => {
   assert.deepEqual(findAttribution(undefined), []);
 });
