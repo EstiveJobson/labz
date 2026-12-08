@@ -37,5 +37,8 @@ Branch: `feat/p4-grok-assistant`. Plan: `docs/restart-plan.md` (R6 and §3 globa
 11. Web: Configurações and the Assistente panel. Done.
 12. Docs (`docs/assistant.md`, README, regression checklist), checks, PR ready. Done.
 
+## CI fix (2026-12-08)
+CI run 47890016983 failed `The_ref1_explain_request_matches_the_golden_file`: on the Windows CI checkout the raw-string prompts had CRLF line endings, so the request body held `\r\n` where the golden file has `\n`. The prompts are now normalized to LF (`AssistantPrompts.Lf`); the golden file is unchanged. Regression: `ExplainAndRetryTests.Prompts_end_lines_with_lf_whatever_the_source_line_endings`, also checked locally with the prompts file converted to CRLF.
+
 ## Next step
 Part 4 is complete in code. Sérgio runs the notebook checks (AI-9, one real explain flow, offline mode) with his own key.
