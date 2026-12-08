@@ -29,7 +29,12 @@ ngspice is under the Modified BSD licence (BSD-3) with exceptions listed in its 
 4. `cancelSimulation` sends `bg_halt`; the run stops within one second and nothing is published for it. A newer request cancels the older one.
 5. The result goes out as `simulationResult`, split into parts of at most 64 KiB like `solveResult`, then `simulationProgress` with the final state.
 
-ngspice keeps global state, so runs are serialized. If ngspice calls its exit callback, or a halt does not finish within a second, the library is unloaded and loaded again on the next run.
+ngspice keeps global state, so runs are serialized. The library is never unloaded while ngspice's thread runs: FreeLibrary under a running thread kills the process with an access violation (PR16-P2-crash).
+
+- `bg_halt` blocks its caller until the run's thread ends, and an `.op` ignores it, so the halt is sent from a helper task. When a cancelled run has not ended after a second (`NgspiceSession.HaltTimeout`), the request returns cancelled and the run finishes on its own.
+- The next run waits for it, with no deadline, and honours its own cancel. Meanwhile the Simulação status reads "Aguardando a simulação anterior terminar…" (a `simulationProgress` `running` with a `display` and no `fraction`).
+- If ngspice calls its exit callback, the library is unloaded once its thread has stopped and loaded again on the next run.
+- On app exit, a running simulation gets two seconds to halt, and the library is not unloaded.
 
 ## Netlist
 

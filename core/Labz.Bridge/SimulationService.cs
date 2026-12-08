@@ -196,12 +196,24 @@ public sealed class SimulationService
 
     private sealed record Request(long SimulationId, long Revision, SimulationAnalysis Analysis, CancellationTokenSource Source);
 
-    /// <summary>Called on ngspice's thread; forwards whole-percent changes, at most every <see cref="ProgressInterval"/>.</summary>
-    private sealed class ThrottledProgress(SimulationService service, Request request) : IProgress<double>
+    /// <summary>
+    /// Called on ngspice's thread; forwards whole-percent changes, at most every <see cref="ProgressInterval"/>.
+    /// While the previous run is still finishing, the status says so in pt-BR (PR16-P2-crash).
+    /// </summary>
+    private sealed class ThrottledProgress(SimulationService service, Request request) : ISimulationProgress
     {
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private int _percent;
         private TimeSpan _last = TimeSpan.MinValue;
+
+        public void Waiting(bool waiting)
+        {
+            _percent = 0;
+            _last = TimeSpan.MinValue;
+            service.Publish(request, () => waiting
+                ? Progress(request, "running") with { Display = Strings.SimWaitingPrevious }
+                : Progress(request, "running", 0));
+        }
 
         public void Report(double value)
         {

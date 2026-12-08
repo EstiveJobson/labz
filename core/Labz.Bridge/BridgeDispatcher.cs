@@ -86,6 +86,16 @@ public sealed class BridgeDispatcher
     /// <summary>The Grok assistant, or null when the host gave no assistant options or no publisher (R6).</summary>
     public AssistantService? Assistant { get; }
 
+    /// <summary>
+    /// For app exit: cancels the simulation in flight and gives ngspice at most <paramref name="bound"/> to
+    /// halt. ngspice is never unloaded while its thread runs (PR16-P2-crash); the process is ending anyway.
+    /// </summary>
+    public void Shutdown(TimeSpan bound)
+    {
+        Simulator?.Cancel();
+        NgspiceSession.Shutdown(bound);
+    }
+
     /// <summary>Handles one message from the web UI. Safe to call from any thread.</summary>
     public IReadOnlyList<string> Handle(string? text)
     {

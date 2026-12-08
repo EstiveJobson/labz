@@ -56,6 +56,9 @@ public partial class MainWindow : Window
 
         Loaded += OnLoaded;
         Closing += (_, _) => _ = Task.Run(() => _dispatcher.AutosaveNow()).Wait(TimeSpan.FromSeconds(2));
+
+        // A simulation still running gets a bounded time to halt; ngspice is never unloaded under it.
+        Closed += (_, _) => _dispatcher.Shutdown(TimeSpan.FromSeconds(2));
     }
 
     /// <summary>The app's data folder: settings, unsaved snapshots and the WebView2 profile.</summary>

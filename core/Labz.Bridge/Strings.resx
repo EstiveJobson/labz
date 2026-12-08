@@ -220,6 +220,9 @@
   <data name="SimNothingToCancel" xml:space="preserve">
     <value>Nenhuma simulação em andamento para cancelar.</value>
   </data>
+  <data name="SimWaitingPrevious" xml:space="preserve">
+    <value>Aguardando a simulação anterior terminar…</value>
+  </data>
   <data name="AssistantModelDefault" xml:space="preserve">
     <value>Grok 4.3 (padrão)</value>
   </data>

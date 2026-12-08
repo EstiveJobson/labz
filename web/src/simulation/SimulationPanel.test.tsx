@@ -99,6 +99,19 @@ describe('Simulação screen', () => {
     expect(markup).toContain(ptBR.simNoResult);
   });
 
+  // PR16-P2-crash: while the previous run still finishes, the core says so in pt-BR in place of "Simulando…".
+  it('shows the core waiting status while the previous simulation finishes', () => {
+    const { fraction: _unused, ...running } = simulationProgress().payload;
+    void _unused;
+    const waiting = { ...running, state: 'running' as const, display: 'Aguardando a simulação anterior terminar…' };
+    const markup = render({ simulation: undefined, simulationProgress: waiting, revision: 4 });
+
+    expect(textNodes(markup)).toContain('Aguardando a simulação anterior terminar…');
+    expect(markup).not.toContain(ptBR.simRunning);
+    expect(markup).not.toContain('role="progressbar"');
+    expect(markup).toContain(`>${ptBR.cancelSimulation}<`);
+  });
+
   it('sends the typed settings of the chosen analysis, with the first source and the OUT net by default', () => {
     expect(settingsFor({ ...initialForm, analysis: 'op' }, ['BAT1'], ['OUT'])).toEqual({});
     expect(settingsFor({ ...initialForm, analysis: 'dc' }, ['BAT1', 'PV1'], [])).toEqual({ source: 'BAT1', start: '9 V', stop: '13 V', step: '10 mV' });

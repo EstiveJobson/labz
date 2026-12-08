@@ -229,6 +229,9 @@ function ProgressIndicator({ progress }: { progress: SimulationProgress | undefi
   }
 
   const running = progress.state === 'running' || progress.state === 'scheduled';
+  // Running with a core text and no fraction: the core says why it waits (the previous run is still
+  // finishing). The text replaces "Simulando…".
+  const waiting = progress.state === 'running' && progress.fraction === undefined && progress.display !== undefined;
   return (
     <span className={`sim-status sim-${progress.state}`} role="status">
       {progress.state === 'running' && progress.fraction !== undefined && (
@@ -236,8 +239,8 @@ function ProgressIndicator({ progress }: { progress: SimulationProgress | undefi
           <span className="sim-bar-fill" style={{ width: `${progress.fraction * 100}%` }} />
         </span>
       )}
-      <span>{statusText(progress.state)}</span>
-      {running && progress.display !== undefined && <span className="mono">{progress.display}</span>}
+      <span>{waiting ? progress.display : statusText(progress.state)}</span>
+      {running && !waiting && progress.display !== undefined && <span className="mono">{progress.display}</span>}
     </span>
   );
 }

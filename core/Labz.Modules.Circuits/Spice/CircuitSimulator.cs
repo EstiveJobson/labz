@@ -87,7 +87,8 @@ public sealed class CircuitSimulator : IModuleSimulator
 
     private SimulationOutcome Run(CircuitModel model, SimulationSettings settings, Netlist netlist, IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        var run = _session.Run(netlist.Lines, progress, cancellationToken);
+        Action<bool>? waiting = progress is ISimulationProgress simulationProgress ? simulationProgress.Waiting : null;
+        var run = _session.Run(netlist.Lines, progress, cancellationToken, waiting);
         var analysis = settings.Analysis;
         switch (run.Status)
         {

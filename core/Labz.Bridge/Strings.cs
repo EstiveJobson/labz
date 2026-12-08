@@ -92,6 +92,8 @@ internal static class Strings
 
     public static string SimNothingToCancel => Get(nameof(SimNothingToCancel));
 
+    public static string SimWaitingPrevious => Get(nameof(SimWaitingPrevious));
+
     public static string DiagSamples => Get(nameof(DiagSamples));
 
     public static string DiagAverage => Get(nameof(DiagAverage));

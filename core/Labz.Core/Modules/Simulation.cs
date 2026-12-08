@@ -46,6 +46,16 @@ public sealed record SimulationRequest(SimulationAnalysis Analysis, IReadOnlyDic
         Settings.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value.Trim() : null;
 }
 
+/// <summary>
+/// Progress of a simulation that can also say it is waiting for the previous run to end (a run that did
+/// not halt in time keeps the simulator busy, PR16-P2-crash). <see cref="Waiting"/> is called with true when
+/// the wait starts and with false when this run starts.
+/// </summary>
+public interface ISimulationProgress : IProgress<double>
+{
+    void Waiting(bool waiting);
+}
+
 /// <summary>The swept variable of a simulation: the time, the frequency, or the swept source value.</summary>
 public sealed record SimulationSweep(string Label, Unit Unit, bool Logarithmic, IReadOnlyList<double> Values);
 
