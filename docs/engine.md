@@ -52,7 +52,7 @@ Modified nodal analysis with a dense LU solve:
 
 Nodes that have no DC path to ground (behind a capacitor, an open switch or an LED that is off) form islands. Each island is solved against a local reference, so the matrix never becomes singular. The voltage of such a node to ground is undetermined: the engine leaves out `node.{net}.V` and `{component}.V` for those, reports a non-blocking `undetermined_node` note, and gives zero current and power to components between islands. Currents inside an island, such as a battery loop behind a capacitor, are still exact.
 
-The power balance is checked inside the engine with the three-term band of D12, max(1e-9 W, 1e-12·Σ|P|, 1 pA·Σ|V|). The tests assert the plan's stricter |ΣP| ≤ 1e-9 W on every solved fixture, which satisfies both.
+The power balance is checked inside the engine with the three-term band of D12, max(1e-9 W, 1e-12·Σ|P|, 1 pA·Σ|V|). The tests assert the plan's stricter |ΣP| ≤ 1e-9 W on every solved fixture, which satisfies both. The Resultados panel reads "Balanço de potência fecha" with "≈ 0 W" when the sum is inside that band: what is left there is solver noise, such as 3,4E-15 W. An open balance is a blocking problem whose note names the leftover (PR15-P3-2).
 
 ## ENG-1: LEDs that do not conduct
 

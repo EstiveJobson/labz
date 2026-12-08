@@ -50,8 +50,11 @@ public static class SolveProjector
         BalanceView? balance = null;
         if (store.TryGet(CircuitResults.BalancePower, out var sum))
         {
+            // PR15-P3-2: a closed balance is within D12's band, max(1e-9 W, 1e-12·Σ|P|, 1 pA·Σ|V|), which
+            // CircuitResults checks. What is left there is solver noise (3,4E-15 W), so it reads "≈ 0 W".
+            // An open balance shows the leftover the engine found.
             var closed = !calculation.Problems.Any(problem => problem.Code == ProblemCodes.PowerBalance);
-            balance = new BalanceView(closed, closed ? Strings.BalanceClosed : Strings.BalanceOpen, sum!.Display, sum.ResultId);
+            balance = new BalanceView(closed, closed ? Strings.BalanceClosed : Strings.BalanceOpen, closed ? Strings.BalanceNearZero : sum!.Display, sum!.ResultId);
         }
 
         return new SolveResultPayload(revision, null, StatusOk, rows, nodes, cards, balance, notes, ledsOff);

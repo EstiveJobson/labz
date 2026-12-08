@@ -154,6 +154,9 @@
   <data name="BalanceOpen" xml:space="preserve">
     <value>Balanço de potência não fecha</value>
   </data>
+  <data name="BalanceNearZero" xml:space="preserve">
+    <value>≈ 0 W</value>
+  </data>
   <data name="FilesUnavailable" xml:space="preserve">
     <value>Abrir e salvar arquivos não está disponível aqui.</value>
   </data>

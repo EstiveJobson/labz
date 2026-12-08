@@ -2,8 +2,10 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Labz.Core.Engine;
+using Labz.Core.Modules;
 using Labz.Core.Units;
 using Labz.Modules.Circuits;
+using Labz.Modules.Circuits.Model;
 using Labz.Modules.Circuits.Project;
 using static Labz.Bridge.Tests.EditorBridgeTests;
 
@@ -60,8 +62,46 @@ public sealed class SolveTests
 
         var balance = result["balance"]!;
         Assert.True(balance["closed"]!.GetValue<bool>());
-        Assert.Equal(store.Get("balance.P").Display, balance["display"]!.GetValue<string>());
+        Assert.Equal("≈ 0 W", balance["display"]!.GetValue<string>());
         Assert.True(shown > 100);
+    }
+
+    // PR15-P3-2: a closed balance read "3,428E-15 W", solver noise inside D12's band.
+    [Theory]
+    [InlineData(3.4e-15)]
+    [InlineData(-3.4e-15)]
+    [InlineData(0.0)]
+    public void A_closed_power_balance_reads_about_zero_watts(double leftover)
+    {
+        var balance = SolveProjector.Project(1, EmptyModel, Calculation(leftover)).Balance!;
+
+        Assert.True(balance.Closed);
+        Assert.Equal("Balanço de potência fecha", balance.Label);
+        Assert.Equal("≈ 0 W", balance.Display);
+        Assert.Equal("balance.P", balance.ResultId);
+    }
+
+    [Fact]
+    public void An_open_power_balance_shows_the_leftover()
+    {
+        // The engine's open balance is blocking, so the solve fails and its note names the leftover.
+        // This covers the projector's own branch for an open balance that still has results.
+        var open = new ModuleProblem(ProblemCodes.PowerBalance, "Balanço aberto", [], Blocking: false);
+
+        var balance = SolveProjector.Project(1, EmptyModel, Calculation(0.5, open)).Balance!;
+
+        Assert.False(balance.Closed);
+        Assert.Equal("Balanço de potência não fecha", balance.Label);
+        Assert.Equal("500 mW", balance.Display);
+    }
+
+    private static readonly CircuitModel EmptyModel = new([], [], UsageSettings.None);
+
+    private static ModuleCalculation Calculation(double leftover, params ModuleProblem[] problems)
+    {
+        var store = new ResultStore();
+        store.Add(new EngineResult("balance.P", leftover, KnownUnits.Watt, "power.balance", []));
+        return new(store, problems);
     }
 
     [Fact]

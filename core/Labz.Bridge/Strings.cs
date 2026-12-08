@@ -64,6 +64,8 @@ internal static class Strings
 
     public static string BalanceOpen => Get(nameof(BalanceOpen));
 
+    public static string BalanceNearZero => Get(nameof(BalanceNearZero));
+
     public static string CardLabelFor(string label, string battery) => Format(nameof(CardLabelFor), label, battery);
 
     public static string HintLoadHours(string battery, string hours) => Format(nameof(HintLoadHours), battery, hours);
