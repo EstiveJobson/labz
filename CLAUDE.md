@@ -47,6 +47,7 @@ The previous codebase lives on `archive/v0-main`. The WebView2 editor spike live
 - Never force-push to `main`.
 - One part per PR, reviewable commit by commit.
 - Write or update tests with the change they cover.
+- Every panel of the editor screen uses the shared splitter (`web/src/ui/Splitter.tsx` and `web/src/ui/layout.ts`): it resizes by dragging its border, remembers its size, and keeps the schematic usable.
 - Commit messages, pull request text, the README, and code comments are in English.
 - User-facing app text is in Brazilian Portuguese (pt-BR).
 - Never add `Co-authored-by` trailers or any AI, Cursor, or Claude attribution to commits or pull requests.

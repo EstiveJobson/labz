@@ -25,6 +25,16 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 - [ ] Ctrl+Z and Ctrl+Y undo and redo every edit, more than 50 steps back (CIR-2). A whole drag is one step.
 - [ ] Zoom −, + and "Ajustar" work; the symbols simplify when zoomed far out.
 
+## Painéis redimensionáveis (UX-RESIZE)
+
+- [ ] Drag the border of Componentes (left), Propriedades/Assistente (right), Resultados and Simulação (bottom) with the mouse: the cursor shows the resize arrows, the border lights up, no text gets selected, and the schematic fills the rest without going blank or losing the selection.
+- [ ] Each panel stops at its limits: left 180–420 px, right 260–560 px, a dock between 120 px and 70% of the window; the schematic keeps at least 320 × 200 px, also after making the window small.
+- [ ] Close and reopen LABZ: every size comes back. Resultados and Simulação remember their own heights.
+- [ ] Double-click a border: that panel goes back to its default size.
+- [ ] Tab to a border: the arrows move it 16 px, Shift + arrows 64 px, Home resets it.
+- [ ] After a resize the drawing refits, unless you zoomed or panned since the last fit; it never refits during the drag.
+- [ ] With 500 components, a panel drag stays smooth (PRF-2 numbers hold).
+
 ## Files and autosave
 
 - [ ] Ctrl+S on a new project opens "Salvar projeto"; after saving the title shows "Salvo". Closing and reopening the file restores the same schematic and results (CORE-4).

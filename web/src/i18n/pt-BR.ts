@@ -33,6 +33,13 @@ export const ptBR = {
   simulateUiError: 'Simular erro na interface',
   version: 'Versão {version}',
 
+  // Panel borders (UX-RESIZE)
+  resizeLeft: 'Redimensionar o painel de componentes',
+  resizeRight: 'Redimensionar o painel lateral',
+  resizeResults: 'Redimensionar o painel de resultados',
+  resizeSimulation: 'Redimensionar o painel de simulação',
+  resizeHint: 'Arraste para redimensionar. Clique duas vezes para voltar ao tamanho padrão.',
+
   // Palette
   paletteLabel: 'Componentes',
   search: 'Buscar componente',

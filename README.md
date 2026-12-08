@@ -150,6 +150,7 @@ The window has a top bar (project name and save state, undo and redo, the REF-1 
 - Select a component to edit its values. Type a value with its unit (`4,7 kΩ`, `100 nF`); Enter applies it and Esc puts back the current value. The core parses, checks and formats every value; the web shows only the core's display strings.
 - Delete removes the selection, R rotates it and Esc clears it. Moving, editing and deleting can be undone (Ctrl+Z, Ctrl+Y); Ctrl+S saves.
 - Results update in the background after each edit. Blocking problems suspend the calculation and are listed, numbered, in Problemas and on the schematic.
+- Drag the border of any panel to resize it; the size is remembered (in the WebView2 profile's local storage, never in the project). Double-click a border to reset it; with a border focused, the arrow keys move it (Shift for bigger steps) and Home resets it. The schematic always keeps at least 320 × 200 px.
 
 ### Diagnóstico menu
 

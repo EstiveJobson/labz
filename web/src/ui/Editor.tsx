@@ -1,5 +1,5 @@
 import { useReactFlow } from '@xyflow/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AssistantPanel } from '../assistant/AssistantPanel';
 import { fitOptions, Schematic } from '../canvas/Schematic';
 import { FrameRecorder, measureLatency } from '../diagnostics/meters';
@@ -11,9 +11,11 @@ import { SimulatedFailure } from './ErrorBoundary';
 import { shortcutFor } from './shortcuts';
 import { ProblemBanner, SuspendedChip } from './ProblemBanner';
 import type { MenuItem } from './Menu';
+import { layoutStyle, panelStyle, readLayout, resetPanel, resolveLayout, writeLayout, type LayoutSizes, type PanelId, type Viewport } from './layout';
 import { Palette } from './Palette';
 import { PropertiesPanel } from './PropertiesPanel';
 import { ResultsPanel } from './ResultsPanel';
+import { Splitter } from './Splitter';
 import { TopBar } from './TopBar';
 
 /** The test schematic size the Diagnóstico menu generates (PRF-1, PRF-2). */
@@ -40,7 +42,55 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
 
   // The schematic fits once the nodes of the newly opened drawing are in (the first state, too).
   const [fitRequest, setFitRequest] = useState(1);
-  const fit = useCallback(() => setFitRequest((value) => value + 1), []);
+  // Whether the person zoomed or panned since the last fit: then a resized panel leaves the view alone.
+  const viewMoved = useRef(false);
+  const fit = useCallback(() => {
+    viewMoved.current = false;
+    setFitRequest((value) => value + 1);
+  }, []);
+  const view = useMemo(
+    () => ({ moved: () => (viewMoved.current = true), fitted: () => (viewMoved.current = false) }),
+    [],
+  );
+
+  // Panel sizes (UX-RESIZE): UI-only state in localStorage, clamped to the window so the schematic stays usable.
+  const workspace = useRef<HTMLDivElement>(null);
+  const [sizes, setSizes] = useState<LayoutSizes>(() => readLayout(browserStorage()));
+  const [viewport, setViewport] = useState<Viewport>(windowViewport);
+  useEffect(() => {
+    const onResize = () => setViewport(windowViewport());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const layout = useMemo(() => resolveLayout(sizes, viewport), [sizes, viewport]);
+
+  // Never during a drag; after it, two frames later, once React Flow has measured its new size.
+  const refitAfterResize = useCallback(() => {
+    if (!viewMoved.current) {
+      requestAnimationFrame(() => requestAnimationFrame(fit));
+    }
+  }, [fit]);
+  const previewPanel = useCallback((panel: PanelId, size: number) => {
+    for (const [name, value] of Object.entries(panelStyle(panel, size))) {
+      workspace.current?.style.setProperty(name, value);
+    }
+  }, []);
+  const storeSizes = useCallback(
+    (panel: PanelId, next: LayoutSizes) => {
+      // The drag preview wrote these straight to the DOM; React writes the stored ones back on render.
+      for (const name of Object.keys(panelStyle(panel, 0))) {
+        workspace.current?.style.removeProperty(name);
+      }
+
+      setSizes(next);
+      writeLayout(browserStorage(), next);
+      refitAfterResize();
+    },
+    [refitAfterResize],
+  );
+  const commitPanel = useCallback((panel: PanelId, size: number) => storeSizes(panel, { ...sizes, [panel]: size }), [sizes, storeSizes]);
+  const resetPanelSize = useCallback((panel: PanelId) => storeSizes(panel, resetPanel(sizes, panel)), [sizes, storeSizes]);
+  const splitter = { layout, viewport, onPreview: previewPanel, onCommit: commitPanel, onReset: resetPanelSize };
 
   const center = useCallback(() => {
     const rect = schematic.current?.getBoundingClientRect();
@@ -155,8 +205,9 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
         onToggleAssistant={() => setAssistantOpen((value) => !value)}
         onOpenSettings={() => setSettingsOpen(true)}
       />
-      <div className="workspace">
+      <div className="workspace" ref={workspace} style={layoutStyle(layout)}>
         <Palette center={center} onWireHint={() => store.showToast(ptBR.wireHint)} />
+        <Splitter panel="left" side="before" {...splitter} />
         <main className="main">
           <div
             ref={schematic}
@@ -165,8 +216,8 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
             onPointerDown={() => recorder.pointer(true)}
             onWheel={() => recorder.wheel(performance.now())}
           >
-            <Schematic fitRequest={fitRequest} />
-            <SchematicOverlays onOpened={fit} />
+            <Schematic fitRequest={fitRequest} onUserMove={view.moved} />
+            <SchematicOverlays onOpened={fit} view={view} />
             <DiagnosticsOverlay
               latency={latency}
               showFps={showFps}
@@ -175,16 +226,18 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
               onResetFps={() => recorder.reset()}
             />
           </div>
+          <Splitter key={simulationOpen ? 'simulation' : 'results'} panel={simulationOpen ? 'simulation' : 'results'} side="after" {...splitter} />
           {simulationOpen ? <SimulationPanel /> : <ResultsPanel />}
         </main>
-        {assistantOpen ? <AssistantPanel onOpenSettings={() => setSettingsOpen(true)} onOpened={fit} /> : <PropertiesPanel />}
+        <Splitter panel="right" side="after" {...splitter} />
+        {assistantOpen ?<AssistantPanel onOpenSettings={() => setSettingsOpen(true)} onOpened={fit} /> : <PropertiesPanel />}
       </div>
       {settingsOpen && <SettingsDialog onClose={closeSettings} />}
     </div>
   );
 }
 
-function SchematicOverlays({ onOpened }: { onOpened: () => void }) {
+function SchematicOverlays({ onOpened, view }: { onOpened: () => void; view: { moved: () => void; fitted: () => void } }) {
   const { store, actions } = useEditorContext();
   const flow = useReactFlow();
   const loaded = useEditor((state) => state.loaded);
@@ -234,14 +287,39 @@ function SchematicOverlays({ onOpened }: { onOpened: () => void }) {
         </div>
       )}
       <div className="zoom">
-        <button type="button" className="zoom-button" aria-label={ptBR.zoomOut} title={ptBR.zoomOut} onClick={() => void flow.zoomOut()}>
+        <button
+          type="button"
+          className="zoom-button"
+          aria-label={ptBR.zoomOut}
+          title={ptBR.zoomOut}
+          onClick={() => {
+            view.moved();
+            void flow.zoomOut();
+          }}
+        >
           −
         </button>
-        <button type="button" className="zoom-button" aria-label={ptBR.zoomIn} title={ptBR.zoomIn} onClick={() => void flow.zoomIn()}>
+        <button
+          type="button"
+          className="zoom-button"
+          aria-label={ptBR.zoomIn}
+          title={ptBR.zoomIn}
+          onClick={() => {
+            view.moved();
+            void flow.zoomIn();
+          }}
+        >
           +
         </button>
         <div className="zoom-divider" />
-        <button type="button" className="zoom-fit" onClick={() => void flow.fitView(fitOptions)}>
+        <button
+          type="button"
+          className="zoom-fit"
+          onClick={() => {
+            view.fitted();
+            void flow.fitView(fitOptions);
+          }}
+        >
           {ptBR.fit}
         </button>
       </div>
@@ -323,4 +401,18 @@ export function isTextField(target: EventTarget | null): boolean {
   }
 
   return target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT';
+}
+
+/** The window size, for clamping the panels. */
+function windowViewport(): Viewport {
+  return typeof window === 'undefined' ? { width: 1280, height: 800 } : { width: window.innerWidth, height: window.innerHeight };
+}
+
+/** localStorage, or nothing when the page may not use it. */
+function browserStorage(): Storage | undefined {
+  try {
+    return typeof localStorage === 'undefined' ? undefined : localStorage;
+  } catch {
+    return undefined;
+  }
 }

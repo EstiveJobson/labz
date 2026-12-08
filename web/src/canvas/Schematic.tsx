@@ -57,8 +57,11 @@ export const flowProps = {
 
 export const fitOptions = { padding: 0.15, maxZoom: 1.5 } as const;
 
-/** `fitRequest` grows when the view should fit the drawing, as after opening a project; the fit waits for the new nodes. */
-export function Schematic({ fitRequest }: { fitRequest: number }) {
+/**
+ * `fitRequest` grows when the view should fit the drawing, as after opening a project; the fit waits for the new nodes.
+ * `onUserMove` runs when the person starts a zoom or a pan (not when the app fits the view).
+ */
+export function Schematic({ fitRequest, onUserMove }: { fitRequest: number; onUserMove?: () => void }) {
   const { store, actions } = useEditorContext();
   const [model] = useState(() => new FlowModel(store));
   const flow = useReactFlow<SymbolNodeType, WireEdgeType>();
@@ -167,6 +170,11 @@ export function Schematic({ fitRequest }: { fitRequest: number }) {
       onEdgeClick={(_event, edge) => store.select({ kind: 'wire', id: edge.id })}
       onPaneClick={() => store.select(undefined)}
       onConnect={onConnect}
+      onMoveStart={(event) => {
+        if (event) {
+          onUserMove?.();
+        }
+      }}
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
