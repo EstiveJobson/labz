@@ -10,6 +10,9 @@ namespace Labz.Architecture.Tests;
 /// </summary>
 internal static class EvaluatedProjectRules
 {
+    /// <summary>The configurations every project is evaluated in: a condition on one of them must not hide a UI reference (PR15-P3-6).</summary>
+    public static readonly string[] Configurations = ["Debug", "Release"];
+
     private static readonly string[] Properties = ["UseWPF", "UseWindowsForms", "UseWinUI", "TargetFramework", "TargetFrameworks"];
     private static readonly string[] Items = ["PackageReference", "FrameworkReference", "Reference", "ProjectReference"];
 
@@ -18,8 +21,8 @@ internal static class EvaluatedProjectRules
         IReadOnlyDictionary<string, string> Properties,
         IReadOnlyDictionary<string, IReadOnlyList<(string Identity, string FullPath)>> Items);
 
-    /// <summary>Evaluates the project with <c>dotnet msbuild -getProperty -getItem</c>. No target runs.</summary>
-    public static EvaluatedProject Evaluate(string projectPath)
+    /// <summary>Evaluates the project in <paramref name="configuration"/> with <c>dotnet msbuild -getProperty -getItem</c>. No target runs.</summary>
+    public static EvaluatedProject Evaluate(string projectPath, string configuration = "Debug")
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -31,6 +34,7 @@ internal static class EvaluatedProjectRules
         start.ArgumentList.Add("msbuild");
         start.ArgumentList.Add(projectPath);
         start.ArgumentList.Add("-nologo");
+        start.ArgumentList.Add("-p:Configuration=" + configuration);
         foreach (var property in Properties)
         {
             start.ArgumentList.Add("-getProperty:" + property);
