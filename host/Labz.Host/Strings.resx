@@ -56,13 +56,13 @@
     <value>LABZ: erro inesperado</value>
   </data>
   <data name="CrashContinueSaved" xml:space="preserve">
-    <value>Ocorreu um erro inesperado no LABZ. Uma cópia do projeto foi guardada no histórico de autosave. Você pode continuar trabalhando; se algo parecer errado, salve o projeto e abra o LABZ de novo.</value>
+    <value>Ocorreu um erro inesperado no LABZ. O projeto foi guardado nas cópias automáticas. Você pode continuar trabalhando; se algo parecer errado, salve o projeto e abra o LABZ de novo.</value>
   </data>
   <data name="CrashContinue" xml:space="preserve">
     <value>Ocorreu um erro inesperado no LABZ. Você pode continuar trabalhando; se algo parecer errado, salve o projeto e abra o LABZ de novo.</value>
   </data>
   <data name="CrashClosingSaved" xml:space="preserve">
-    <value>O LABZ encontrou um erro inesperado e precisa fechar. Uma cópia do projeto foi guardada no histórico de autosave.</value>
+    <value>O LABZ encontrou um erro inesperado e precisa fechar. O projeto foi guardado nas cópias automáticas.</value>
   </data>
   <data name="CrashClosing" xml:space="preserve">
     <value>O LABZ encontrou um erro inesperado e precisa fechar.</value>

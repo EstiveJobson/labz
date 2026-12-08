@@ -40,6 +40,47 @@ public class BridgeContractTests
     }
 
     [Fact]
+    public void Typed_value_limits_match_the_schema()
+    {
+        using var schema = JsonDocument.Parse(BridgeSchema.Text);
+        var defs = schema.RootElement.GetProperty("$defs");
+        int Limit(string command, params string[] path)
+        {
+            var node = defs.GetProperty(command).GetProperty("properties").GetProperty("payload").GetProperty("properties");
+            foreach (var step in path[..^1])
+            {
+                node = node.GetProperty(step).GetProperty("properties");
+            }
+
+            return node.GetProperty(path[^1]).GetProperty("maxLength").GetInt32();
+        }
+
+        Assert.Equal(BridgeContract.MaxTypedText, Limit("setParam", "text"));
+        Assert.Equal(BridgeContract.MaxTypedText, Limit("setUsage", "text"));
+        foreach (var setting in new[] { "start", "stop", "step", "fStart", "fStop", "pointsPerDecade" })
+        {
+            Assert.Equal(BridgeContract.MaxSettingText, Limit("requestSimulation", "settings", setting));
+        }
+    }
+
+    // PR15-P3-9: a 5000-digit value got "A mensagem não segue o contrato da interface.".
+    [Theory]
+    [InlineData("""{"v":1,"type":"setParam","id":"w1","payload":{"componentId":"R1","name":"resistance","text":"DIGITS"}}""")]
+    [InlineData("""{"v":1,"type":"setUsage","id":"w1","payload":{"target":"LOAD","text":"DIGITS"}}""")]
+    [InlineData("""{"v":1,"type":"requestSimulation","id":"w1","payload":{"analysis":"dc","settings":{"source":"BAT1","stop":"DIGITS"}}}""")]
+    public void A_typed_value_that_is_too_long_says_so(string template)
+    {
+        Assert.False(BridgeReader.TryRead(template.Replace("DIGITS", new string('9', 5000), StringComparison.Ordinal), out _, out var rejection));
+        Assert.Equal(ErrorCodes.SchemaInvalid, rejection!.Code);
+        Assert.Equal("O valor é longo demais.", rejection.Message);
+        Assert.Equal("w1", rejection.ReplyTo);
+
+        // At the limit it is read, and the core judges the value itself.
+        var limit = template.Contains("settings", StringComparison.Ordinal) ? BridgeContract.MaxSettingText : BridgeContract.MaxTypedText;
+        Assert.True(BridgeReader.TryRead(template.Replace("DIGITS", new string('9', limit), StringComparison.Ordinal), out _, out _));
+    }
+
+    [Fact]
     public void Known_types_match_the_schema()
     {
         using var schema = JsonDocument.Parse(BridgeSchema.Text);

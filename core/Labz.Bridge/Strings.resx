@@ -58,6 +58,9 @@
   <data name="SchemaInvalid" xml:space="preserve">
     <value>A mensagem não segue o contrato da interface.</value>
   </data>
+  <data name="ValueTooLong" xml:space="preserve">
+    <value>O valor é longo demais.</value>
+  </data>
   <data name="InboundEvent" xml:space="preserve">
     <value>O núcleo só aceita comandos. "{0}" é um evento.</value>
   </data>
@@ -65,7 +68,7 @@
     <value>Não foi possível executar a ação.</value>
   </data>
   <data name="ActionFailedSnapshot" xml:space="preserve">
-    <value>Ocorreu um erro inesperado e a ação não foi feita. Uma cópia do projeto foi guardada no histórico de autosave.</value>
+    <value>Ocorreu um erro inesperado e a ação não foi feita. O projeto foi guardado nas cópias automáticas.</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Projeto sem nome</value>

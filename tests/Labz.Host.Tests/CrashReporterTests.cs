@@ -22,7 +22,7 @@ public sealed class CrashReporterTests : IDisposable
         Assert.NotNull(snapshot);
         Assert.Contains("resistor", File.ReadAllText(snapshot), StringComparison.Ordinal);
         Assert.Equal([Strings.CrashContinueSaved], _shown);
-        Assert.StartsWith("Ocorreu um erro inesperado no LABZ. Uma cópia do projeto foi guardada", _shown[0], StringComparison.Ordinal);
+        Assert.StartsWith("Ocorreu um erro inesperado no LABZ. O projeto foi guardado nas cópias automáticas.", _shown[0], StringComparison.Ordinal);
         Assert.Contains("ERROR host.ui.unhandled System.InvalidOperationException", _log.Lines);
         Assert.Contains("INFO autosave.emergency", _log.Lines);
     }
@@ -34,7 +34,7 @@ public sealed class CrashReporterTests : IDisposable
 
         reporter.Report("host.domain.unhandled", new InvalidOperationException(), closing: true);
 
-        Assert.Equal(["O LABZ encontrou um erro inesperado e precisa fechar. Uma cópia do projeto foi guardada no histórico de autosave."], _shown);
+        Assert.Equal(["O LABZ encontrou um erro inesperado e precisa fechar. O projeto foi guardado nas cópias automáticas."], _shown);
     }
 
     [Fact]

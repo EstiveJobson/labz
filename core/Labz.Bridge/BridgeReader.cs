@@ -68,6 +68,13 @@ public static class BridgeReader
                 return false;
             }
 
+            // PR15-P3-9: a typed value over its limit says so, before the generic contract message.
+            if (TypedValueTooLong(root))
+            {
+                rejection = new BridgeRejection(ErrorCodes.SchemaInvalid, Strings.ValueTooLong, replyTo);
+                return false;
+            }
+
             if (!BridgeSchema.IsValid(root))
             {
                 rejection = new BridgeRejection(ErrorCodes.SchemaInvalid, Strings.SchemaInvalid, replyTo);
@@ -84,6 +91,29 @@ public static class BridgeReader
 
             command = new BridgeCommand(type, id, root.GetProperty("payload").Clone());
             return true;
+        }
+    }
+
+    /// <summary>True when a value the person typed (a parameter, a usage, a simulation setting) is longer than the schema allows.</summary>
+    private static bool TypedValueTooLong(JsonElement root)
+    {
+        if (!root.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String
+            || !root.TryGetProperty("payload", out var payload) || payload.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        switch (type.GetString())
+        {
+            case MessageTypes.SetParam or MessageTypes.SetUsage:
+                return payload.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String
+                    && text.GetString()!.Length > BridgeContract.MaxTypedText;
+            case MessageTypes.RequestSimulation:
+                return payload.TryGetProperty("settings", out var settings) && settings.ValueKind == JsonValueKind.Object
+                    && settings.EnumerateObject().Any(setting => setting.Name is not ("source" or "output")
+                        && setting.Value.ValueKind == JsonValueKind.String && setting.Value.GetString()!.Length > BridgeContract.MaxSettingText);
+            default:
+                return false;
         }
     }
 

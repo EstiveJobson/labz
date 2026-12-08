@@ -119,7 +119,7 @@ public sealed class LogAndCrashTests : IDisposable
 
         Assert.Equal("web-7", error["replyTo"]!.GetValue<string>());
         Assert.Equal(
-            "Ocorreu um erro inesperado e a ação não foi feita. Uma cópia do projeto foi guardada no histórico de autosave.",
+            "Ocorreu um erro inesperado e a ação não foi feita. O projeto foi guardado nas cópias automáticas.",
             error["payload"]!["message"]!.GetValue<string>());
         var snapshot = Assert.Single(Directory.GetFiles(_folder.FullName, "*" + AutosaveService.SnapshotExtension, SearchOption.AllDirectories));
         var saved = ProjectLoader.Load(File.ReadAllText(snapshot));

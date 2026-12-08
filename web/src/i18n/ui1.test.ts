@@ -85,9 +85,70 @@ describe('UI-1: user-visible text comes from the pt-BR catalog', () => {
   });
 
   it('keeps the catalog in pt-BR: no common English UI words', () => {
-    const english = /\b(the|and|open|save|close|delete|undo|redo|loading|error|search|settings|results|problems|notes)\b/i;
     const offenders = Object.entries(ptBR).filter(([, text]) => english.test(text));
 
     expect(offenders).toEqual([]);
   });
+
+  // PR15-P3-9: the core and the host write most of the text people read, so their catalogs are checked too.
+  it('keeps the core and host .resx catalogs in pt-BR', () => {
+    const files = resxFiles();
+    expect(files.map((file) => path.relative(repoDir, file).replaceAll('\\', '/'))).toEqual([
+      'core/Labz.Bridge/Strings.resx',
+      'core/Labz.Core/Strings.resx',
+      'core/Labz.Modules.Circuits/Strings.resx',
+      'host/Labz.Host/Strings.resx',
+    ]);
+
+    const offenders = files.flatMap((file) =>
+      resxValues(readFileSync(file, 'utf8'))
+        .filter(([, text]) => english.test(text))
+        .map(([name, text]) => `${path.basename(path.dirname(file))}/${name}: ${text}`),
+    );
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('reads every value of a .resx file and catches English in it', () => {
+    const sample = `<root>
+      <data name="Saved" xml:space="preserve"><value>Projeto salvo.</value></data>
+      <data name="Crash" xml:space="preserve">
+        <value>Uma cópia foi guardada no histórico de autosave.</value>
+      </data>
+    </root>`;
+
+    const values = resxValues(sample);
+    expect(values).toEqual([
+      ['Saved', 'Projeto salvo.'],
+      ['Crash', 'Uma cópia foi guardada no histórico de autosave.'],
+    ]);
+    expect(values.filter(([, text]) => english.test(text)).map(([name]) => name)).toEqual(['Crash']);
+  });
 });
+
+const english = /\b(the|and|open|save|close|delete|undo|redo|loading|error|search|settings|results|problems|notes|autosave)\b/i;
+const repoDir = path.resolve(srcDir, '..', '..');
+
+function resxFiles(): string[] {
+  return ['core', 'host'].flatMap((top) => findResx(path.join(repoDir, top))).sort();
+}
+
+function findResx(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const full = path.join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      return entry === 'bin' || entry === 'obj' ? [] : findResx(full);
+    }
+
+    return entry.endsWith('.resx') ? [full] : [];
+  });
+}
+
+/** The name and text of every string in a .resx file. */
+export function resxValues(xml: string): [string, string][] {
+  return [...xml.matchAll(/<data name="([^"]+)"[^>]*>\s*<value>([\s\S]*?)<\/value>/g)].map((match) => [match[1]!, decodeXml(match[2]!)]);
+}
+
+function decodeXml(text: string): string {
+  return text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}

@@ -16,6 +16,8 @@ internal static class Strings
 
     public static string SchemaInvalid => Get(nameof(SchemaInvalid));
 
+    public static string ValueTooLong => Get(nameof(ValueTooLong));
+
     public static string ActionFailed => Get(nameof(ActionFailed));
 
     public static string ActionFailedSnapshot => Get(nameof(ActionFailedSnapshot));
