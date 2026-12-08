@@ -39,12 +39,12 @@ At the end of each phase: run the full local checks, update this file, commit, p
 | PR15-P2-2 | 1 | done | 87d8fdb |
 | PR15-P2-3 | 1 | done | 4a2a063 |
 | PR17-P2-1 | 1 | done | 01f00a3, a068bec |
-| PR16-P3-1 | 2 | todo | |
-| PR15-P3-8 | 2 | todo | |
-| PR15-P3-6 | 2 | todo | |
-| PR15-P3-7 | 2 | todo | |
-| PR17-P1-1b | 2 | todo | |
-| PR15-P3-12 | 2 | todo | |
+| PR16-P3-1 | 2 | done | fd30ccc |
+| PR15-P3-8 | 2 | done | 40a24f7 |
+| PR15-P3-6 | 2 | done | efde0b3 |
+| PR15-P3-7 | 2 | done | 5c4b8a9 |
+| PR17-P1-1b | 2 | done | cec5f4c |
+| PR15-P3-12 | 2 | already fixed on main; test added | 675ea68 |
 | UX-RESIZE | 3 | todo | |
 | UX-AC | 3 | todo | |
 | UX-DC | 3 | todo | |
@@ -265,3 +265,14 @@ To continue in a new session, paste:
 - PR17-P2-1: change proposals keep the project id and a layout-free circuit fingerprint; loading forgets pending proposals; the web drops the card on another document id. The view had no project id, so `DocumentView` gained an optional `id` (additive, `v` stays 1). The stale reason reads "o circuito foi alterado ou outro projeto foi aberto depois da pergunta." in place of the suggested "o projeto mudou desde a pergunta", which would repeat the "o projeto mudou" of the surrounding sentence. Tests: `AssistantBridgeTests.A_change_after_opening_another_project_is_stale`, `A_change_after_a_topology_edit_is_stale`, `A_change_after_moving_parts_is_still_accepted`, `CircuitFingerprintTests`, web "a new project clears the proposal card".
 
 Checkpoint 1 local run (2026-12-08, at a068bec): all green. Web 157 tests (16 files), tools 69, .NET 756 (Spice included), package built with `licenses/THIRD-PARTY-NOTICES.txt`.
+
+### Phase 2 (release, legal and tooling)
+
+- PR16-P3-1: `native/ngspice/licenses/llvm-openmp-LICENSE.txt` (Apache-2.0 with LLVM Exceptions) ships in `licenses/ngspice/`; `check-package` requires it. Source code section and written offer in `native/ngspice/README.md` and the root README, with the ngspice 47 and libsndfile 1.2.2 tarball URLs (both answered 200 to a HEAD request on 2026-12-08). The Apache-2.0 terms come from the copy TypeScript ships in `web/node_modules`; the LLVM exception paragraphs were written in from the LLVM licence. Worth comparing once with https://llvm.org/LICENSE.txt. Test: `check-package.test.mjs` "the libomp licence must ship…".
+- PR15-P3-8: CI checks out the PR head. `package.mjs` drops `Microsoft.Web.WebView2.*.xml`, the WinForms dll and `runtimes/win-x64/native/WebView2Loader.dll`. Checked by starting trimmed copies: only the loader next to the exe is used (without it, `DllNotFoundException`). The packaged app starts. `check-package` forbids `*.xml`, the WinForms dll and a nested loader, and checks the Labz.Host version against the folder name. Tests: three new cases in `check-package.test.mjs`.
+- PR15-P3-6: CORE-7 evaluates every core project in Debug and Release. Tests: `A_release_only_UseWPF_is_caught`, `A_release_only_WebView2_package_reference_is_caught` (red with Debug only).
+- PR15-P3-7: new guard rules for tool trailers, "-generated", "with help from" and the pt-BR verbs and "auxílio". Each review case has a look-alike that passes. The old guard failed 11 of the new tests. No false positive in the last 400 commits: the only hits are 6 old commits the existing rules already flagged.
+- PR17-P1-1b: `.gitattributes` with `* text=auto eol=lf`, `*.cs`/`*.json` LF, binaries. `git add --renormalize .` changed nothing. A fresh clone with `core.autocrlf=true` checks out no CRLF file and passes the Assistant golden tests (39) and `AssistantBridgeTests` (24).
+- PR15-P3-12: already fixed on main (no doc names a tool agent). Added the test that scans every committed Markdown file.
+
+Checkpoint 2 local run (2026-12-08, at 675ea68): all green. Web 157 tests, tools 96, .NET 758 (Spice included), package built without `*.xml`, the WinForms dll or the nested loader.
