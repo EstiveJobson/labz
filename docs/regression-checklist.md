@@ -24,6 +24,7 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 - [ ] Rotate (R), delete (Delete) and Esc work on the schematic, and not while typing in a field.
 - [ ] Ctrl+Z and Ctrl+Y undo and redo every edit, more than 50 steps back (CIR-2). A whole drag is one step.
 - [ ] Zoom −, + and "Ajustar" work; the symbols simplify when zoomed far out.
+- [ ] Open REF-1 (Abrir exemplo): once Resultados fills in, the whole drawing shows, the last row of LEDs and its labels included. The same after resizing the window, as long as you did not zoom or pan (PR15-P3-3).
 
 ## Painéis redimensionáveis (UX-RESIZE)
 

@@ -1,7 +1,7 @@
 import { useReactFlow } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AssistantPanel } from '../assistant/AssistantPanel';
-import { fitOptions, Schematic } from '../canvas/Schematic';
+import { Schematic, useFitDrawing } from '../canvas/Schematic';
 import { FrameRecorder, measureLatency } from '../diagnostics/meters';
 import { useEditor, useEditorContext } from '../editor/context';
 import { SimulationPanel } from '../simulation/SimulationPanel';
@@ -49,7 +49,7 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
     setFitRequest((value) => value + 1);
   }, []);
   const view = useMemo(
-    () => ({ moved: () => (viewMoved.current = true), fitted: () => (viewMoved.current = false) }),
+    () => ({ moved: () => (viewMoved.current = true), fitted: () => (viewMoved.current = false), isFitted: () => !viewMoved.current }),
     [],
   );
 
@@ -64,12 +64,7 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
   }, []);
   const layout = useMemo(() => resolveLayout(sizes, viewport), [sizes, viewport]);
 
-  // Never during a drag; after it, two frames later, once React Flow has measured its new size.
-  const refitAfterResize = useCallback(() => {
-    if (!viewMoved.current) {
-      requestAnimationFrame(() => requestAnimationFrame(fit));
-    }
-  }, [fit]);
+  // A resized panel resizes the schematic pane; Schematic refits a drawing nobody moved once the pane settles.
   const previewPanel = useCallback((panel: PanelId, size: number) => {
     for (const [name, value] of Object.entries(panelStyle(panel, size))) {
       workspace.current?.style.setProperty(name, value);
@@ -84,9 +79,8 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
 
       setSizes(next);
       writeLayout(browserStorage(), next);
-      refitAfterResize();
     },
-    [refitAfterResize],
+    [],
   );
   const commitPanel = useCallback((panel: PanelId, size: number) => storeSizes(panel, { ...sizes, [panel]: size }), [sizes, storeSizes]);
   const resetPanelSize = useCallback((panel: PanelId) => storeSizes(panel, resetPanel(sizes, panel)), [sizes, storeSizes]);
@@ -216,7 +210,7 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
             onPointerDown={() => recorder.pointer(true)}
             onWheel={() => recorder.wheel(performance.now())}
           >
-            <Schematic fitRequest={fitRequest} onUserMove={view.moved} />
+            <Schematic fitRequest={fitRequest} keepFitted={view.isFitted} onUserMove={view.moved} />
             <SchematicOverlays onOpened={fit} view={view} />
             <DiagnosticsOverlay
               latency={latency}
@@ -240,6 +234,7 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
 function SchematicOverlays({ onOpened, view }: { onOpened: () => void; view: { moved: () => void; fitted: () => void } }) {
   const { store, actions } = useEditorContext();
   const flow = useReactFlow();
+  const fitDrawing = useFitDrawing();
   const loaded = useEditor((state) => state.loaded);
   const empty = useEditor((state) => state.components.size === 0);
   const problems = useEditor((state) => state.problems);
@@ -317,7 +312,7 @@ function SchematicOverlays({ onOpened, view }: { onOpened: () => void; view: { m
           className="zoom-fit"
           onClick={() => {
             view.fitted();
-            void flow.fitView(fitOptions);
+            fitDrawing();
           }}
         >
           {ptBR.fit}
