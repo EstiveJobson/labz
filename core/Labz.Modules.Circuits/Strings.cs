@@ -158,6 +158,10 @@ internal static class Strings
 
     public static string SimNoCutoff(string net) => Format(nameof(SimNoCutoff), net);
 
+    public static string SimAcDisconnected(string source) => Format(nameof(SimAcDisconnected), source);
+
+    public static string SimAcFlat() => Format(nameof(SimAcFlat));
+
     // Assistant proposals (R6)
     public static string ProposalInvalidJson() => Format(nameof(ProposalInvalidJson));
 

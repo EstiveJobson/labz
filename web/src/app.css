@@ -1664,6 +1664,14 @@ body.resizing-row * {
   line-height: 1.45;
 }
 
+/* UX-AC: the core's explanation of an .ac with nothing to plot, or a flat one, leads the notes. */
+.sim-note-message {
+  margin-left: -18px;
+  list-style: none;
+  color: var(--lz-color-text-1);
+  font-size: 13px;
+}
+
 .sim-notes {
   margin: 0;
   padding-left: 18px;

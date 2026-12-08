@@ -3,6 +3,7 @@ using Labz.Core.Modules;
 using Labz.Core.Project;
 using Labz.Core.Units;
 using Labz.Modules.Circuits.Energy;
+using Labz.Modules.Circuits.Library;
 using Labz.Modules.Circuits.Model;
 using Labz.Modules.Circuits.Project;
 using Labz.Modules.Circuits.Validation;
@@ -17,7 +18,9 @@ namespace Labz.Modules.Circuits.Spice;
 /// <item><c>.op</c>: <c>node.{net}.V</c>, <c>{component}.V</c> and <c>{component}.I</c>, formula <c>ngspice.op</c>.</item>
 /// <item><c>.dc</c> and <c>.tran</c>: one curve per net voltage and per component current over the swept value or time.</item>
 /// <item><c>.ac</c>: gain (dB) and phase (°) of the output net, plus the cut-off frequency at −3 dB and the gain
-/// and phase there, interpolated on a logarithmic frequency axis.</item>
+/// and phase there, interpolated on a logarithmic frequency axis. A source cut off from the output, or a gain
+/// below <see cref="SilentGainDecibels"/> everywhere, gives no plot but a pt-BR message; a circuit with no
+/// capacitor or inductor keeps its flat plot with a message saying why (UX-AC).</item>
 /// </list>
 /// The simulator never changes the circuit it is given.
 /// </summary>
@@ -32,6 +35,9 @@ public sealed class CircuitSimulator : IModuleSimulator
 
     /// <summary>A gain 3 dB down: 20·log10(1/√2).</summary>
     public const double MinusThreeDecibels = -3.0102999566398121;
+
+    /// <summary>A gain this low everywhere means nothing reaches the output (UX-AC).</summary>
+    public const double SilentGainDecibels = -200;
 
     private readonly NgspiceSession _session;
 
@@ -115,7 +121,7 @@ public sealed class CircuitSimulator : IModuleSimulator
         var outcome = analysis switch
         {
             SimulationAnalysis.Op => Op(model, netlist, run, notes),
-            SimulationAnalysis.Ac => Ac(settings, netlist, run, notes),
+            SimulationAnalysis.Ac => Ac(model, settings, netlist, run, notes),
             _ => Sweep(model, settings, netlist, run, notes),
         };
         return outcome ?? SimulationOutcome.Without(SimulationStatus.Failed, analysis, Strings.SimFailed(Strings.SimNoData()), notes, run.Log);
@@ -186,7 +192,7 @@ public sealed class CircuitSimulator : IModuleSimulator
             : new SimulationOutcome(SimulationStatus.Done, settings.Analysis, null, notes, sweep, series, new ResultStore(), run.Log);
     }
 
-    private SimulationOutcome? Ac(SimulationSettings settings, Netlist netlist, SpiceRun run, List<ModuleProblem> notes)
+    private SimulationOutcome? Ac(CircuitModel model, SimulationSettings settings, Netlist netlist, SpiceRun run, List<ModuleProblem> notes)
     {
         var frequency = run.Vector("frequency");
         var net = settings.OutputNet!;
@@ -233,6 +239,19 @@ public sealed class CircuitSimulator : IModuleSimulator
             }
         }
 
+        // UX-AC: a source cut off from the output, or a gain that is numerical noise, has nothing to plot.
+        var source = settings.SourceId!;
+        var verdict = AcVerdictOf(
+            SourceReaches(model, source, net),
+            gain,
+            model.Components.Any(component => component.Type is ComponentLibrary.Capacitor or ComponentLibrary.Inductor));
+        if (verdict == AcVerdict.NothingReaches)
+        {
+            return new SimulationOutcome(
+                SimulationStatus.Done, SimulationAnalysis.Ac, Strings.SimAcDisconnected(source), notes, null, [], new ResultStore(), run.Log);
+        }
+
+        var flat = verdict == AcVerdict.Flat;
         var frequencies = frequency.Real;
         var nodeId = NodeId(net);
         var series = new List<SimulationSeries>
@@ -248,13 +267,94 @@ public sealed class CircuitSimulator : IModuleSimulator
             store.Add(new EngineResult($"ac.{net}.gainAtFc", LogInterpolate(frequencies, gain, cutoff), KnownUnits.Decibel, AtCutoffFormula, [cutoffId]));
             store.Add(new EngineResult($"ac.{net}.phaseAtFc", LogInterpolate(frequencies, phase, cutoff), KnownUnits.Degree, AtCutoffFormula, [cutoffId]));
         }
-        else
+        else if (!flat)
         {
             notes.Add(new ModuleProblem(ProblemCodes.SimulationNoCutoff, Strings.SimNoCutoff(net), [], Blocking: false));
         }
 
         var sweep = new SimulationSweep(Strings.SimFrequency(), KnownUnits.Hertz, true, frequencies);
-        return new SimulationOutcome(SimulationStatus.Done, SimulationAnalysis.Ac, null, notes, sweep, series, store, run.Log);
+        return new SimulationOutcome(SimulationStatus.Done, SimulationAnalysis.Ac, flat ? Strings.SimAcFlat() : null, notes, sweep, series, store, run.Log);
+    }
+
+    /// <summary>
+    /// What an <c>.ac</c> result can show (UX-AC): nothing when the source does not reach the output or the gain is
+    /// below <see cref="SilentGainDecibels"/> (or not a number) at every frequency; a flat response, with a note, when
+    /// the circuit has no capacitor or inductor; otherwise a curve. The first case wins over the second.
+    /// </summary>
+    public static AcVerdict AcVerdictOf(bool sourceReaches, IReadOnlyList<double> gain, bool hasCapacitorOrInductor)
+    {
+        ArgumentNullException.ThrowIfNull(gain);
+        if (!sourceReaches || gain.All(value => !(value >= SilentGainDecibels)))
+        {
+            return AcVerdict.NothingReaches;
+        }
+
+        return hasCapacitorOrInductor ? AcVerdict.Curve : AcVerdict.Flat;
+    }
+
+    /// <summary>
+    /// Whether the source's first (positive) terminal reaches the output net through the circuit: every component
+    /// but the source conducts, except an open switch, and the walk never goes through a Terra net, so the
+    /// ground return of the source does not count as a path (UX-AC).
+    /// </summary>
+    public static bool SourceReaches(CircuitModel model, string sourceId, string outputNet)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        var source = model.Components.FirstOrDefault(component => component.Id == sourceId);
+        if (source is null || source.Pins.Count == 0)
+        {
+            return false;
+        }
+
+        var grounds = model.Components.Where(component => component.Type == ComponentLibrary.Ground).Select(component => component.Id).ToHashSet(StringComparer.Ordinal);
+        var netsOfPin = new Dictionary<(string Component, string Pin), List<Net>>();
+        foreach (var net in model.Nets)
+        {
+            foreach (var pin in net.Pins)
+            {
+                if (!netsOfPin.TryGetValue((pin.ComponentId, pin.Pin), out var list))
+                {
+                    netsOfPin[(pin.ComponentId, pin.Pin)] = list = [];
+                }
+
+                list.Add(net);
+            }
+        }
+
+        var conducting = model.Components
+            .Where(component => component.Id != sourceId && !grounds.Contains(component.Id)
+                && !(component.Type == ComponentLibrary.Switch && !component.IsClosedSwitch))
+            .ToDictionary(component => component.Id, StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var queue = new Queue<Net>(netsOfPin.GetValueOrDefault((sourceId, source.Pins[0])) ?? []);
+        while (queue.TryDequeue(out var net))
+        {
+            if (!seen.Add(net.Id) || net.Pins.Any(pin => grounds.Contains(pin.ComponentId)))
+            {
+                continue;
+            }
+
+            if (net.Id == outputNet)
+            {
+                return true;
+            }
+
+            foreach (var pin in net.Pins)
+            {
+                if (conducting.TryGetValue(pin.ComponentId, out var component))
+                {
+                    foreach (var other in component.Pins)
+                    {
+                        foreach (var next in netsOfPin.GetValueOrDefault((component.Id, other)) ?? [])
+                        {
+                            queue.Enqueue(next);
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -395,4 +495,17 @@ public sealed class CircuitSimulator : IModuleSimulator
 
     private static double? NodeVoltage(SpiceRun run, string node, int index) =>
         node == NetlistWriter.GroundNode ? 0 : run.Vector(node) is { } vector && vector.Length > index ? vector.Real[index] : null;
+}
+
+/// <summary>What an <c>.ac</c> result can show (UX-AC).</summary>
+public enum AcVerdict
+{
+    /// <summary>A curve with a cut-off frequency to look for.</summary>
+    Curve,
+
+    /// <summary>A flat response: the circuit has no capacitor or inductor.</summary>
+    Flat,
+
+    /// <summary>Nothing reaches the output: no plot, only the explanation.</summary>
+    NothingReaches,
 }

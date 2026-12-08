@@ -85,7 +85,7 @@ public static class SimulationProjector
             foreach (var group in outcome.Series.GroupBy(item => item.Unit.Symbol, StringComparer.Ordinal))
             {
                 var unit = group.First().Unit;
-                axes.Add(LinearAxis(group.Key, AxisLabel(QuantityName(unit), unit), unit, group.SelectMany(item => item.Values), pad: true));
+                axes.Add(LinearAxis(group.Key, AxisLabel(QuantityName(unit), unit), unit, group.SelectMany(item => item.Values), pad: true, MinSpan(unit)));
                 series.AddRange(group.Select(item => new SimulationSeriesView(item.Id, item.ResultId, item.Label, group.Key)));
             }
 
@@ -157,7 +157,7 @@ public static class SimulationProjector
     /// A linear axis over the finite values, with ticks on a 1-2-5 step. A value axis is widened to
     /// whole steps so the curves do not touch its edges; the swept axis keeps the exact range.
     /// </summary>
-    public static SimulationAxisView LinearAxis(string id, string label, Unit unit, IEnumerable<double> values, bool pad)
+    public static SimulationAxisView LinearAxis(string id, string label, Unit unit, IEnumerable<double> values, bool pad, double minSpan = 0)
     {
         ArgumentNullException.ThrowIfNull(unit);
         double low = double.PositiveInfinity, high = double.NegativeInfinity;
@@ -175,7 +175,13 @@ public static class SimulationProjector
             (low, high) = (0, 1);
         }
 
-        if (high - low <= Math.Max(Math.Abs(high), Math.Abs(low)) * 1e-12)
+        if (high - low < minSpan)
+        {
+            // A flat gain or phase spans at least minSpan around its middle, never a zoom into numerical noise.
+            var middle = (low + high) / 2;
+            (low, high) = (middle - (minSpan / 2), middle + (minSpan / 2));
+        }
+        else if (high - low <= Math.Max(Math.Abs(high), Math.Abs(low)) * 1e-12)
         {
             var half = low == 0 ? 1 : Math.Abs(low) * 0.1;
             (low, high) = (low - half, high + half);
@@ -230,6 +236,14 @@ public static class SimulationProjector
 
         return new SimulationAxisView(id, label, unit.Display, "log", low, high, ticks);
     }
+
+    /// <summary>The smallest range a gain or phase axis shows (UX-AC): 6 dB and 10°. Other units have none.</summary>
+    public static double MinSpan(Unit unit) => unit?.Symbol switch
+    {
+        "dB" => 6,
+        "°" => 10,
+        _ => 0,
+    };
 
     private static string AxisLabel(string name, Unit unit) => Strings.SimAxisWithUnit(name, unit.Display);
 

@@ -276,7 +276,7 @@ const SimulationBody = memo(function SimulationBody({
 }) {
   const groups = useMemo(() => plotGroups(result), [result]);
   const failed = result.status !== 'done' && result.status !== 'cancelled';
-  const side = stale || (failed && result.message !== undefined) || result.problems.length > 0 || result.values.length > 0 || showLog;
+  const side = stale || result.message !== undefined || result.problems.length > 0 || result.values.length > 0 || showLog;
 
   return (
     <div className="sim-body">
@@ -342,8 +342,10 @@ function SimulationSide({ result, stale, failed, showLog, wide }: { result: Simu
             <span>{result.message}</span>
           </div>
         )}
-        {result.problems.length > 0 && (
+        {((!failed && result.message !== undefined) || result.problems.length > 0) && (
           <ul className="sim-notes">
+            {/* UX-AC: a finished run explains in the core's words why there is no curve, or why it is flat. */}
+            {!failed && result.message !== undefined && <li className="sim-note-message">{result.message}</li>}
             {result.problems.map((problem, index) => (
               <li key={`${problem.code}-${index}`}>{problem.message}</li>
             ))}

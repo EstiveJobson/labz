@@ -82,6 +82,29 @@ describe('Simulação screen', () => {
     expect(markup).toContain(ptBR.simHideLog);
   });
 
+  // UX-AC: a finished .ac with nothing to plot shows the core's explanation in place of the plot, and the log.
+  it('shows the core explanation in place of an empty .ac plot', () => {
+    const silent = simulationResult();
+    const message = 'A fonte PV1 está desligada do circuito (por exemplo, por uma chave aberta), então nada chega à saída. Feche o caminho e simule de novo.';
+    silent.payload = { ...silent.payload, status: 'done', message, axes: [], series: [], rows: [], values: [], log: ['stdout Doing analysis at TEMP = 27.000000'] };
+
+    const markup = render(stateWith(silent), initialForm, true);
+
+    expect(markup).toContain(`<li class="sim-note-message">${message}</li>`);
+    expect(markup).not.toContain('sim-plot');
+    expect(markup).not.toContain('role="alert"');
+    expect(markup).toContain('sim-side sim-side-wide');
+    expect(markup).toContain('stdout Doing analysis at TEMP = 27.000000');
+
+    // A flat response keeps its plot and adds the note next to it.
+    const flat = simulationResult();
+    const note = 'O circuito não tem capacitor nem indutor, então a resposta é plana em todas as frequências. Adicione um C ou um L para ver uma curva.';
+    flat.payload = { ...flat.payload, message: note };
+    const both = render(stateWith(flat));
+    expect(both).toContain('sim-plot');
+    expect(both).toContain(note);
+  });
+
   it('marks a result from an older revision as out of date', () => {
     const state = { ...stateWith(simulationResult()), revision: 9 };
 

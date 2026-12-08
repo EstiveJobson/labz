@@ -90,6 +90,38 @@ public sealed class SimulationTests
         Assert.InRange(outcome.Values.Get("ac.OUT.gainAtFc").Value, -3.01 - 0.05, -3.01 + 0.05);
         Assert.InRange(outcome.Values.Get("ac.OUT.phaseAtFc").Value, -45 - 0.5, -45 + 0.5);
         Assert.Equal("dB", outcome.Values.Get("ac.OUT.gainAtFc").Unit.Symbol);
+        Assert.Null(outcome.Message);
+    }
+
+    // UX-AC: REF-1 scenario A (S1 open) cuts PV1 off from the LED strings: no noise plot, a pt-BR explanation.
+    [Fact]
+    public void Ac_from_a_source_cut_off_by_an_open_switch_explains_it_and_plots_nothing()
+    {
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.Ref1(s1: false, s2: true), SpiceCircuits.Ac("PV1", "N10AB", "10 Hz", "100 kHz", "10")));
+
+        Assert.Equal(
+            "A fonte PV1 está desligada do circuito (por exemplo, por uma chave aberta), então nada chega à saída. Feche o caminho e simule de novo.",
+            outcome.Message);
+        Assert.Empty(outcome.Series);
+        Assert.Null(outcome.Sweep);
+        Assert.Empty(outcome.Values.All);
+        Assert.NotEmpty(outcome.Log);
+    }
+
+    // UX-AC: REF-1 scenario B (S1 closed) reaches the battery node, but with no C or L the response is flat:
+    // the plot stays, with a message that says why.
+    [Fact]
+    public void Ac_on_a_circuit_with_no_capacitor_or_inductor_keeps_the_flat_plot_and_says_why()
+    {
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.Ref1(s1: true, s2: false), SpiceCircuits.Ac("PV1", "N_BAT", "10 Hz", "100 kHz", "10")));
+
+        Assert.Equal(
+            "O circuito não tem capacitor nem indutor, então a resposta é plana em todas as frequências. Adicione um C ou um L para ver uma curva.",
+            outcome.Message);
+        var gain = outcome.Series.Single(series => series.Id == "node.N_BAT.V.dB").Values;
+        Assert.True(gain.Max() - gain.Min() < 1e-6, "flat");
+        Assert.InRange(gain[0], -60, -20);
+        Assert.DoesNotContain(outcome.Problems, problem => problem.Code == ProblemCodes.SimulationNoCutoff);
     }
 
     [Fact]

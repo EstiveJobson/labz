@@ -51,6 +51,7 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 - [ ] The package has `native/ngspice/x64/ngspice.dll` (with `sndfile.dll`, `samplerate.dll`, `libomp140.x86_64.dll`) and `licenses/ngspice/` (SIM-2).
 - [ ] The zip has no `*.xml`, no `Microsoft.Web.WebView2.WinForms.dll` and one `WebView2Loader.dll`, next to `Labz.Host.exe`; the app starts and shows the editor (PR15-P3-8).
 - [ ] The package has `licenses/THIRD-PARTY-NOTICES.txt`, naming React, @xyflow, d3, zustand, uPlot, JsonSchema.Net, Humanizer and WebView2 with their licence texts (PR15-P2-3).
+- [ ] REF-1 scenario A (S1 open), Simulação → `.ac` from PV1 to N10AB: no plot, the message "A fonte PV1 está desligada do circuito…" and the log. Scenario B to N_BAT: a flat plot of at least 6 dB with "O circuito não tem capacitor nem indutor…" (UX-AC).
 - [ ] REF-1, Simulação → Ponto de operação → Simular: each value shows ngspice and motor, within 3% in A and C and 0.5% in B (SIM-3).
 - [ ] REF-1 A, Varredura CC of BAT1 from `9 V` to `13 V` in `10 mV`: the load current rises smoothly from 9 V to 10 V and then follows (V − 9)/15,1 (SIM-6).
 - [ ] RC low-pass (R = `1 kΩ`, C = `100 nF`), Resposta em frequência from `10 Hz` to `100 kHz`, `100` points per decade, output on the capacitor node: fc reads about 1,592 kHz, with −3,01 dB and −45° (SIM-5). The Bode plots look right: log frequency axis, readable tick labels, gain above phase.

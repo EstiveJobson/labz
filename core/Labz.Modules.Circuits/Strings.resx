@@ -358,6 +358,12 @@
   <data name="SimNoCutoff" xml:space="preserve">
     <value>O ganho de V({0}) não cai 3 dB no intervalo simulado: a frequência de corte fica fora dele.</value>
   </data>
+  <data name="SimAcDisconnected" xml:space="preserve">
+    <value>A fonte {0} está desligada do circuito (por exemplo, por uma chave aberta), então nada chega à saída. Feche o caminho e simule de novo.</value>
+  </data>
+  <data name="SimAcFlat" xml:space="preserve">
+    <value>O circuito não tem capacitor nem indutor, então a resposta é plana em todas as frequências. Adicione um C ou um L para ver uma curva.</value>
+  </data>
   <data name="ProposalInvalidJson" xml:space="preserve">
     <value>A resposta do assistente não é um JSON válido.</value>
   </data>
