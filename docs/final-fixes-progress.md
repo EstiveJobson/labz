@@ -45,9 +45,9 @@ At the end of each phase: run the full local checks, update this file, commit, p
 | PR15-P3-7 | 2 | done | 5c4b8a9 |
 | PR17-P1-1b | 2 | done | cec5f4c |
 | PR15-P3-12 | 2 | already fixed on main; test added | 675ea68 |
-| UX-RESIZE | 3 | todo | |
-| UX-AC | 3 | todo | |
-| UX-DC | 3 | todo | |
+| UX-RESIZE | 3 | done | 0cb535d |
+| UX-AC | 3 | done | cff6620 |
+| UX-DC | 3 | done | cbaf1e4, 640238c |
 | PR15-P3-1 | 4 | todo | |
 | PR15-P3-2 | 4 | todo | |
 | PR15-P3-3 | 4 | todo | |
@@ -276,3 +276,11 @@ Checkpoint 1 local run (2026-12-08, at a068bec): all green. Web 157 tests (16 fi
 - PR15-P3-12: already fixed on main (no doc names a tool agent). Added the test that scans every committed Markdown file.
 
 Checkpoint 2 local run (2026-12-08, at 675ea68): all green. Web 157 tests, tools 96, .NET 758 (Spice included), package built without `*.xml`, the WinForms dll or the nested loader.
+
+### Phase 3 (Sérgio's UX requests)
+
+- UX-RESIZE: every panel border (Componentes, Propriedades/Assistente, Diagnóstico/Simulação) is a shared `Splitter` (`role="separator"`, pt-BR labels, arrow keys, Home and double-click reset). Sizes are clamped so the schematic keeps at least 320×200 px, stored under `labz.layout.v1` in `localStorage` (the only UI-only state), and re-clamped when the window shrinks. The schematic refits after a resize only when the view was not zoomed or panned since the last fit. CLAUDE.md now says every panel uses the shared splitter. Tests: `layout.test.ts`, `Splitter.test.tsx` (the CSS-variable test fails on the old fixed widths). Not checked live here; it is on the regression checklist.
+- UX-AC: the core decides what an `.ac` shows. A source cut off from the output (open switch; the walk never crosses the Terra), or a gain below −200 dB everywhere, gives no plot and "A fonte {nome} está desligada do circuito…". A circuit with no C or L keeps the flat plot with "O circuito não tem capacitor nem indutor…", and the axis spans at least 6 dB (10° for phase). Tests: Spice REF-1 A (PV1→N10AB) and B (PV1→N_BAT), `AcVerdictTests`, `A_flat_ac_response_gets_a_sane_axis_span_and_its_message`, web "shows the core explanation in place of an empty .ac plot"; the SIM-5 RC test is unchanged and asserts no message.
+- UX-DC: series gained an optional `default` flag (additive, `v` stays 1). `DcDefaults` marks at most 6 curves per axis on a `.dc` sweep: the swept source, each battery and panel, the first LED, and the highest-power resistor with its rail. On REF-1 A swept on BAT1 that is 4 to 6 per axis, including `node.N_BAT.V`, `BAT1.I`, `PV1.I` and `node.N_LOAD.V`; every curve is still sent. The legend has a checkbox per curve, "Só os principais", "Mostrar todos", and a filter box above 8 curves; colours stay tied to each curve. The button text keeps the requested "Só os principais" wording. Tests: `DcDefaultsTests` (cap of 6, highest power rather than highest current), Spice `Dc_sweep_of_ref1_marks_four_to_six_main_curves_per_axis_and_keeps_every_curve` (red with the marking off), `.ac`/`.tran` tests assert nothing is marked, `Main_dc_curves_are_marked_default_and_the_others_leave_the_field_out`, web `legend.test.ts` and two panel tests (red with no defaults).
+
+Checkpoint 3 local run (2026-12-08, at 640238c): all green. Web 176 tests (19 files), tools 96, .NET 773 (Spice included), package built.
