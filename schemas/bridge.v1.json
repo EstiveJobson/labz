@@ -910,6 +910,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 32
+        },
+        "default": {
+          "type": "boolean",
+          "description": "True when the core picked this curve as one of the main ones to plot first (.dc only). Absent means not marked; when no curve of a result is marked, every curve is plotted."
         }
       }
     },

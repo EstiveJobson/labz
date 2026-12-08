@@ -742,6 +742,86 @@ const typedValid = {
       ]
     }
   } satisfies SimulationResultEvent,
+  'simulation-result-dc.json': {
+    "v": 1,
+    "type": "simulationResult",
+    "id": "core-m12",
+    "payload": {
+      "simulationId": 3,
+      "revision": 5,
+      "analysis": "dc",
+      "status": "done",
+      "source": "ngspice",
+      "problems": [],
+      "axes": [
+        {
+          "id": "x",
+          "label": "Tensão de V1 (V)",
+          "unit": "V",
+          "scale": "linear",
+          "min": 0,
+          "max": 10,
+          "ticks": [
+            {
+              "value": 0,
+              "display": "0 V"
+            },
+            {
+              "value": 10,
+              "display": "10 V"
+            }
+          ]
+        },
+        {
+          "id": "V",
+          "label": "Tensão (V)",
+          "unit": "V",
+          "scale": "linear",
+          "min": 0,
+          "max": 10,
+          "ticks": [
+            {
+              "value": 0,
+              "display": "0 V"
+            },
+            {
+              "value": 10,
+              "display": "10 V"
+            }
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "node.IN.V",
+          "resultId": "node.IN.V",
+          "label": "V(IN)",
+          "axis": "V",
+          "default": true
+        },
+        {
+          "id": "node.MID.V",
+          "resultId": "node.MID.V",
+          "label": "V(MID)",
+          "axis": "V"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          5
+        ]
+      ],
+      "values": [],
+      "log": []
+    }
+  } satisfies SimulationResultEvent,
   'request-assistant-status.json': {
     "v": 1,
     "type": "requestAssistantStatus",

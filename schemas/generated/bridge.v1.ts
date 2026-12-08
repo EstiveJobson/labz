@@ -818,6 +818,10 @@ export interface SimulationSeries {
   resultId: string;
   label: string;
   axis: string;
+  /**
+   * True when the core picked this curve as one of the main ones to plot first (.dc only). Absent means not marked; when no curve of a result is marked, every curve is plotted.
+   */
+  default?: boolean;
 }
 /**
  * A single result as shown, tagged with where it came from: the C# engine or ngspice.
