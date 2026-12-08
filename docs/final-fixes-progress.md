@@ -34,11 +34,11 @@ At the end of each phase: run the full local checks, update this file, commit, p
 
 | ID | Phase | Status | Commit |
 | --- | --- | --- | --- |
-| PR16-P2-crash | 1 | todo | |
-| PR15-P2-1 | 1 | todo | |
-| PR15-P2-2 | 1 | todo | |
-| PR15-P2-3 | 1 | todo | |
-| PR17-P2-1 | 1 | todo | |
+| PR16-P2-crash | 1 | done | 977bc91, 51fc162 |
+| PR15-P2-1 | 1 | done | 84dc4a3, 14c4e72 |
+| PR15-P2-2 | 1 | done | 87d8fdb |
+| PR15-P2-3 | 1 | done | 4a2a063 |
+| PR17-P2-1 | 1 | done | 01f00a3, a068bec |
 | PR16-P3-1 | 2 | todo | |
 | PR15-P3-8 | 2 | todo | |
 | PR15-P3-6 | 2 | todo | |
@@ -62,7 +62,7 @@ At the end of each phase: run the full local checks, update this file, commit, p
 | PR16-P3-3 | 5 | todo | |
 | PR16-P3-4 | 5 | todo | |
 | PR16-P3-5 | 5 | todo | |
-| PR16-P3-6 | 5 (done with PR15-P2-1) | todo | |
+| PR16-P3-6 | 5 (done with PR15-P2-1) | done | 14c4e72 |
 | PR17-P3-1 | 5 | todo | |
 | PR17-P3-2 | 5 | todo | |
 | PR17-P3-3 | 5 | todo | |
@@ -253,3 +253,15 @@ MANUAL CHECKS FOR SÉRGIO (pt-BR)
 To continue in a new session, paste:
 
 > Continue the deferred fixes on branch `fix/deferred-p2-p4` of LABZ. Read CLAUDE.md and `docs/final-fixes-progress.md` first; follow its rules, pick the first item whose status is not `done`, and keep going phase by phase. Update the progress file and the draft PR at every checkpoint.
+
+## Checkpoint notes
+
+### Phase 1 (P2)
+
+- PR16-P2-crash: a halt timeout no longer frees ngspice; the run lingers, the next run waits with "Aguardando a simulação anterior terminar…" and starts once the old thread ends. `bg_halt` blocks until the background thread stops (an `.op` ignores it), so it is sent from a helper task. The app exit halts and waits up to 2 s, and never frees the library under a running thread. Tests: `NgspiceSessionTests.A_halt_timeout_never_unloads_a_running_library` (red: the test host crashed with 0xC0000005), `SimulationNgspiceTests.A_second_simulation_during_a_long_op_waits_and_only_the_newest_publishes`, web "shows the core waiting status while the previous simulation finishes".
+- PR15-P2-1: ground comes only from Terra pins; a net named "0" in an older file is renamed on load and in an accepted idea. REF-1 and the test schematic use `N_GND`; the only golden change is that net id (`explain-ref1.json`, values unchanged). A new blocking check reports a source whose loop reaches the Terra only through LEDs, diodes or open switches (deleting the BAT1-Terra wire on REF-1). Tests: `GroundTests` (5, one Spice), `GroundNetsTests`, four `ValidatorTests`, web `ProblemBanner.test.tsx`.
+- PR15-P2-2: a dimensionless value shows as a plain number ("0,5"), also after an edit. Test: `EditorBridgeTests.A_dimensionless_value_shows_as_a_plain_number_also_after_an_edit`.
+- PR15-P2-3: `licenses/THIRD-PARTY-NOTICES.txt` with 24 npm and 5 NuGet packages; packaging fails on a missing text; `check-package` requires the file and the eight names. Tests: `check-package.test.mjs`, `notices.test.mjs`. No dependency added.
+- PR17-P2-1: change proposals keep the project id and a layout-free circuit fingerprint; loading forgets pending proposals; the web drops the card on another document id. The view had no project id, so `DocumentView` gained an optional `id` (additive, `v` stays 1). The stale reason reads "o circuito foi alterado ou outro projeto foi aberto depois da pergunta." in place of the suggested "o projeto mudou desde a pergunta", which would repeat the "o projeto mudou" of the surrounding sentence. Tests: `AssistantBridgeTests.A_change_after_opening_another_project_is_stale`, `A_change_after_a_topology_edit_is_stale`, `A_change_after_moving_parts_is_still_accepted`, `CircuitFingerprintTests`, web "a new project clears the proposal card".
+
+Checkpoint 1 local run (2026-12-08, at a068bec): all green. Web 157 tests (16 files), tools 69, .NET 756 (Spice included), package built with `licenses/THIRD-PARTY-NOTICES.txt`.
