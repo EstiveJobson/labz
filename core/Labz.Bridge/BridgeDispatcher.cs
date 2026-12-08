@@ -268,6 +268,7 @@ public sealed class BridgeDispatcher
                 }
 
                 Session.NewProject();
+                Assistant?.ClearPending();
                 _log.Event("project.new");
                 return Full(command);
             case MessageTypes.OpenProject:
@@ -284,7 +285,7 @@ public sealed class BridgeDispatcher
                     return Unchanged(command);
                 }
 
-                Session.Load(Session.TestSchematicDocument(payload.GetProperty("count").GetInt32()), null);
+                LoadProject(Session.TestSchematicDocument(payload.GetProperty("count").GetInt32()), null);
                 return Full(command);
             case MessageTypes.RequestSolve when Solver is null:
                 var solved = SolveService.Solve(SolveSnapshot(), Session.Revision, _calculate, CancellationToken.None);
@@ -435,7 +436,7 @@ public sealed class BridgeDispatcher
 
             Assistant.Remove(proposalId);
             var name = Strings.IdeaProjectName(StateProjector.Clip(pending.Idea, 60));
-            Session.Load(AssistantHistory.NewProject(circuit, pending.Idea, name, Guid.NewGuid().ToString(), at), null);
+            LoadProject(AssistantHistory.NewProject(circuit, pending.Idea, name, Guid.NewGuid().ToString(), at), null);
             _log.Event("assistant.proposal.accepted");
             return [.. Full(command), Updated(command, proposalId, "accepted")];
         }
@@ -448,10 +449,25 @@ public sealed class BridgeDispatcher
             return [Updated(command, proposalId, "stale", Strings.ProposalStale(read.Reasons[0].Message))];
         }
 
+        // The values still fit, but the answer was about another project or another circuit: moving a
+        // component changes neither, any other edit does (PR17-P2-1).
+        if (pending.ProjectId != Session.Project.Id || pending.CircuitHash != CircuitFingerprint.Of(Session.Project.Modules.Circuits))
+        {
+            _log.Event("assistant.proposal.stale");
+            return [Updated(command, proposalId, "stale", Strings.ProposalStale(Strings.ProposalProjectChanged))];
+        }
+
         var scope = Session.Editor.ApplyParams([.. proposal.Changes.Select(change => (change.ComponentId, change.Parameter, change.To))]);
         AssistantHistory.RecordChanges(Session.Project, proposal.Changes, at);
         _log.Event("assistant.proposal.accepted");
         return [.. Patch(command, scope), Updated(command, proposalId, "accepted")];
+    }
+
+    /// <summary>Replaces the project; proposals about the previous one are forgotten (PR17-P2-1).</summary>
+    private void LoadProject(ProjectDocument project, string? path)
+    {
+        Session.Load(project, path);
+        Assistant?.ClearPending();
     }
 
     private string Updated(BridgeCommand command, long proposalId, string status, string? message = null) =>
@@ -471,7 +487,7 @@ public sealed class BridgeDispatcher
 
         if (example == Ref1Example)
         {
-            Session.Load(LoadRef1(), null);
+            LoadProject(LoadRef1(), null);
             _log.Event("project.opened.example");
             return Full(command);
         }
@@ -501,7 +517,7 @@ public sealed class BridgeDispatcher
             return [Error(command.Id, ErrorCodes.InvalidAction, Strings.OpenFailed(name, loaded.Error ?? string.Empty))];
         }
 
-        Session.Load(loaded.Document, path);
+        LoadProject(loaded.Document, path);
         _log.Event("project.opened");
         return Full(command);
     }

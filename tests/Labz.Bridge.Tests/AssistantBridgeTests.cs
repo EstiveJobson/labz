@@ -295,6 +295,70 @@ public sealed partial class AssistantBridgeTests : IDisposable
         Assert.Equal("stale", unknown["status"]!.GetValue<string>());
     }
 
+    // PR17-P2-1: a change asked about REF-1 is not applied to a project opened afterwards, even another copy of REF-1
+    // with the same id and values.
+    [Fact]
+    public async Task A_change_after_opening_another_project_is_stale()
+    {
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true);
+        _xai.Reply(ChangeFixture("r1-to-180.json"));
+        Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "Posso reduzir a corrente?" }""");
+        await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+        var proposalId = ProposalId();
+        var ref1Id = dispatcher.Session.Project.Id;
+        var fresh = Payload(Send(dispatcher, "newProject", "{}"), MessageTypes.StateChanged);
+        Assert.Equal(dispatcher.Session.Project.Id, fresh["document"]!["id"]!.GetValue<string>());
+        Assert.NotEqual(ref1Id, dispatcher.Session.Project.Id);
+        Send(dispatcher, "openProject", """{ "example": "REF-1" }""");
+        Assert.Equal(ref1Id, dispatcher.Session.Project.Id);
+        var before = ProjectLoader.Save(dispatcher.Session.Project);
+
+        var stale = Payload(Assert.Single(Send(dispatcher, "decideProposal", $$"""{ "proposalId": {{proposalId}}, "decision": "accept" }""")), MessageTypes.ProposalUpdated);
+
+        Assert.Equal("stale", stale["status"]!.GetValue<string>());
+        Assert.Equal(before, ProjectLoader.Save(dispatcher.Session.Project));
+        Assert.Equal("150 Ω", R1Resistance(dispatcher));
+        Assert.False(dispatcher.Session.Editor.IsDirty);
+    }
+
+    // PR17-P2-1: R1 still holds the value Grok saw, but the circuit around it changed (R3 deleted), so the change is stale.
+    [Fact]
+    public async Task A_change_after_a_topology_edit_is_stale()
+    {
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true);
+        _xai.Reply(ChangeFixture("r1-to-180.json"));
+        Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "Posso reduzir a corrente?" }""");
+        await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+        Send(dispatcher, "deleteComponent", """{ "componentId": "R3" }""");
+        var before = ProjectLoader.Save(dispatcher.Session.Project);
+
+        var stale = Payload(Assert.Single(Send(dispatcher, "decideProposal", $$"""{ "proposalId": {{ProposalId()}}, "decision": "accept" }""")), MessageTypes.ProposalUpdated);
+
+        Assert.Equal("stale", stale["status"]!.GetValue<string>());
+        Assert.Equal(
+            "A proposta não vale mais porque o projeto mudou: o circuito foi alterado ou outro projeto foi aberto depois da pergunta.",
+            stale["message"]!.GetValue<string>());
+        Assert.Equal(before, ProjectLoader.Save(dispatcher.Session.Project));
+        Assert.Equal("150 Ω", R1Resistance(dispatcher));
+    }
+
+    // PR17-P2-1: moving or rotating parts changes only the drawing, so the change can still be accepted.
+    [Fact]
+    public async Task A_change_after_moving_parts_is_still_accepted()
+    {
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true);
+        _xai.Reply(ChangeFixture("r1-to-180.json"));
+        Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "Posso reduzir a corrente?" }""");
+        await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+        Send(dispatcher, "moveComponent", """{ "componentId": "R1", "x": 800, "y": 160 }""");
+        Send(dispatcher, "rotateComponent", """{ "componentId": "R3" }""");
+
+        var replies = Send(dispatcher, "decideProposal", $$"""{ "proposalId": {{ProposalId()}}, "decision": "accept" }""");
+
+        Assert.Equal("accepted", Payload(replies[^1], MessageTypes.ProposalUpdated)["status"]!.GetValue<string>());
+        Assert.Equal("180 Ω", R1Resistance(dispatcher));
+    }
+
     // AI-8: every failure gives a pt-BR status, and calculation and simulation keep working afterwards.
     [Theory]
     [InlineData("offline", "sem conexão com a internet")]
@@ -439,6 +503,9 @@ public sealed partial class AssistantBridgeTests : IDisposable
 
         return replies;
     }
+
+    private static string R1Resistance(BridgeDispatcher dispatcher) =>
+        dispatcher.Session.Project.Modules.Circuits.Components.Single(component => component.Id == "R1").Params["resistance"];
 
     private long ProposalId() => _events.All
         .Last(message => message["type"]!.GetValue<string>() == MessageTypes.AssistantReply)["payload"]!["proposal"]!["proposalId"]!.GetValue<long>();

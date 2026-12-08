@@ -295,6 +295,9 @@
   <data name="ProposalStale" xml:space="preserve">
     <value>A proposta não vale mais porque o projeto mudou: {0}</value>
   </data>
+  <data name="ProposalProjectChanged" xml:space="preserve">
+    <value>o circuito foi alterado ou outro projeto foi aberto depois da pergunta.</value>
+  </data>
   <data name="ProposalCircuitItem" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>

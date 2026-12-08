@@ -11,8 +11,12 @@ using Labz.Modules.Circuits.Library;
 
 namespace Labz.Bridge;
 
-/// <summary>A proposal shown to the person and not yet decided. A change keeps Grok's reply, read again on accept.</summary>
-public sealed record PendingProposal(long ProposalId, string Idea, CircuitProposal? Circuit, string? ChangeReply);
+/// <summary>
+/// A proposal shown to the person and not yet decided. A change keeps Grok's reply, read again on accept, and the
+/// id and circuit fingerprint of the project it was asked about (PR17-P2-1).
+/// </summary>
+public sealed record PendingProposal(
+    long ProposalId, string Idea, CircuitProposal? Circuit, string? ChangeReply, string? ProjectId = null, string? CircuitHash = null);
 
 /// <summary>
 /// Runs assistant requests in the background (R6), like <see cref="SimulationService"/>: the dispatcher replies
@@ -167,6 +171,15 @@ public sealed class AssistantService : IDisposable
         }
     }
 
+    /// <summary>Forgets every proposal, when another project is loaded (PR17-P2-1).</summary>
+    public void ClearPending()
+    {
+        lock (_gate)
+        {
+            _pending.Clear();
+        }
+    }
+
     /// <summary>Forgets a proposal after it was decided.</summary>
     public void Remove(long proposalId)
     {
@@ -317,7 +330,7 @@ public sealed class AssistantService : IDisposable
         var proposalId = Interlocked.Increment(ref _nextProposal);
         var view = new ProposalView(proposalId, "change", string.Empty, [], [.. read.Proposal.Changes.Select(ChangeItem)]);
         var reply = new AssistantReplyPayload(running.RequestId, running.Mode, segments, view);
-        return (reply, null, new PendingProposal(proposalId, string.Empty, null, read.Text));
+        return (reply, null, new PendingProposal(proposalId, string.Empty, null, read.Text, snapshot.Id, CircuitFingerprint.Of(circuit)));
     }
 
     private static ReadOutcome<CircuitProposal> ReadCircuit(string text)

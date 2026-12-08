@@ -89,7 +89,7 @@ Each call has a 60 s timeout. These failures each show a pt-BR status, and desig
    - `from` matches the project;
    - the changed circuit still validates.
 
-   **Aceitar** reads the answer again against the project as it is now. If a value changed in the meantime, the proposal is refused as stale. Otherwise it applies every change as one undo step, writes history entries with source `grok`, and the engine recalculates. **Recusar** changes nothing: same revision, same file.
+   **Aceitar** reads the answer again against the project as it is now. If a value changed in the meantime, the proposal is refused as stale. It is also stale when the circuit is no longer the one Grok saw: each change proposal keeps the project id and a SHA-256 fingerprint of the circuit without its layout (`CircuitFingerprint`: components, parameters, the pins each net joins and the usage profiles). Moving or rotating parts keeps it acceptable; any other edit, or opening or starting another project, does not. Loading a project forgets every pending proposal, and the web drops the card when the document id changes (PR17-P2-1). Otherwise it applies every change as one undo step, writes history entries with source `grok`, and the engine recalculates. **Recusar** changes nothing: same revision, same file.
 
 ## Reviewing the prompts
 

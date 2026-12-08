@@ -178,6 +178,8 @@ internal static class Strings
 
     public static string ProposalStale(string reason) => Format(nameof(ProposalStale), reason);
 
+    public static string ProposalProjectChanged => Get(nameof(ProposalProjectChanged));
+
     public static string ProposalCircuitItem(string id, string type) => Format(nameof(ProposalCircuitItem), id, type);
 
     public static string ProposalChangeItem(string id, string parameter) => Format(nameof(ProposalChangeItem), id, parameter);
