@@ -113,7 +113,7 @@ public sealed class EditorBridgeTests
 
         Assert.Equal(ErrorCodes.InvalidAction, error["payload"]!["code"]!.GetValue<string>());
         Assert.Equal("web-1", error["replyTo"]!.GetValue<string>());
-        Assert.StartsWith("Valor inválido em R1.resistência: ", error["payload"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.StartsWith("Valor inválido na resistência de R1: ", error["payload"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
         Assert.Equal(revision, dispatcher.Session.Revision);
         Assert.Equal(before, ProjectJson.Serialize(dispatcher.Session.Project));
     }

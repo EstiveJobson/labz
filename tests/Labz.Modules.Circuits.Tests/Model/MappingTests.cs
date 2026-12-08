@@ -64,9 +64,9 @@ public sealed class MappingTests
     }
 
     [Theory]
-    [InlineData("R1", "resistance", "abc", ProblemCodes.BadValue, "Valor inválido em R1.resistência: ")]
-    [InlineData("R1", "resistance", "150 V", ProblemCodes.BadValue, "Valor inválido em R1.resistência: ")]
-    [InlineData("S1", "state", "meio", ProblemCodes.BadValue, "O valor de S1.estado deve ser um destes: aberta, fechada.")]
+    [InlineData("R1", "resistance", "abc", ProblemCodes.BadValue, "Valor inválido na resistência de R1: ")]
+    [InlineData("R1", "resistance", "150 V", ProblemCodes.BadValue, "Valor inválido na resistência de R1: ")]
+    [InlineData("S1", "state", "meio", ProblemCodes.BadValue, "O valor do estado de S1 deve ser um destes: aberta, fechada.")]
     [InlineData("R1", "tolerance", "5", ProblemCodes.UnknownParameter, "O componente R1 não tem o parâmetro \"tolerance\".")]
     public void Bad_parameters_become_pt_BR_problems(string id, string name, string text, string code, string message)
     {

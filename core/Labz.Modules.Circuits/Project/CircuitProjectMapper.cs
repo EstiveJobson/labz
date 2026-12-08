@@ -109,13 +109,13 @@ public static class CircuitProjectMapper
                     }
                     catch (QuantityFormatException exception)
                     {
-                        problems.Add(Problem(ProblemCodes.BadValue, Strings.BadValue(document.Id, Strings.ParameterLabel(parameter.Name), exception.Message), document.Id));
+                        problems.Add(Problem(ProblemCodes.BadValue, Strings.BadValue(document.Id, parameter.Name, exception.Message), document.Id));
                         ok = false;
                     }
 
                     break;
                 case ParameterKind.Choice when !parameter.Choices!.Contains(text, StringComparer.Ordinal):
-                    problems.Add(Problem(ProblemCodes.BadValue, Strings.BadChoice(document.Id, Strings.ParameterLabel(parameter.Name), string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel))), document.Id));
+                    problems.Add(Problem(ProblemCodes.BadValue, Strings.BadChoice(document.Id, parameter.Name, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel))), document.Id));
                     ok = false;
                     break;
                 default:

@@ -384,12 +384,12 @@ public sealed class CircuitEditor
             }
             catch (QuantityFormatException exception)
             {
-                throw new EditException(Strings.BadValue(componentId, label, exception.Message));
+                throw new EditException(Strings.BadValue(componentId, name, exception.Message));
             }
         }
         else if (parameter.Kind == ParameterKind.Choice && !parameter.Choices!.Contains(value, StringComparer.Ordinal))
         {
-            throw new EditException(Strings.BadChoice(componentId, label, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel))));
+            throw new EditException(Strings.BadChoice(componentId, name, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel))));
         }
 
         return (component, value.Length == 0 ? null : value);

@@ -179,7 +179,7 @@ public sealed class ValidatorTests
 
         var problem = Assert.Single(CircuitValidator.Validate(model));
         Assert.Equal(ProblemCodes.UnconnectedPin, problem.Code);
-        Assert.Equal("O pino R2.2 não está ligado.", problem.Message);
+        Assert.Equal("O pino 2 de R2 não está ligado.", problem.Message);
         Assert.Equal(["R2"], problem.ComponentIds);
     }
 
@@ -306,7 +306,7 @@ public sealed class ValidatorTests
         var problem = Assert.Single(CircuitValidator.Validate(model));
 
         Assert.Equal(ProblemCodes.OutOfRange, problem.Code);
-        Assert.StartsWith("R1.resistência = ", problem.Message, StringComparison.Ordinal);
+        Assert.StartsWith("A resistência de R1 (", problem.Message, StringComparison.Ordinal);
         Assert.EndsWith("está fora da faixa permitida (de 1 mΩ a 1 TΩ).", problem.Message, StringComparison.Ordinal);
         Assert.Equal(["R1"], problem.ComponentIds);
     }

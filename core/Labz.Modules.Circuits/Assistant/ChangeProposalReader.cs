@@ -117,7 +117,6 @@ public static class ChangeProposalReader
             return null;
         }
 
-        var label = Strings.ParameterLabel(parameter.Name);
         var now = component.Params.GetValueOrDefault(parameter.Name) ?? parameter.Default ?? string.Empty;
         switch (parameter.Kind)
         {
@@ -128,13 +127,13 @@ public static class ChangeProposalReader
                 }
                 catch (QuantityFormatException exception)
                 {
-                    reasons.Add(new ProposalReason(ProblemCodes.BadValue, Strings.BadValue(component.Id, label, exception.Message)));
+                    reasons.Add(new ProposalReason(ProblemCodes.BadValue, Strings.BadValue(component.Id, parameter.Name, exception.Message)));
                     return null;
                 }
 
                 if (!SameQuantity(now, from, parameter.Unit.Dimension))
                 {
-                    reasons.Add(new ProposalReason(ProblemCodes.ChangeStale, Strings.ChangeStale(target, Shown(now), Shown(from))));
+                    reasons.Add(new ProposalReason(ProblemCodes.ChangeStale, Strings.ChangeStale(component.Id, parameter.Name, Shown(now), Shown(from))));
                     return null;
                 }
 
@@ -144,13 +143,13 @@ public static class ChangeProposalReader
                 {
                     reasons.Add(new ProposalReason(
                         ProblemCodes.BadValue,
-                        Strings.BadChoice(component.Id, label, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel)))));
+                        Strings.BadChoice(component.Id, parameter.Name, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel)))));
                     return null;
                 }
 
                 if (!string.Equals(now, from, StringComparison.Ordinal))
                 {
-                    reasons.Add(new ProposalReason(ProblemCodes.ChangeStale, Strings.ChangeStale(target, Shown(now), Shown(from))));
+                    reasons.Add(new ProposalReason(ProblemCodes.ChangeStale, Strings.ChangeStale(component.Id, parameter.Name, Shown(now), Shown(from))));
                     return null;
                 }
 
@@ -158,7 +157,7 @@ public static class ChangeProposalReader
             default:
                 if (!string.Equals(now, from, StringComparison.Ordinal))
                 {
-                    reasons.Add(new ProposalReason(ProblemCodes.ChangeStale, Strings.ChangeStale(target, Shown(now), Shown(from))));
+                    reasons.Add(new ProposalReason(ProblemCodes.ChangeStale, Strings.ChangeStale(component.Id, parameter.Name, Shown(now), Shown(from))));
                     return null;
                 }
 

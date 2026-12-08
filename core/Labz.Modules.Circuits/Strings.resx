@@ -54,13 +54,13 @@
     <value>Falta o valor de "{1}" no componente {0}.</value>
   </data>
   <data name="BadValue" xml:space="preserve">
-    <value>Valor inválido em {0}.{1}: {2}</value>
+    <value>Valor inválido {1} de {0}: {2}</value>
   </data>
   <data name="BadChoice" xml:space="preserve">
-    <value>O valor de {0}.{1} deve ser um destes: {2}.</value>
+    <value>O valor {1} de {0} deve ser um destes: {2}.</value>
   </data>
   <data name="UnconnectedPin" xml:space="preserve">
-    <value>O pino {0}.{1} não está ligado.</value>
+    <value>O pino {1} de {0} não está ligado.</value>
   </data>
   <data name="MissingGround" xml:space="preserve">
     <value>O circuito não tem terra. Ligue um componente Terra ao circuito.</value>
@@ -81,13 +81,13 @@
     <value>Os componentes {0} não têm ligação com o terra.</value>
   </data>
   <data name="OutOfRangeBetween" xml:space="preserve">
-    <value>{0}.{1} = {2} está fora da faixa permitida (de {3} a {4}).</value>
+    <value>{1} de {0} ({2}) está fora da faixa permitida (de {3} a {4}).</value>
   </data>
   <data name="OutOfRangePositive" xml:space="preserve">
-    <value>{0}.{1} = {2} deve ser maior que zero.</value>
+    <value>{1} de {0} ({2}) deve ser maior que zero.</value>
   </data>
   <data name="OutOfRangeNegative" xml:space="preserve">
-    <value>{0}.{1} = {2} não pode ser negativo.</value>
+    <value>{1} de {0} ({2}) não pode ser menor que zero.</value>
   </data>
   <data name="OutOfRangeDepth" xml:space="preserve">
     <value>A profundidade de descarga útil de {0} ({1}) deve ser maior que 0 e no máximo 1.</value>
@@ -197,6 +197,13 @@
   </data>
   <data name="Param_Roff" xml:space="preserve">
     <value>resistência aberta</value>
+  </data>
+  <!-- Masculine parameter labels (ParamGender_<name> = m), for "no fator de idealidade" and "o estado"; the others are feminine. -->
+  <data name="ParamGender_N" xml:space="preserve">
+    <value>m</value>
+  </data>
+  <data name="ParamGender_state" xml:space="preserve">
+    <value>m</value>
   </data>
   <data name="Choice_open" xml:space="preserve">
     <value>aberta</value>
@@ -401,7 +408,7 @@
     <value>O parâmetro {0} aparece em mais de uma alteração.</value>
   </data>
   <data name="ChangeStale" xml:space="preserve">
-    <value>O valor atual de {0} é {1}, não {2}. A proposta foi feita sobre outro estado do projeto.</value>
+    <value>O valor atual {0} é {1}, não {2}. A proposta foi feita sobre outro estado do projeto.</value>
   </data>
   <data name="HistoryChange" xml:space="preserve">
     <value>{0}: {1} → {2}</value>
