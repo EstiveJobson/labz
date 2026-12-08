@@ -48,6 +48,17 @@ public sealed class ValidatorTests
         Assert.Equal(["V1", "R1"], problem.ComponentIds);
     }
 
+    // PR15-P3-4: a blank project opened with the blocking "não tem terra" before anything was drawn.
+    [Fact]
+    public void An_empty_circuit_has_no_problems_but_one_part_still_needs_a_ground()
+    {
+        Assert.Empty(CircuitValidator.Validate(new CircuitBuilder().Build()));
+
+        var one = new CircuitBuilder().Resistor("R1", "1 kΩ").Build();
+        var problems = CircuitValidator.Validate(one);
+        Assert.Contains(problems, problem => problem.Code == ProblemCodes.MissingGround && problem.Blocking && problem.ComponentIds.SequenceEqual(["R1"]));
+    }
+
     // PR15-P2-1: a net named "0" used to count as ground on its own, so a circuit with no Terra still solved.
     [Fact]
     public void A_net_named_0_is_not_a_ground()

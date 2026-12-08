@@ -89,6 +89,22 @@ public sealed class GroundTests
         Assert.Equal("blocked", Solve(dispatcher)["status"]!.GetValue<string>());
     }
 
+    // PR15-P3-4: Novo used to open with the blocking "O circuito não tem terra" before anything was drawn.
+    [Fact]
+    public void A_new_blank_project_opens_without_a_ground_problem_until_a_part_is_added()
+    {
+        var dispatcher = new BridgeDispatcher();
+        dispatcher.Handle(Command("newProject", "{}"));
+
+        Assert.Empty(StateProblems(dispatcher));
+        Assert.NotEqual("blocked", Solve(dispatcher)["status"]!.GetValue<string>());
+
+        dispatcher.Handle(Command("addComponent", """{ "componentType": "resistor", "x": 100, "y": 100 }"""));
+
+        Assert.Contains(StateProblems(dispatcher), problem => problem.Code == ProblemCodes.MissingGround && problem.Blocking);
+        Assert.Equal("blocked", Solve(dispatcher)["status"]!.GetValue<string>());
+    }
+
     // PR16-P3-6: ngspice never runs a circuit without a ground; the simulation is blocked first.
     [Fact]
     [Trait("Category", "Spice")]

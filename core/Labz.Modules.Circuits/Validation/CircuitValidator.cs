@@ -25,7 +25,8 @@ public static class CircuitValidator
         var problems = new List<ModuleProblem>();
         CheckPins(graph, problems);
         CheckRanges(model, problems);
-        if (!graph.HasGround)
+        // PR15-P3-4: a blank drawing has nothing to ground yet, so it opens without a blocking problem.
+        if (!graph.HasGround && model.Components.Count > 0)
         {
             problems.Add(new ModuleProblem(
                 ProblemCodes.MissingGround,
