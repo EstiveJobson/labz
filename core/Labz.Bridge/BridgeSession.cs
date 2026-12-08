@@ -189,17 +189,17 @@ public sealed class BridgeSession
         var history = StateProjector.ProjectHistory(Project);
         if (SaveFailed)
         {
-            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave, history);
+            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave, history, Project.Id);
         }
 
         if (Editor.IsDirty)
         {
-            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave, history);
+            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave, history, Project.Id);
         }
 
         return FilePath is null
-            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave, history)
-            : new DocumentView(name, "saved", Strings.StatusSaved, autosave, history);
+            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave, history, Project.Id)
+            : new DocumentView(name, "saved", Strings.StatusSaved, autosave, history, Project.Id);
     }
 
     private ProjectDocument NewDocument() => new()

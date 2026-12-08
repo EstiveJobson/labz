@@ -4,8 +4,12 @@ namespace Labz.Bridge;
 // Property names are written in camelCase and null properties are left out (BridgeJson.Options).
 // Every text a person reads is pt-BR and every number is already a display string.
 
-/// <summary>History is the newest project history entries (R6), left out when there are none.</summary>
-public sealed record DocumentView(string Name, string SaveState, string Status, string Autosave, IReadOnlyList<HistoryEntryView>? History = null);
+/// <summary>
+/// History is the newest project history entries (R6), left out when there are none. Id is the project id; it
+/// changes when another project loads (PR17-P2-1).
+/// </summary>
+public sealed record DocumentView(
+    string Name, string SaveState, string Status, string Autosave, IReadOnlyList<HistoryEntryView>? History = null, string? Id = null);
 
 public sealed record UsageEntryView(string Target, string Label, string Display);
 

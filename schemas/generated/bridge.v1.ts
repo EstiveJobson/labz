@@ -511,6 +511,10 @@ export interface MessagePart {
  */
 export interface DocumentView {
   name: string;
+  /**
+   * The project id. It changes when another project is loaded, so the web can drop what belonged to the previous one (PR17-P2-1).
+   */
+  id?: string;
   saveState: 'saved' | 'unsaved' | 'failed';
   status: string;
   /**
