@@ -3,6 +3,7 @@ using Labz.Core.Project;
 using Labz.Modules.Circuits;
 using Labz.Modules.Circuits.Drawing;
 using Labz.Modules.Circuits.Editing;
+using Labz.Modules.Circuits.Model;
 
 namespace Labz.Bridge;
 
@@ -45,10 +46,14 @@ public sealed class BridgeSession
 
     public ProjectDocument Project => Editor.Project;
 
-    /// <summary>Replaces the project and its history, as after new or open.</summary>
+    /// <summary>
+    /// Replaces the project and its history, as after new or open. A net with the id "0" from an older
+    /// file gets a fresh id: ground comes only from a Terra component (PR15-P2-1).
+    /// </summary>
     public void Load(ProjectDocument project, string? filePath)
     {
         ArgumentNullException.ThrowIfNull(project);
+        GroundNets.RenameLegacyGround(project.Modules.Circuits);
         Editor = new CircuitEditor(project);
         FilePath = filePath;
         SaveFailed = false;

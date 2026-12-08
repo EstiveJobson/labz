@@ -35,7 +35,7 @@ public static class TestSchematic
 
         circuit.Components.Add(Component("V1", ComponentLibrary.DcVoltageSource, 40, Top, 90, ("voltage", "12 V")));
         var supply = new NetDocument { Id = "VCC", Connections = [Pin("V1", "+")] };
-        var ground = new NetDocument { Id = "0", Connections = [Pin("V1", "-"), Pin("GND1", "g")] };
+        var ground = new NetDocument { Id = "N_GND", Connections = [Pin("V1", "-"), Pin("GND1", "g")] };
 
         var resistors = count - 2;
         for (var index = 0; index < resistors; index++)

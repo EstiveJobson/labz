@@ -62,7 +62,7 @@ public static class AutoLayout
         var neighbours = parts.ToDictionary(component => component.Id, _ => new List<string>(), StringComparer.Ordinal);
         foreach (var net in circuit.Nets)
         {
-            if (net.Id == "0" || net.Connections.Any(pin => grounds.Contains(pin.ComponentId)))
+            if (net.Connections.Any(pin => grounds.Contains(pin.ComponentId)))
             {
                 continue;
             }

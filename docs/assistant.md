@@ -60,7 +60,7 @@ Each call has a 60 s timeout. These failures each show a pt-BR status, and desig
    - every type is known;
    - every parameter parses with the right dimension;
    - every pin exists and is used once;
-   - there is exactly one ground net, named `0`;
+   - there is exactly one ground net, named `0`, holding the ground pins (in the project, the net gets a fresh id, since ground comes only from the Terra component);
    - then the circuit validator: floating parts, source loops, unconnected pins and sane ranges.
 
    Any failure refuses the whole proposal, with pt-BR reasons.

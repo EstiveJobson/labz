@@ -1,5 +1,6 @@
 using Labz.Core.Project;
 using Labz.Modules.Circuits.Drawing;
+using Labz.Modules.Circuits.Model;
 
 namespace Labz.Modules.Circuits.Assistant;
 
@@ -38,6 +39,9 @@ public static class AssistantHistory
         ArgumentNullException.ThrowIfNull(proposal);
         var circuit = Editing.CircuitCloner.Clone(proposal.Circuit);
         AutoLayout.Place(circuit);
+
+        // The proposal names its ground net "0"; in a project, ground comes only from the Terra (PR15-P2-1).
+        GroundNets.RenameLegacyGround(circuit);
         return new ProjectDocument
         {
             Id = id,
