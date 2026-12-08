@@ -31,6 +31,21 @@ public static class ProblemCodes
     public const string SimulationWarning = "simulation_warning";
     public const string SimulationNoCutoff = "simulation_no_cutoff";
 
+    // Assistant proposals (R6, old SPEC §7.4). The mapper and validator codes above apply too.
+    public const string InvalidJson = "invalid_json";
+    public const string Schema = "schema";
+    public const string DuplicateId = "duplicate_id";
+    public const string DuplicateParameter = "duplicate_parameter";
+    public const string DuplicateNet = "duplicate_net";
+    public const string UnknownComponent = "unknown_component";
+    public const string UnknownPin = "unknown_pin";
+    public const string PinReused = "pin_reused";
+    public const string GroundNet = "ground_net";
+    public const string BadUsage = "bad_usage";
+    public const string ChangeTarget = "change_target";
+    public const string ChangeDuplicate = "change_duplicate";
+    public const string ChangeStale = "change_stale";
+
     // Power rating (CIR-7).
     public const string RatingWarning = "rating_warning";
     public const string RatingExceeded = "rating_exceeded";

@@ -47,6 +47,16 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 - [ ] `abc` as Passo is refused with a pt-BR message. A circuit ngspice cannot solve (two capacitors in series, no DC path) shows "Erro na simulação: …", and "Ver log do ngspice" shows the raw log (SIM-8).
 - [ ] With `ngspice.dll` renamed, Simular shows the pt-BR message that ngspice is missing, and Resultados still updates after an edit (SIM-2). Rename it back.
 
+## Assistente (Grok)
+
+These need Sérgio's xAI key and the internet. Nobody else handles the key.
+
+- [ ] In Configurações, paste the xAI key and click "Gravar chave". The field empties and the status reads "Chave gravada nesta conta do Windows.". The key is not in `%LOCALAPPDATA%\LABZ\logs`, `settings.json`, any `.labz.json` or the repository, and `assistant.credential` is not readable text (AI-1). `node tools/log-scan/scan-logs.mjs "$env:LOCALAPPDATA\LABZ\logs"` reports it clean.
+- [ ] AI-9: in Assistente → "Ideia → circuito", send "um painel solar de 18 V carregando uma bateria de 12 V que alimenta uma fita de LEDs com resistor". The proposal is equivalent to REF-1. Accept it, change only values to match REF-1, and it passes CIR-5 (results) and SIM-3 (Ponto de operação within 3% in A and C, 0.5% in B).
+- [ ] On REF-1, ask "Pergunta sobre o projeto" about a result (for example, why R1 heats up). The numbers in the answer show the engine result they came from; any number that does not match within 0.5% reads "não verificado".
+- [ ] Accept a change proposal: the value changes as one undo step, results update, and the history lists it with source Grok. Ask again and reject: the project and its save state stay as they were (AI-7).
+- [ ] Offline: with Wi-Fi off, and again with the key removed ("Apagar chave gravada" and no `XAI_API_KEY`), sending shows a pt-BR status, and drawing, results and Simulação keep working (AI-8).
+
 ## Performance (notebook)
 
 - [ ] PRF-1: Diagnóstico → "Medir latência" on REF-1 and on the 500-component test schematic, three runs each: 95% of round trips under 50 ms, and the interface never freezes.

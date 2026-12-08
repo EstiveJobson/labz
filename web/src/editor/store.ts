@@ -1,9 +1,13 @@
 import type {
+  AssistantProgressEvent,
+  AssistantReplyEvent,
+  AssistantStatusEvent,
   ComponentView,
   DiagnosticsItem,
   DocumentView,
   HistoryView,
   ProblemView,
+  ProposalUpdatedEvent,
   SimulationProgressEvent,
   SimulationResultEvent,
   SolveResultEvent,
@@ -17,6 +21,10 @@ import type { CoreEvent } from '../bridge/client';
 export type SolveResult = Omit<SolveResultEvent['payload'], 'part'>;
 export type SimulationResult = Omit<SimulationResultEvent['payload'], 'part'>;
 export type SimulationProgress = SimulationProgressEvent['payload'];
+export type AssistantStatus = AssistantStatusEvent['payload'];
+export type AssistantProgress = AssistantProgressEvent['payload'];
+export type AssistantReply = AssistantReplyEvent['payload'];
+export type ProposalUpdate = ProposalUpdatedEvent['payload'];
 export type Selection = { kind: 'component'; id: string } | { kind: 'wire'; id: string } | undefined;
 
 export interface Toast {
@@ -49,6 +57,14 @@ export interface EditorState {
   simulation: SimulationResult | undefined;
   /** State of the newest simulation request. */
   simulationProgress: SimulationProgress | undefined;
+  /** Whether the assistant has a key (never the key), its model and a pt-BR status line. */
+  assistantStatus: AssistantStatus | undefined;
+  /** State of the newest assistant request. */
+  assistantProgress: AssistantProgress | undefined;
+  /** Grok's newest answer, with every number already checked by the core. */
+  assistantReply: AssistantReply | undefined;
+  /** The decision on the proposal of the newest answer. */
+  proposalUpdate: ProposalUpdate | undefined;
   selection: Selection;
   toast: Toast | undefined;
 }
@@ -68,6 +84,10 @@ export const initialState: EditorState = {
   diagnostics: {},
   simulation: undefined,
   simulationProgress: undefined,
+  assistantStatus: undefined,
+  assistantProgress: undefined,
+  assistantReply: undefined,
+  proposalUpdate: undefined,
   selection: undefined,
   toast: undefined,
 };
@@ -134,6 +154,24 @@ export class EditorStore {
         }
         break;
       }
+      case 'assistantStatus':
+        this.set({ assistantStatus: event.payload });
+        break;
+      case 'assistantProgress':
+        if (newerAssistantProgress(this.state.assistantProgress, event.payload)) {
+          this.set({ assistantProgress: event.payload });
+        }
+        break;
+      case 'assistantReply':
+        if ((this.state.assistantReply?.requestId ?? 0) <= event.payload.requestId) {
+          this.set({ assistantReply: event.payload, proposalUpdate: undefined });
+        }
+        break;
+      case 'proposalUpdated':
+        if (this.state.assistantReply?.proposal?.proposalId === event.payload.proposalId) {
+          this.set({ proposalUpdate: event.payload });
+        }
+        break;
       case 'error':
         this.showToast(event.payload.message);
         break;
@@ -314,6 +352,28 @@ export function newerProgress(current: SimulationProgress | undefined, next: Sim
   }
 
   return next.state === 'cancelled' || (progressStage[current.state] < 2 && progressStage[next.state] >= progressStage[current.state]);
+}
+
+const assistantStage: Record<AssistantProgress['state'], number> = {
+  scheduled: 0,
+  running: 1,
+  done: 2,
+  cancelled: 2,
+  failed: 2,
+  unavailable: 2,
+};
+
+/** Like {@link newerProgress}, for assistant requests: older requests are dropped, and a state never goes back. */
+export function newerAssistantProgress(current: AssistantProgress | undefined, next: AssistantProgress): boolean {
+  if (!current || next.requestId > current.requestId) {
+    return true;
+  }
+
+  if (next.requestId < current.requestId) {
+    return false;
+  }
+
+  return next.state === 'cancelled' || (assistantStage[current.state] < 2 && assistantStage[next.state] >= assistantStage[current.state]);
 }
 
 /** The id-to-type-label map, or the previous one when it would be equal. */

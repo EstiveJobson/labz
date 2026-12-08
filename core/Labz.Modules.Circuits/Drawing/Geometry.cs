@@ -6,6 +6,14 @@ namespace Labz.Modules.Circuits.Drawing;
 /// <summary>A point on the schematic, in pixels at 100% zoom.</summary>
 public readonly record struct DrawPoint(double X, double Y);
 
+/// <summary>An axis-aligned box on the schematic.</summary>
+public readonly record struct DrawBox(double X, double Y, double Width, double Height)
+{
+    /// <summary>True when the two boxes share some area; boxes that only touch do not overlap.</summary>
+    public bool Overlaps(DrawBox other) =>
+        X < other.X + other.Width && other.X < X + Width && Y < other.Y + other.Height && other.Y < Y + Height;
+}
+
 /// <summary>Where one pin sits and which way a wire leaves it (a unit vector along x or y).</summary>
 public sealed record PinPlacement(string ComponentId, string Pin, DrawPoint At, DrawPoint Exit);
 
@@ -71,6 +79,31 @@ public static class Geometry
 
         return null;
     }
+
+    /// <summary>
+    /// The drawing box of a component, in absolute coordinates. These are the same boxes the web draws
+    /// symbols in (<c>baseBox</c> in <c>web/src/canvas/geometry.ts</c>): 120 × 80 around a two-pin body at
+    /// rotation 0, and 40 × 60 for ground, turned with the component about pin 1.
+    /// </summary>
+    public static DrawBox Bounds(ComponentDocument component)
+    {
+        ArgumentNullException.ThrowIfNull(component);
+        var box = component.Type == ComponentLibrary.Ground ? GroundBox : TwoPinBox;
+        var rotation = NormalizeRotation(component.Layout.Rotation);
+        var a = Rotate(new DrawPoint(box.X, box.Y), rotation);
+        var b = Rotate(new DrawPoint(box.X + box.Width, box.Y + box.Height), rotation);
+        return new DrawBox(
+            component.Layout.X + Math.Min(a.X, b.X),
+            component.Layout.Y + Math.Min(a.Y, b.Y),
+            Math.Abs(b.X - a.X),
+            Math.Abs(b.Y - a.Y));
+    }
+
+    /// <summary>The box at rotation 0 relative to pin 1, for two-pin parts.</summary>
+    public static DrawBox TwoPinBox { get; } = new(-20, -40, 120, 80);
+
+    /// <summary>The box at rotation 0 relative to the pin, for ground.</summary>
+    public static DrawBox GroundBox { get; } = new(-20, -20, 40, 60);
 
     /// <summary>Clockwise rotation in screen coordinates (y grows downwards).</summary>
     public static DrawPoint Rotate(DrawPoint point, int rotation) => rotation switch

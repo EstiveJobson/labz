@@ -128,6 +128,60 @@ internal static class Strings
 
     public static string InboundEvent(string type) => Format(nameof(InboundEvent), type);
 
+    public static string AssistantModelDefault => Get(nameof(AssistantModelDefault));
+
+    public static string AssistantModelComplex => Get(nameof(AssistantModelComplex));
+
+    public static string AssistantReadyStored => Get(nameof(AssistantReadyStored));
+
+    public static string AssistantReadyEnvironment => Get(nameof(AssistantReadyEnvironment));
+
+    public static string AssistantNoKey => Get(nameof(AssistantNoKey));
+
+    public static string AssistantOff => Get(nameof(AssistantOff));
+
+    public static string AssistantOffline => Get(nameof(AssistantOffline));
+
+    public static string AssistantUnauthorized => Get(nameof(AssistantUnauthorized));
+
+    public static string AssistantNoCredits => Get(nameof(AssistantNoCredits));
+
+    public static string AssistantRateLimited => Get(nameof(AssistantRateLimited));
+
+    public static string AssistantTimeout => Get(nameof(AssistantTimeout));
+
+    public static string AssistantServiceError => Get(nameof(AssistantServiceError));
+
+    public static string AssistantBadResponse => Get(nameof(AssistantBadResponse));
+
+    public static string AssistantFailed => Get(nameof(AssistantFailed));
+
+    public static string AssistantCancelled => Get(nameof(AssistantCancelled));
+
+    public static string AssistantNothingToCancel => Get(nameof(AssistantNothingToCancel));
+
+    public static string AssistantRefused => Get(nameof(AssistantRefused));
+
+    public static string AssistantNoChanges => Get(nameof(AssistantNoChanges));
+
+    public static string AssistantKeyNotSaved => Get(nameof(AssistantKeyNotSaved));
+
+    public static string AssistantKeyNotCleared => Get(nameof(AssistantKeyNotCleared));
+
+    public static string AssistantModelNotSaved => Get(nameof(AssistantModelNotSaved));
+
+    public static string ProposalUnknown => Get(nameof(ProposalUnknown));
+
+    public static string AssistantUnknownModel(string model) => Format(nameof(AssistantUnknownModel), model);
+
+    public static string ProposalStale(string reason) => Format(nameof(ProposalStale), reason);
+
+    public static string ProposalCircuitItem(string id, string type) => Format(nameof(ProposalCircuitItem), id, type);
+
+    public static string ProposalChangeItem(string id, string parameter) => Format(nameof(ProposalChangeItem), id, parameter);
+
+    public static string IdeaProjectName(string idea) => Format(nameof(IdeaProjectName), idea);
+
     private static string Get(string name) =>
         Resources.GetString(name, CultureInfo.InvariantCulture)
         ?? throw new InvalidOperationException($"Missing string resource '{name}'.");

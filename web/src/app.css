@@ -1650,3 +1650,247 @@ input:focus-visible,
   white-space: pre;
   color: var(--lz-color-text-2);
 }
+
+/* Assistente (Grok) side panel. It takes the place of the properties panel while open. */
+.assistant {
+  flex-basis: 360px;
+  gap: var(--lz-space-4);
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.assistant .segmented .segment {
+  flex: 1;
+}
+
+.assistant-text,
+.select {
+  padding: 8px 12px;
+  border-radius: var(--lz-radius-md);
+  background: var(--lz-color-field);
+  border: 1px solid var(--lz-color-hairline-strong);
+  color: var(--lz-color-text-1);
+  outline: none;
+  font: inherit;
+}
+
+.assistant-text {
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.45;
+}
+
+.select {
+  height: 36px;
+  padding: 0 8px;
+}
+
+.assistant-text:focus,
+.select:focus {
+  border-color: var(--lz-color-accent);
+  box-shadow: var(--lz-focus-glow);
+}
+
+.assistant-status {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.assistant-off {
+  padding: 8px 10px;
+  border-radius: var(--lz-radius-md);
+  border: 1px solid var(--lz-color-warn-border);
+  background: var(--lz-color-warn-soft);
+  color: var(--lz-color-text-1);
+}
+
+.assistant-off .icon {
+  flex: none;
+  margin-top: 3px;
+  stroke: var(--lz-color-warn);
+}
+
+.assistant-answer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--lz-color-text-1);
+  white-space: pre-wrap;
+}
+
+.verified {
+  font-size: 12.5px;
+  border-bottom: 1px dotted var(--lz-color-ok-border);
+}
+
+/* "não verificado": the icon and the words carry the meaning, the colour only backs them up (AI-6). */
+.unverified {
+  padding: 0 2px;
+  border-radius: var(--lz-radius-xs);
+  background: var(--lz-color-warn-soft);
+  color: var(--lz-color-text-1);
+  border-bottom: 1px solid var(--lz-color-warn);
+}
+
+.unverified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: var(--lz-radius-xs);
+  border: 1px solid var(--lz-color-warn-border);
+  font-family: var(--lz-font-mono);
+  font-size: 10px;
+  color: var(--lz-color-warn);
+  white-space: nowrap;
+}
+
+.unverified-badge .icon {
+  stroke: var(--lz-color-warn);
+}
+
+.assistant-list,
+.assistant-history,
+.proposal-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--lz-color-text-2);
+}
+
+.assistant-list li::before {
+  content: '– ';
+  color: var(--lz-color-text-3);
+}
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lz-space-3);
+  padding: var(--lz-space-3);
+  border-radius: var(--lz-radius-md);
+  border: 1px solid var(--lz-color-hairline-strong);
+  background: var(--lz-color-surface-2);
+}
+
+.proposal-note {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--lz-color-warn);
+}
+
+.proposal-note .icon {
+  stroke: var(--lz-color-warn);
+}
+
+.proposal-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--lz-color-text-1);
+}
+
+.proposal-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--lz-color-hairline-subtle);
+}
+
+.proposal-label {
+  color: var(--lz-color-text-1);
+}
+
+.proposal-from {
+  color: var(--lz-color-text-3);
+  text-decoration: line-through;
+}
+
+.proposal-to {
+  color: var(--lz-color-text-1);
+}
+
+.proposal-detail {
+  grid-column: 1 / -1;
+  color: var(--lz-color-text-3);
+}
+
+.assistant-history li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+}
+
+.history-source {
+  padding: 0 6px;
+  border-radius: var(--lz-radius-xs);
+  border: 1px solid var(--lz-color-hairline-strong);
+  font-family: var(--lz-font-mono);
+  font-size: 10.5px;
+}
+
+.history-grok {
+  border-color: var(--lz-color-accent-border);
+  color: var(--lz-color-accent);
+}
+
+.history-at {
+  font-size: 11px;
+  color: var(--lz-color-text-3);
+}
+
+.history-change {
+  grid-column: 1 / -1;
+}
+
+/* Configurações dialog. */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: var(--lz-color-overlay);
+}
+
+.dialog {
+  width: min(460px, calc(100% - 48px));
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--lz-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lz-space-5);
+  border-radius: var(--lz-radius-md);
+  border: 1px solid var(--lz-color-hairline-strong);
+  background: var(--lz-color-surface-1);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}

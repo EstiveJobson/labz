@@ -148,10 +148,17 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "labz.assistant": {
+        "type": "Project",
+        "dependencies": {
+          "Labz.Core": "[0.1.0, )"
+        }
+      },
       "labz.bridge": {
         "type": "Project",
         "dependencies": {
           "JsonSchema.Net": "[9.7.1, )",
+          "Labz.Assistant": "[0.1.0, )",
           "Labz.Core": "[0.1.0, )",
           "Labz.Modules.Circuits": "[0.1.0, )"
         }

@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Labz.Core\Labz.Core.csproj" />
+    <ProjectReference Include="..\Labz.Assistant\Labz.Assistant.csproj" />
     <ProjectReference Include="..\Labz.Modules.Circuits\Labz.Modules.Circuits.csproj" />
     <PackageReference Include="JsonSchema.Net" />
   </ItemGroup>

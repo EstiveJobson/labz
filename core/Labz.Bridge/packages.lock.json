@@ -30,6 +30,12 @@
           "Json.More.Net": "3.1.0"
         }
       },
+      "labz.assistant": {
+        "type": "Project",
+        "dependencies": {
+          "Labz.Core": "[0.1.0, )"
+        }
+      },
       "labz.core": {
         "type": "Project",
         "dependencies": {

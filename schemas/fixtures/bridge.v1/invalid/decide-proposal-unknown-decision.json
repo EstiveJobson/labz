@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "decideProposal",
+  "payload": {
+    "proposalId": 4,
+    "decision": "partial"
+  },
+  "id": "web-decide-proposal-unknown-decision"
+}

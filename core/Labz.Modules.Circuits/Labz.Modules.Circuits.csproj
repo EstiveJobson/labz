@@ -13,4 +13,13 @@
     <InternalsVisibleTo Include="Labz.Modules.Circuits.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\schemas\circuit-proposal.v0.json">
+      <LogicalName>Labz.Modules.Circuits.circuit-proposal.v0.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\schemas\change-proposal.v0.json">
+      <LogicalName>Labz.Modules.Circuits.change-proposal.v0.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "assistantProgress",
+  "id": "core-a1",
+  "payload": {
+    "requestId": 3,
+    "mode": "question",
+    "state": "failed",
+    "message": "Assistente indisponível: sem conexão com a internet. Desenho, cálculo e simulação continuam funcionando."
+  }
+}

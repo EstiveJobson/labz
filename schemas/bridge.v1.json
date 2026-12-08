@@ -74,6 +74,21 @@
       "$ref": "#/$defs/cancelSimulation"
     },
     {
+      "$ref": "#/$defs/requestAssistantStatus"
+    },
+    {
+      "$ref": "#/$defs/setAssistantSettings"
+    },
+    {
+      "$ref": "#/$defs/askAssistant"
+    },
+    {
+      "$ref": "#/$defs/cancelAssistant"
+    },
+    {
+      "$ref": "#/$defs/decideProposal"
+    },
+    {
       "$ref": "#/$defs/pong"
     },
     {
@@ -99,6 +114,18 @@
     },
     {
       "$ref": "#/$defs/simulationResult"
+    },
+    {
+      "$ref": "#/$defs/assistantStatus"
+    },
+    {
+      "$ref": "#/$defs/assistantProgress"
+    },
+    {
+      "$ref": "#/$defs/assistantReply"
+    },
+    {
+      "$ref": "#/$defs/proposalUpdated"
     }
   ],
   "$defs": {
@@ -237,6 +264,14 @@
           "minLength": 1,
           "maxLength": 40,
           "description": "The autosave interval as shown, such as \"2 min\"."
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "The newest project history entries, newest first (R6). Sent with the document.",
+          "items": {
+            "$ref": "#/$defs/historyEntryView"
+          }
         }
       }
     },
@@ -905,6 +940,173 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64
+        }
+      }
+    },
+    "assistantMode": {
+      "description": "idea: turn an idea into a circuit proposal. question: explain the open project and maybe propose value changes.",
+      "enum": [
+        "idea",
+        "question"
+      ]
+    },
+    "assistantRequestId": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "proposalId": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "assistantModel": {
+      "title": "AssistantModel",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "assistantSegment": {
+      "title": "AssistantSegment",
+      "description": "A piece of reply text. verified is absent for plain text, true for a number that matches an engine result within 0.5% (resultId names it) and false for one that matches none, shown as \"não verificado\".",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "resultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "proposalItem": {
+      "title": "ProposalItem",
+      "description": "One row of a proposal card, as pt-BR display text: a part of a circuit proposal, or a value change with from and to.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "from": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    },
+    "proposalView": {
+      "title": "ProposalView",
+      "description": "A proposal waiting for the user. Its values are not verified until accepted and recalculated by the engine (D5).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposalId",
+        "kind",
+        "summary",
+        "assumptions",
+        "items"
+      ],
+      "properties": {
+        "proposalId": {
+          "$ref": "#/$defs/proposalId"
+        },
+        "kind": {
+          "enum": [
+            "circuit",
+            "change"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "assumptions": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 300,
+          "items": {
+            "$ref": "#/$defs/proposalItem"
+          }
+        }
+      }
+    },
+    "historyEntryView": {
+      "title": "HistoryEntryView",
+      "description": "One entry of the project history, newest first. source grok marks a change the user accepted from the assistant.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "source",
+        "change"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "source": {
+          "enum": [
+            "user",
+            "grok"
+          ]
+        },
+        "change": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
         }
       }
     },
@@ -1835,6 +2037,207 @@
         }
       }
     },
+    "requestAssistantStatus": {
+      "title": "RequestAssistantStatusCommand",
+      "description": "Command. Asks for the assistant status: whether a key is set (never the key), the model and the models offered. Reply: assistantStatus.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "requestAssistantStatus"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "setAssistantSettings": {
+      "title": "SetAssistantSettingsCommand",
+      "description": "Command. Saves the xAI key (protected by Windows DPAPI in the core, never sent back), removes it, or picks the model. Reply: assistantStatus.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "setAssistantSettings"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "description": "The key as typed in Configurações. The core stores it protected and never returns it."
+            },
+            "clearKey": {
+              "const": true
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "minProperties": 1
+        }
+      }
+    },
+    "askAssistant": {
+      "title": "AskAssistantCommand",
+      "description": "Command. Sends an idea or a question to Grok in the background. Reply: assistantProgress (scheduled, or unavailable with a pt-BR status). Later: assistantProgress and assistantReply.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "askAssistant"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "text"
+          ],
+          "properties": {
+            "mode": {
+              "$ref": "#/$defs/assistantMode"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        }
+      }
+    },
+    "cancelAssistant": {
+      "title": "CancelAssistantCommand",
+      "description": "Command. Stops the assistant request in progress. The project is not changed. Reply: assistantProgress (cancelled).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "cancelAssistant"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "decideProposal": {
+      "title": "DecideProposalCommand",
+      "description": "Command. Accepts or rejects a proposal, all or nothing. Accepting a change applies it as one undo step with history source grok, then the engine recalculates (reply statePatch); accepting a circuit opens it as a new project (reply stateChanged). Rejecting changes nothing. Also: proposalUpdated.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "decideProposal"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "proposalId",
+            "decision"
+          ],
+          "properties": {
+            "proposalId": {
+              "$ref": "#/$defs/proposalId"
+            },
+            "decision": {
+              "enum": [
+                "accept",
+                "reject"
+              ]
+            }
+          }
+        }
+      }
+    },
     "pong": {
       "title": "PongEvent",
       "description": "Event. Reply to ping with the core and contract versions.",
@@ -2448,6 +2851,254 @@
                 "type": "string",
                 "maxLength": 2000
               }
+            }
+          }
+        }
+      }
+    },
+    "assistantStatus": {
+      "title": "AssistantStatusEvent",
+      "description": "Event. Whether the assistant can be used, where its key comes from (never the key itself, BRG-6), the model and the models offered, and a pt-BR status line.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "assistantStatus"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "keySource",
+            "model",
+            "models",
+            "message"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "keySource": {
+              "enum": [
+                "none",
+                "stored",
+                "environment"
+              ]
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "models": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "items": {
+                "$ref": "#/$defs/assistantModel"
+              }
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    },
+    "assistantProgress": {
+      "title": "AssistantProgressEvent",
+      "description": "Event. State of an assistant request, with a pt-BR message for unavailable, failed and cancelled. Design, calculation and simulation never wait for it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "assistantProgress"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestId",
+            "mode",
+            "state"
+          ],
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/assistantRequestId"
+            },
+            "mode": {
+              "$ref": "#/$defs/assistantMode"
+            },
+            "state": {
+              "enum": [
+                "scheduled",
+                "running",
+                "done",
+                "cancelled",
+                "failed",
+                "unavailable"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    },
+    "assistantReply": {
+      "title": "AssistantReplyEvent",
+      "description": "Event. Grok's answer: the text in segments with every number checked against the engine, and a proposal to accept or reject, or the pt-BR reasons a proposal was refused after the one automatic retry.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "assistantReply"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestId",
+            "mode",
+            "segments"
+          ],
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/assistantRequestId"
+            },
+            "mode": {
+              "$ref": "#/$defs/assistantMode"
+            },
+            "segments": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "$ref": "#/$defs/assistantSegment"
+              }
+            },
+            "proposal": {
+              "$ref": "#/$defs/proposalView"
+            },
+            "rejection": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reasons"
+              ],
+              "properties": {
+                "reasons": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 50,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "proposalUpdated": {
+      "title": "ProposalUpdatedEvent",
+      "description": "Event. A proposal was accepted, rejected, or can no longer apply (stale) because the project changed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "proposalUpdated"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "proposalId",
+            "status"
+          ],
+          "properties": {
+            "proposalId": {
+              "$ref": "#/$defs/proposalId"
+            },
+            "status": {
+              "enum": [
+                "accepted",
+                "rejected",
+                "stale"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
             }
           }
         }

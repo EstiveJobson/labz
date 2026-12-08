@@ -319,6 +319,47 @@ public sealed class CircuitEditor
     /// </summary>
     public EditScope SetParam(string componentId, string name, string text)
     {
+        var (component, next) = CheckParam(componentId, name, text);
+        var current = component.Params.GetValueOrDefault(name);
+        if (current == next)
+        {
+            return new EditScope([componentId], [], [], Usage: false, Full: false);
+        }
+
+        Record();
+        Store(component, name, next);
+        return Changed([componentId], [], [], usage: false);
+    }
+
+    /// <summary>
+    /// Sets several parameters as one undo step, all or nothing: every value is checked as
+    /// <see cref="SetParam"/> checks it before any is stored. Used when the user accepts an assistant
+    /// proposal (AI-7). Values equal to the stored ones are kept; if none differs nothing is recorded.
+    /// </summary>
+    public EditScope ApplyParams(IReadOnlyList<(string ComponentId, string Name, string Text)> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var checkedValues = values
+            .Select(value => (value.ComponentId, value.Name, Checked: CheckParam(value.ComponentId, value.Name, value.Text)))
+            .ToList();
+        var ids = checkedValues.Select(value => value.ComponentId).Distinct(StringComparer.Ordinal).ToList();
+        if (checkedValues.All(value => value.Checked.Component.Params.GetValueOrDefault(value.Name) == value.Checked.Next))
+        {
+            return new EditScope(ids, [], [], Usage: false, Full: false);
+        }
+
+        Record();
+        // Record() stores a clone; the live components found by the check are the ones to change.
+        foreach (var (_, name, (component, next)) in checkedValues)
+        {
+            Store(component, name, next);
+        }
+
+        return Changed(ids, [], [], usage: false);
+    }
+
+    private (ComponentDocument Component, string? Next) CheckParam(string componentId, string name, string text)
+    {
         var component = Find(componentId);
         if (!ComponentLibrary.TryGet(component.Type, out var definition))
         {
@@ -351,14 +392,11 @@ public sealed class CircuitEditor
             throw new EditException(Strings.BadChoice(componentId, label, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel))));
         }
 
-        var current = component.Params.GetValueOrDefault(name);
-        var next = value.Length == 0 ? null : value;
-        if (current == next)
-        {
-            return new EditScope([componentId], [], [], Usage: false, Full: false);
-        }
+        return (component, value.Length == 0 ? null : value);
+    }
 
-        Record();
+    private static void Store(ComponentDocument component, string name, string? next)
+    {
         if (next is null)
         {
             component.Params.Remove(name);
@@ -367,8 +405,6 @@ public sealed class CircuitEditor
         {
             component.Params[name] = next;
         }
-
-        return Changed([componentId], [], [], usage: false);
     }
 
     /// <summary>
@@ -448,7 +484,8 @@ public sealed class CircuitEditor
         }
     }
 
-    private static double ParseHours(string value)
+    /// <summary>Reads hours per day, with or without "h", from 0 to 24. Throws <see cref="EditException"/>.</summary>
+    internal static double ParseHours(string value)
     {
         Quantity quantity;
         try

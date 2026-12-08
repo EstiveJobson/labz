@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "proposalUpdated",
+  "id": "core-61",
+  "replyTo": "web-54",
+  "payload": {
+    "proposalId": 4,
+    "status": "accepted"
+  }
+}

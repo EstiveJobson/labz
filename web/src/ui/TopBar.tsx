@@ -12,12 +12,18 @@ export function TopBar({
   onOpened,
   simulationOpen,
   onToggleSimulation,
+  assistantOpen,
+  onToggleAssistant,
+  onOpenSettings,
 }: {
   coreVersion: string;
   diagnostics: MenuItem[];
   onOpened: () => void;
   simulationOpen: boolean;
   onToggleSimulation: () => void;
+  assistantOpen: boolean;
+  onToggleAssistant: () => void;
+  onOpenSettings: () => void;
 }) {
   const { actions } = useEditorContext();
   const document = useEditor((state) => state.document);
@@ -99,6 +105,18 @@ export function TopBar({
         onClick={onToggleSimulation}
       >
         {ptBR.simulation}
+      </button>
+      <button
+        type="button"
+        className={assistantOpen ? 'button sim-toggle sim-toggle-on' : 'button sim-toggle'}
+        aria-pressed={assistantOpen}
+        title={ptBR.assistantToggle}
+        onClick={onToggleAssistant}
+      >
+        {ptBR.assistant}
+      </button>
+      <button type="button" className="button button-quiet" onClick={onOpenSettings}>
+        {ptBR.settings}
       </button>
       <Menu label={ptBR.projectMenu} items={projectItems} />
       <Menu

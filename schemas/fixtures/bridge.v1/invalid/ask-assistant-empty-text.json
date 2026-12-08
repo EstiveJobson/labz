@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "askAssistant",
+  "payload": {
+    "mode": "idea",
+    "text": ""
+  },
+  "id": "web-ask-assistant-empty-text"
+}

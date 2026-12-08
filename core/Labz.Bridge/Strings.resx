@@ -220,4 +220,85 @@
   <data name="SimNothingToCancel" xml:space="preserve">
     <value>Nenhuma simulação em andamento para cancelar.</value>
   </data>
+  <data name="AssistantModelDefault" xml:space="preserve">
+    <value>Grok 4.3 (padrão)</value>
+  </data>
+  <data name="AssistantModelComplex" xml:space="preserve">
+    <value>Grok 4.7 (casos complexos)</value>
+  </data>
+  <data name="AssistantReadyStored" xml:space="preserve">
+    <value>Assistente pronto. Chave salva nesta conta do Windows.</value>
+  </data>
+  <data name="AssistantReadyEnvironment" xml:space="preserve">
+    <value>Assistente pronto. Chave lida da variável de ambiente XAI_API_KEY.</value>
+  </data>
+  <data name="AssistantNoKey" xml:space="preserve">
+    <value>Assistente sem chave: grave a chave xAI em Configurações ou defina a variável XAI_API_KEY. Desenho, cálculo e simulação continuam funcionando.</value>
+  </data>
+  <data name="AssistantOff" xml:space="preserve">
+    <value>O assistente não está disponível nesta janela. Desenho, cálculo e simulação continuam funcionando.</value>
+  </data>
+  <data name="AssistantOffline" xml:space="preserve">
+    <value>Assistente indisponível: sem conexão com a internet. Desenho, cálculo e simulação continuam funcionando.</value>
+  </data>
+  <data name="AssistantUnauthorized" xml:space="preserve">
+    <value>Assistente indisponível: a chave xAI é inválida ou não tem permissão. Confira a chave em Configurações.</value>
+  </data>
+  <data name="AssistantNoCredits" xml:space="preserve">
+    <value>Assistente indisponível: a conta xAI está sem créditos. Desenho, cálculo e simulação continuam funcionando.</value>
+  </data>
+  <data name="AssistantRateLimited" xml:space="preserve">
+    <value>Assistente indisponível: a xAI recusou por excesso de pedidos. Tente de novo em alguns instantes.</value>
+  </data>
+  <data name="AssistantTimeout" xml:space="preserve">
+    <value>Assistente indisponível: a xAI não respondeu a tempo. Tente de novo.</value>
+  </data>
+  <data name="AssistantServiceError" xml:space="preserve">
+    <value>Assistente indisponível: o serviço da xAI falhou. Tente de novo mais tarde.</value>
+  </data>
+  <data name="AssistantBadResponse" xml:space="preserve">
+    <value>Assistente indisponível: a resposta da xAI veio num formato inesperado. Tente de novo.</value>
+  </data>
+  <data name="AssistantFailed" xml:space="preserve">
+    <value>O assistente falhou inesperadamente. Nada foi alterado.</value>
+  </data>
+  <data name="AssistantCancelled" xml:space="preserve">
+    <value>Pedido ao assistente cancelado. Nada foi alterado.</value>
+  </data>
+  <data name="AssistantNothingToCancel" xml:space="preserve">
+    <value>Não há pedido ao assistente em andamento.</value>
+  </data>
+  <data name="AssistantRefused" xml:space="preserve">
+    <value>O Grok não chegou a uma proposta válida, mesmo depois de uma nova tentativa. Nada foi alterado. Motivos:</value>
+  </data>
+  <data name="AssistantNoChanges" xml:space="preserve">
+    <value>Nenhuma alteração proposta.</value>
+  </data>
+  <data name="AssistantUnknownModel" xml:space="preserve">
+    <value>Modelo desconhecido: {0}.</value>
+  </data>
+  <data name="AssistantKeyNotSaved" xml:space="preserve">
+    <value>Não foi possível gravar a chave nesta conta do Windows. Nada foi alterado.</value>
+  </data>
+  <data name="AssistantKeyNotCleared" xml:space="preserve">
+    <value>Não foi possível apagar a chave gravada.</value>
+  </data>
+  <data name="AssistantModelNotSaved" xml:space="preserve">
+    <value>Não foi possível gravar o modelo escolhido.</value>
+  </data>
+  <data name="ProposalUnknown" xml:space="preserve">
+    <value>Esta proposta não está mais disponível. Peça de novo ao assistente.</value>
+  </data>
+  <data name="ProposalStale" xml:space="preserve">
+    <value>A proposta não vale mais porque o projeto mudou: {0}</value>
+  </data>
+  <data name="ProposalCircuitItem" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="ProposalChangeItem" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="IdeaProjectName" xml:space="preserve">
+    <value>Ideia: {0}</value>
+  </data>
 </root>

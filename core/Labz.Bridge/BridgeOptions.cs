@@ -43,6 +43,9 @@ public sealed class BridgeOptions
     /// <summary>Where ngspice.dll is. Null uses the copy next to the app (native/ngspice/x64).</summary>
     public string? NgspicePath { get; init; }
 
+    /// <summary>What the Grok assistant needs (R6). Null turns the assistant off; everything else still works.</summary>
+    public AssistantOptions? Assistant { get; init; }
+
     // Tests stand in for a slow solve and for an unexpected exception.
     internal Func<CircuitModel, CancellationToken, ModuleCalculation>? Calculate { get; init; }
 

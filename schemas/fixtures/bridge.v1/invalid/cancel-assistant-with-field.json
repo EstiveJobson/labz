@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "cancelAssistant",
+  "payload": {
+    "requestId": 3
+  },
+  "id": "web-cancel-assistant-with-field"
+}

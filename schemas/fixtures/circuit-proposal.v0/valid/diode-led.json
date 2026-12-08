@@ -1,0 +1,106 @@
+{
+  "summary": "Bateria de 9 V com diodo de proteção, resistor de 330 Ω e um LED vermelho.",
+  "components": [
+    {
+      "id": "BAT1",
+      "type": "battery",
+      "params": [
+        {
+          "name": "nominalVoltage",
+          "value": "9 V"
+        },
+        {
+          "name": "internalResistance",
+          "value": "1 Ω"
+        },
+        {
+          "name": "capacity",
+          "value": "0,5 Ah"
+        },
+        {
+          "name": "usableDepthOfDischarge",
+          "value": "0,8"
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "type": "diode",
+      "params": []
+    },
+    {
+      "id": "R1",
+      "type": "resistor",
+      "params": [
+        {
+          "name": "resistance",
+          "value": "330 Ω"
+        },
+        {
+          "name": "powerRating",
+          "value": "0,25 W"
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "type": "led",
+      "params": [
+        {
+          "name": "forwardVoltage",
+          "value": "2 V"
+        },
+        {
+          "name": "forwardCurrent",
+          "value": "20 mA"
+        },
+        {
+          "name": "color",
+          "value": "vermelho"
+        }
+      ]
+    },
+    {
+      "id": "GND1",
+      "type": "ground",
+      "params": []
+    }
+  ],
+  "connections": [
+    {
+      "net": "VBAT",
+      "pins": [
+        "BAT1.+",
+        "D1.A"
+      ]
+    },
+    {
+      "net": "VD",
+      "pins": [
+        "D1.K",
+        "R1.1"
+      ]
+    },
+    {
+      "net": "VL",
+      "pins": [
+        "R1.2",
+        "L1.A"
+      ]
+    },
+    {
+      "net": "0",
+      "pins": [
+        "L1.K",
+        "BAT1.-",
+        "GND1.g"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "target": "LOAD",
+      "hoursPerDay": "4 h"
+    }
+  ]
+}

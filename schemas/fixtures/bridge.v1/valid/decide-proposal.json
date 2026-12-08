@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "decideProposal",
+  "id": "web-54",
+  "payload": {
+    "proposalId": 4,
+    "decision": "accept"
+  }
+}

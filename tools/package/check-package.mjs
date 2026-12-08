@@ -11,6 +11,7 @@ export const requiredFiles = [
   'Labz.Host.runtimeconfig.json',
   'Labz.Core.dll',
   'Labz.Bridge.dll',
+  'Labz.Assistant.dll',
   'Labz.Modules.Circuits.dll',
   'Labz.Spice.dll',
   'Microsoft.Web.WebView2.Core.dll',

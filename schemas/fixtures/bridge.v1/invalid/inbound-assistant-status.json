@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "type": "assistantStatus",
+  "id": "web-inbound-assistant-status",
+  "payload": {
+    "available": true,
+    "keySource": "stored",
+    "model": "grok-4.3",
+    "models": [
+      {
+        "id": "grok-4.3",
+        "label": "Grok 4.3 (padrão)"
+      },
+      {
+        "id": "grok-4.7",
+        "label": "Grok 4.7 (casos complexos)"
+      }
+    ],
+    "message": "Assistente pronto. Chave salva nesta conta do Windows."
+  }
+}

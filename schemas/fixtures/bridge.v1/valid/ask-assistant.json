@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "askAssistant",
+  "id": "web-52",
+  "payload": {
+    "mode": "question",
+    "text": "Por que o resistor esquenta?"
+  }
+}

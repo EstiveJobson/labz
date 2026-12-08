@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://labz.example/schemas/change-proposal.v0.json",
+  "title": "change-proposal.v0",
+  "description": "Grok output for a question about the project (old SPEC 7.2 and 7.3): an explanation that quotes engine results by resultId, and zero or more proposed value changes. Changes are applied only when the user accepts them, all or nothing, and the engine then recalculates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["explanation", "changes"],
+  "properties": {
+    "explanation": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "changes": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/change" }
+    }
+  },
+  "$defs": {
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "from", "to", "reason"],
+      "properties": {
+        "target": { "type": "string", "minLength": 3, "maxLength": 105 },
+        "from": { "type": "string", "maxLength": 40 },
+        "to": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 600 }
+      }
+    }
+  }
+}

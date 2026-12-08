@@ -1,4 +1,4 @@
-import type { ComponentType, RequestSimulationCommand, SimulationAnalysis } from '../../../schemas/generated/bridge.v1';
+import type { AssistantMode, ComponentType, RequestSimulationCommand, SetAssistantSettingsCommand, SimulationAnalysis } from '../../../schemas/generated/bridge.v1';
 import { BridgeError, type BridgeClient, type CommandType, type CoreEvent, type PayloadOf } from '../bridge/client';
 import { ptBR } from '../i18n/pt-BR';
 import type { EditorStore } from './store';
@@ -61,6 +61,12 @@ export class EditorActions {
   /** Settings are the texts typed; the core parses them and refuses bad ones. */
   simulate = (analysis: SimulationAnalysis, settings: RequestSimulationCommand['payload']['settings']) => this.send('requestSimulation', { analysis, settings });
   cancelSimulation = () => this.send('cancelSimulation', {});
+  requestAssistantStatus = () => this.send('requestAssistantStatus', {});
+  /** The key goes to the core once and is never sent back (BRG-6). */
+  setAssistantSettings = (settings: SetAssistantSettingsCommand['payload']) => this.send('setAssistantSettings', settings);
+  askAssistant = (mode: AssistantMode, text: string) => this.send('askAssistant', { mode, text });
+  cancelAssistant = () => this.send('cancelAssistant', {});
+  decideProposal = (proposalId: number, decision: 'accept' | 'reject') => this.send('decideProposal', { proposalId, decision });
 
   /** Deletes what is selected on the schematic. */
   deleteSelection(): void {

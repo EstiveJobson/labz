@@ -1,10 +1,12 @@
 import { useReactFlow } from '@xyflow/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AssistantPanel } from '../assistant/AssistantPanel';
 import { fitOptions, Schematic } from '../canvas/Schematic';
 import { FrameRecorder, measureLatency } from '../diagnostics/meters';
 import { useEditor, useEditorContext } from '../editor/context';
 import { SimulationPanel } from '../simulation/SimulationPanel';
 import { ptBR } from '../i18n/pt-BR';
+import { SettingsDialog } from '../settings/SettingsDialog';
 import { SimulatedFailure } from './ErrorBoundary';
 import { shortcutFor } from './shortcuts';
 import { WarningIcon } from './icons';
@@ -27,6 +29,14 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
   const [latency, setLatency] = useState<'off' | 'measuring' | 'done'>('off');
   const [failing, setFailing] = useState(false);
   const [simulationOpen, setSimulationOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+
+  // Whether the assistant has a key and which model it uses; the key itself never comes to the web.
+  useEffect(() => {
+    void actions.requestAssistantStatus();
+  }, [actions]);
 
   // The schematic fits once the nodes of the newly opened drawing are in (the first state, too).
   const [fitRequest, setFitRequest] = useState(1);
@@ -141,6 +151,9 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
         onOpened={fit}
         simulationOpen={simulationOpen}
         onToggleSimulation={() => setSimulationOpen((value) => !value)}
+        assistantOpen={assistantOpen}
+        onToggleAssistant={() => setAssistantOpen((value) => !value)}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
       <div className="workspace">
         <Palette center={center} onWireHint={() => store.showToast(ptBR.wireHint)} />
@@ -164,8 +177,9 @@ export function Editor({ coreVersion }: { coreVersion: string }) {
           </div>
           {simulationOpen ? <SimulationPanel /> : <ResultsPanel />}
         </main>
-        <PropertiesPanel />
+        {assistantOpen ? <AssistantPanel onOpenSettings={() => setSettingsOpen(true)} onOpened={fit} /> : <PropertiesPanel />}
       </div>
+      {settingsOpen && <SettingsDialog onClose={closeSettings} />}
     </div>
   );
 }
