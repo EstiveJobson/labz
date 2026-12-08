@@ -19,7 +19,7 @@ LABZ runs ngspice 47 inside the C# core, through P/Invoke on the shared library.
 
 `ngspice.dll` comes from the official `ngspice-47_dll_64.7z` release. It imports `sndfile.dll` and `samplerate.dll`, which only ship in the full `ngspice-47_64.7z` archive, and `libomp140.x86_64.dll` (OpenMP). All four are committed under `native/ngspice/x64` and copied next to the app; the package check requires them (`tools/package/check-package.mjs`).
 
-ngspice is under the Modified BSD licence (BSD-3) with exceptions listed in its `COPYING`: parts under LGPL-2.1+ (KLU, numparam), MPL (OSDI) and a GPLv2 table code model that LABZ does not ship. libsndfile is LGPL-2.1 and libsamplerate is BSD-2. The three licence texts and the README ship in `licenses/ngspice/` of the package. The LGPL libraries are separate DLLs that can be replaced.
+ngspice is under the Modified BSD licence (BSD-3) with exceptions listed in its `COPYING`: parts under LGPL-2.1+ (KLU, numparam), MPL (OSDI) and a GPLv2 table code model that LABZ does not ship. libsndfile is LGPL-2.1, libsamplerate is BSD-2 and libomp140 (the LLVM OpenMP runtime) is Apache-2.0 with LLVM Exceptions. The four licence texts and the README ship in `licenses/ngspice/` of the package. The LGPL libraries are separate DLLs that can be replaced; the source code links and a written offer are in `native/ngspice/README.md` (PR16-P3-1).
 
 ## How a run works
 

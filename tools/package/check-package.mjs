@@ -20,7 +20,7 @@ export const requiredFiles = [
   'wwwroot/index.html',
   'licenses/fonts/jetbrains-mono/OFL.txt',
   'licenses/fonts/doto/OFL.txt',
-  // ngspice and the libraries it loads (R5), with their licence texts (BSD-3 with exceptions, LGPL-2.1, BSD-2).
+  // ngspice and the libraries it loads (R5), with their licence texts (BSD-3 with exceptions, LGPL-2.1, BSD-2, Apache-2.0).
   'native/ngspice/x64/ngspice.dll',
   'native/ngspice/x64/libomp140.x86_64.dll',
   'native/ngspice/x64/sndfile.dll',
@@ -28,6 +28,8 @@ export const requiredFiles = [
   'licenses/ngspice/ngspice-COPYING.txt',
   'licenses/ngspice/libsndfile-COPYING.txt',
   'licenses/ngspice/libsamplerate-COPYING.txt',
+  // libomp140 is the LLVM OpenMP runtime: Apache-2.0 with LLVM Exceptions (PR16-P3-1).
+  'licenses/ngspice/llvm-openmp-LICENSE.txt',
   'licenses/ngspice/README.md',
   // The licence texts of the npm and NuGet packages (PR15-P2-3), built by notices.mjs.
   'licenses/THIRD-PARTY-NOTICES.txt',

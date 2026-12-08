@@ -100,3 +100,10 @@ test('the third-party notices must ship and name every bundled package (PR15-P2-
   write(partial, 'licenses/THIRD-PARTY-NOTICES.txt', noticePackages.filter((name) => name !== 'Humanizer').join('\n'));
   assert.deepEqual(checkPackage(partial), ['licenses/THIRD-PARTY-NOTICES.txt does not name Humanizer']);
 });
+
+test('the libomp licence must ship next to the ngspice licences (PR16-P3-1)', (t) => {
+  const folder = completePackage(t);
+  rmSync(path.join(folder, 'licenses', 'ngspice', 'llvm-openmp-LICENSE.txt'));
+
+  assert.deepEqual(checkPackage(folder), ['missing licenses/ngspice/llvm-openmp-LICENSE.txt']);
+});
