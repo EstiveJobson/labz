@@ -92,6 +92,71 @@ public sealed class NgspiceSessionTests
     }
 
     [Fact]
+    public void A_halt_timeout_never_unloads_a_running_library()
+    {
+        // PR16-P2-crash: an .op ignores bg_halt. Unloading ngspice under its running thread killed the
+        // process; now the run is left to finish and the next run waits for it.
+        var saved = NgspiceSession.HaltTimeout;
+        NgspiceSession.HaltTimeout = TimeSpan.FromMilliseconds(50);
+        try
+        {
+            var session = new NgspiceSession();
+            Assert.Equal(SpiceRunStatus.Done, session.Run(Divider).Status);
+
+            using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+            var slow = session.Run(SlowNetlists.DiodeBranchesOp(30_000), cancellationToken: cancel.Token);
+
+            Assert.Equal(SpiceRunStatus.Cancelled, slow.Status);
+            Assert.Equal(SpiceFailureCodes.HaltTimeout, slow.FailureCode);
+
+            // A request cancelled while it waits for the previous run never starts.
+            using var gone = new CancellationTokenSource();
+            var waits = 0;
+            var skipped = session.Run(Divider, cancellationToken: gone.Token, waiting: starts =>
+            {
+                waits += starts ? 1 : 100;
+                gone.Cancel();
+            });
+            Assert.Equal(SpiceRunStatus.Cancelled, skipped.Status);
+            Assert.Equal(1, waits);
+            Assert.Empty(skipped.Log);
+
+            // The next one waits for the old run to end and then works in the same, still loaded, library.
+            var ended = false;
+            var next = session.Run(Divider, waiting: starts =>
+            {
+                if (starts)
+                {
+                    waits++;
+                }
+                else
+                {
+                    ended = true;
+                }
+            });
+            Assert.Equal(2, waits);
+            Assert.True(ended);
+            Assert.Equal(SpiceRunStatus.Done, next.Status);
+            Assert.Equal(5.0, next.Vector("out")!.Real[0], 9);
+            Assert.Null(next.Vector("n1"));
+        }
+        finally
+        {
+            NgspiceSession.HaltTimeout = saved;
+        }
+    }
+
+    [Fact]
+    public void Shutdown_with_nothing_running_returns_at_once()
+    {
+        Assert.Equal(SpiceRunStatus.Done, new NgspiceSession().Run(Divider).Status);
+        var clock = Stopwatch.StartNew();
+        Assert.True(NgspiceSession.Shutdown(TimeSpan.FromSeconds(5)));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1));
+        Assert.Equal(SpiceRunStatus.Done, new NgspiceSession().Run(Divider).Status);
+    }
+
+    [Fact]
     public void A_bad_netlist_fails_with_the_error_lines_and_the_log()
     {
         var run = new NgspiceSession().Run(["* bad", "V1 in 0 DC 1", "R1 in out", "Q9 a b", ".op", ".end"]);

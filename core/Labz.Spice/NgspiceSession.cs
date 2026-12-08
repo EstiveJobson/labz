@@ -12,6 +12,11 @@ namespace Labz.Spice;
 /// <c>ngSpice_Circ</c>, starts it with <c>bg_run</c> on ngspice's own thread, reports progress from
 /// the status callback, and stops it with <c>bg_halt</c> when the token is cancelled (SIM-7).
 /// No call throws for a simulator problem: the <see cref="SpiceRun"/> carries the status and the log.
+/// <para>
+/// The library is never unloaded while ngspice's thread runs: FreeLibrary under a running thread kills
+/// the process (PR16-P2-crash). A run that does not halt in time is left to finish on its own, and the
+/// next run waits for it, with no deadline, before it starts.
+/// </para>
 /// </summary>
 public sealed partial class NgspiceSession
 {
@@ -22,12 +27,24 @@ public sealed partial class NgspiceSession
     /// <summary>Upper bound of kept log lines, so a chatty run cannot grow without limit.</summary>
     public const int MaxLogLines = 5000;
 
-    /// <summary>How long a cancelled run may take to halt before the library is treated as broken.</summary>
-    public static TimeSpan HaltTimeout { get; } = TimeSpan.FromSeconds(1);
+    /// <summary>
+    /// How long a cancelled run may take to halt before <see cref="Run"/> returns. A run that is still going
+    /// then keeps running in the background; it is never unloaded (tests shorten this).
+    /// </summary>
+    public static TimeSpan HaltTimeout { get; internal set; } = TimeSpan.FromSeconds(1);
 
     private static readonly Lock Gate = new();
     private static NativeLibraryHandle? s_library;
     private static ActiveRun? s_active;
+
+    // A run that did not halt in time and is still going on ngspice's thread. The next run waits for it.
+    private static ActiveRun? s_lingering;
+
+    // ngspice asked to exit while its thread was still running: unload as soon as it stops.
+    private static bool s_unloadPending;
+
+    // The bg_halt in flight, which blocks until the run's thread ends.
+    private static Task? s_halt;
 
     public NgspiceSession(string? libraryPath = null)
     {
@@ -45,67 +62,224 @@ public sealed partial class NgspiceSession
         }
     }
 
-    public SpiceRun Run(IReadOnlyList<string> netlist, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Runs a netlist. When the previous run is still finishing (another call holds ngspice, or a run did
+    /// not halt in time), calls <paramref name="waiting"/> with true and waits for it first, with no deadline,
+    /// honouring <paramref name="cancellationToken"/>: a request cancelled while it waits never starts.
+    /// When the wait ends and this run starts, <paramref name="waiting"/> is called with false.
+    /// </summary>
+    public SpiceRun Run(
+        IReadOnlyList<string> netlist,
+        IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default,
+        Action<bool>? waiting = null)
     {
         ArgumentNullException.ThrowIfNull(netlist);
-        lock (Gate)
+        var told = false;
+        if (!Gate.TryEnter())
         {
-            var failure = EnsureLoaded();
-            if (failure is not null)
+            waiting?.Invoke(true);
+            told = true;
+            while (!Gate.TryEnter(15))
             {
-                return Finish(new ActiveRun(null), SpiceRunStatus.Unavailable, failure);
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return Finish(new ActiveRun(null), SpiceRunStatus.Cancelled, null);
+                }
+            }
+        }
+
+        try
+        {
+            if (Busy())
+            {
+                if (!told)
+                {
+                    waiting?.Invoke(true);
+                    told = true;
+                }
+
+                if (!WaitForPrevious(cancellationToken))
+                {
+                    return Finish(new ActiveRun(null), SpiceRunStatus.Cancelled, null);
+                }
             }
 
-            var library = s_library!;
-            if (cancellationToken.IsCancellationRequested)
+            if (told)
             {
-                return Finish(new ActiveRun(null), SpiceRunStatus.Cancelled, null);
+                waiting?.Invoke(false);
             }
 
-            // Drop what is left of the previous run before listening to this one.
-            library.Command("destroy all");
-            library.Command("remcirc");
+            return RunLocked(netlist, progress, cancellationToken);
+        }
+        finally
+        {
+            Gate.Exit();
+        }
+    }
 
-            var run = new ActiveRun(progress);
-            s_active = run;
-            try
+    private SpiceRun RunLocked(IReadOnlyList<string> netlist, IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        var failure = EnsureLoaded();
+        if (failure is not null)
+        {
+            return Finish(new ActiveRun(null), SpiceRunStatus.Unavailable, failure);
+        }
+
+        var library = s_library!;
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Finish(new ActiveRun(null), SpiceRunStatus.Cancelled, null);
+        }
+
+        // Drop what is left of the previous run before listening to this one.
+        library.Command("destroy all");
+        library.Command("remcirc");
+
+        var run = new ActiveRun(progress);
+        s_active = run;
+        try
+        {
+            library.Circ(netlist);
+            if (run.Exited)
             {
-                library.Circ(netlist);
-                if (run.Exited)
-                {
-                    return Broken(run);
-                }
-
-                if (run.Errors.Count > 0)
-                {
-                    return Finish(run, SpiceRunStatus.Failed, SpiceFailureCodes.NetlistRejected);
-                }
-
-                library.Command("bg_run");
-                var cancelled = Wait(library, run, cancellationToken);
-                if (run.Exited)
-                {
-                    return Broken(run);
-                }
-
-                if (cancelled)
-                {
-                    return run.Finished.IsSet ? Finish(run, SpiceRunStatus.Cancelled, null) : Broken(run, SpiceRunStatus.Cancelled, SpiceFailureCodes.HaltTimeout);
-                }
-
-                if (run.Errors.Count > 0)
-                {
-                    return Finish(run, SpiceRunStatus.Failed, SpiceFailureCodes.SimulationError);
-                }
-
-                run.Vectors = library.ReadCurrentPlot();
-                return Finish(run, SpiceRunStatus.Done, null);
+                return Exited(run);
             }
-            finally
+
+            if (run.Errors.Count > 0)
+            {
+                return Finish(run, SpiceRunStatus.Failed, SpiceFailureCodes.NetlistRejected);
+            }
+
+            library.Command("bg_run");
+            var cancelled = Wait(library, run, cancellationToken);
+            if (run.Exited)
+            {
+                return Exited(run);
+            }
+
+            if (cancelled)
+            {
+                if (run.Finished.IsSet || !library.Running())
+                {
+                    return Finish(run, SpiceRunStatus.Cancelled, null);
+                }
+
+                // ngspice did not halt in time (an .op ignores bg_halt). The library stays loaded and
+                // the thread finishes on its own; the next run waits for it.
+                s_lingering = run;
+                return Finish(run, SpiceRunStatus.Cancelled, SpiceFailureCodes.HaltTimeout);
+            }
+
+            if (run.Errors.Count > 0)
+            {
+                return Finish(run, SpiceRunStatus.Failed, SpiceFailureCodes.SimulationError);
+            }
+
+            run.Vectors = library.ReadCurrentPlot();
+            return Finish(run, SpiceRunStatus.Done, null);
+        }
+        finally
+        {
+            // A lingering run keeps listening to the callbacks, so its end is still seen.
+            if (s_lingering != run)
             {
                 s_active = null;
             }
         }
+    }
+
+    /// <summary>
+    /// For app exit: asks a run that is still going to halt and waits at most <paramref name="bound"/>.
+    /// It never unloads the library, since the process is ending anyway. Returns true when nothing runs any more.
+    /// </summary>
+    public static bool Shutdown(TimeSpan bound)
+    {
+        var library = s_library;
+        if (library is null || !library.Running())
+        {
+            return true;
+        }
+
+        if (s_halt is not { IsCompleted: false })
+        {
+            Halt(library);
+        }
+
+        var clock = Stopwatch.StartNew();
+        while (library.Running())
+        {
+            if (clock.Elapsed >= bound)
+            {
+                return false;
+            }
+
+            Thread.Sleep(15);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Sends <c>bg_halt</c> from a helper task. ngspice's <c>bg_halt</c> blocks its caller until the run's
+    /// thread ends (for an <c>.op</c>, the whole solve), so nobody waits on it directly.
+    /// </summary>
+    private static void Halt(NativeLibraryHandle library)
+    {
+        s_halt = Task.Run(() =>
+        {
+            try
+            {
+                library.Command("bg_halt");
+            }
+            catch
+            {
+                // Nothing to do: the run's own end is what callers wait for.
+            }
+        });
+    }
+
+    /// <summary>True when a run is still going in ngspice, or a halt has not returned yet.</summary>
+    private static bool Busy() => s_lingering is not null || s_halt is { IsCompleted: false };
+
+    /// <summary>
+    /// Waits, with no deadline, for the run that did not halt in time and for its halt to return.
+    /// Returns false, leaving them as they are, when <paramref name="cancellationToken"/> is cancelled
+    /// first. Called inside the gate.
+    /// </summary>
+    private static bool WaitForPrevious(CancellationToken cancellationToken)
+    {
+        var previous = s_lingering;
+        var library = s_library;
+        while ((previous is not null && !previous.Finished.IsSet && library is not null && library.Running())
+            || s_halt is { IsCompleted: false })
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            Thread.Sleep(15);
+        }
+
+        s_halt = null;
+        s_lingering = null;
+        if (previous is null)
+        {
+            return true;
+        }
+
+        if (s_active == previous)
+        {
+            s_active = null;
+        }
+
+        if (s_unloadPending)
+        {
+            Unload();
+        }
+
+        return true;
     }
 
     /// <summary>Waits for the background run to end. Returns true when it was cancelled.</summary>
@@ -121,7 +295,7 @@ public sealed partial class NgspiceSession
 
             if (cancellationToken.IsCancellationRequested)
             {
-                library.Command("bg_halt");
+                Halt(library);
                 run.Finished.Wait(HaltTimeout);
                 return true;
             }
@@ -144,13 +318,39 @@ public sealed partial class NgspiceSession
         run.Errors.ToArray(),
         run.Warnings.ToArray());
 
-    /// <summary>ngspice asked to be unloaded (or did not halt): free it so the next run loads a fresh copy.</summary>
-    private static SpiceRun Broken(ActiveRun run, SpiceRunStatus status = SpiceRunStatus.Failed, string failureCode = SpiceFailureCodes.SimulatorExit)
+    /// <summary>
+    /// ngspice asked to exit: free it so the next run loads a fresh copy, but only once its thread has
+    /// stopped. While it still runs, the next run waits for it and frees it then.
+    /// </summary>
+    private static SpiceRun Exited(ActiveRun run)
+    {
+        var library = s_library;
+        var clock = Stopwatch.StartNew();
+        while (library is not null && library.Running() && clock.Elapsed < HaltTimeout)
+        {
+            Thread.Sleep(5);
+        }
+
+        if (library is not null && library.Running())
+        {
+            s_lingering = run;
+            s_unloadPending = true;
+        }
+        else
+        {
+            Unload();
+        }
+
+        return Finish(run, SpiceRunStatus.Failed, SpiceFailureCodes.SimulatorExit);
+    }
+
+    /// <summary>Frees the library. Only called when no thread runs in it.</summary>
+    private static void Unload()
     {
         var library = s_library;
         s_library = null;
+        s_unloadPending = false;
         library?.Free();
-        return Finish(run, status, failureCode);
     }
 
     private string? EnsureLoaded()
