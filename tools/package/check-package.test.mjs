@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkPackage, main, requiredFiles } from './check-package.mjs';
+import { checkPackage, main, noticePackages, requiredFiles } from './check-package.mjs';
 import { packageName } from './package.mjs';
 
 const quiet = { log() {}, error() {} };
@@ -24,6 +24,7 @@ function completePackage(t) {
   write(folder, 'Labz.Host.runtimeconfig.json', JSON.stringify({
     runtimeOptions: { tfm: 'net10.0', frameworks: [{ name: 'Microsoft.NETCore.App' }, { name: 'Microsoft.WindowsDesktop.App' }] },
   }));
+  write(folder, 'licenses/THIRD-PARTY-NOTICES.txt', noticePackages.map((name) => `${name} 1.0.0\nLicense: MIT\n`).join('\n'));
   write(folder, 'wwwroot/assets/index-abc.js');
   write(folder, 'wwwroot/assets/index-abc.css');
   write(folder, 'wwwroot/assets/jetbrains-mono-latin-400-normal-abc.woff2');
@@ -84,4 +85,18 @@ test('a missing folder or argument fails', () => {
 
 test('the zip is named after the version and runtime', () => {
   assert.equal(packageName('0.1.0'), 'LABZ-0.1.0-win-x64');
+});
+
+test('the third-party notices must ship and name every bundled package (PR15-P2-3)', (t) => {
+  const missing = completePackage(t);
+  rmSync(path.join(missing, 'licenses', 'THIRD-PARTY-NOTICES.txt'));
+  assert.ok(checkPackage(missing).includes('missing licenses/THIRD-PARTY-NOTICES.txt'));
+
+  const empty = completePackage(t);
+  write(empty, 'licenses/THIRD-PARTY-NOTICES.txt', '  \n');
+  assert.deepEqual(checkPackage(empty), ['licenses/THIRD-PARTY-NOTICES.txt is empty']);
+
+  const partial = completePackage(t);
+  write(partial, 'licenses/THIRD-PARTY-NOTICES.txt', noticePackages.filter((name) => name !== 'Humanizer').join('\n'));
+  assert.deepEqual(checkPackage(partial), ['licenses/THIRD-PARTY-NOTICES.txt does not name Humanizer']);
 });

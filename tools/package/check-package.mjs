@@ -29,7 +29,12 @@ export const requiredFiles = [
   'licenses/ngspice/libsndfile-COPYING.txt',
   'licenses/ngspice/libsamplerate-COPYING.txt',
   'licenses/ngspice/README.md',
+  // The licence texts of the npm and NuGet packages (PR15-P2-3), built by notices.mjs.
+  'licenses/THIRD-PARTY-NOTICES.txt',
 ];
+
+/** Packages whose licence text the notices must hold (PR15-P2-3), matched case-insensitively. */
+export const noticePackages = ['react', '@xyflow/react', 'd3-', 'zustand', 'uplot', 'JsonSchema.Net', 'Humanizer', 'Microsoft.Web.WebView2'];
 
 // A framework-dependent publish carries none of the runtime itself.
 const runtimeFiles = ['hostfxr.dll', 'hostpolicy.dll', 'coreclr.dll', 'System.Private.CoreLib.dll'];
@@ -77,6 +82,18 @@ export function checkPackage(folder) {
   for (const family of ['jetbrains-mono', 'doto']) {
     if (!assets.some((file) => path.posix.basename(file).startsWith(family) && file.endsWith('.woff2'))) {
       problems.push(`missing the ${family} font in wwwroot/assets`);
+    }
+  }
+
+  const notices = path.join(folder, 'licenses', 'THIRD-PARTY-NOTICES.txt');
+  if (existsSync(notices)) {
+    const text = readFileSync(notices, 'utf8').toLowerCase();
+    if (text.trim() === '') {
+      problems.push('licenses/THIRD-PARTY-NOTICES.txt is empty');
+    } else {
+      for (const name of noticePackages.filter((candidate) => !text.includes(candidate.toLowerCase()))) {
+        problems.push(`licenses/THIRD-PARTY-NOTICES.txt does not name ${name}`);
+      }
     }
   }
 

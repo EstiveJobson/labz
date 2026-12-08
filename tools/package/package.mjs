@@ -1,13 +1,14 @@
 // Builds the LABZ release zip (PKG-1): a framework-dependent publish of the WPF host with the web
-// build in wwwroot/, plus the font licenses. No installer and no auto-update.
+// build in wwwroot/, plus the font licenses and the third-party notices. No installer and no auto-update.
 // Usage: node tools/package/package.mjs [--out <folder>]   (run "npm run build" in web/ first)
 // Prints the zip path; on GitHub Actions it also sets the "name" and "zip" step outputs.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkPackage } from './check-package.mjs';
+import { buildNotices } from './notices.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const host = path.join(root, 'host', 'Labz.Host', 'Labz.Host.csproj');
@@ -57,6 +58,16 @@ function main(args) {
   // The fonts ship inside the web build; their licenses ship next to them (SIL OFL 1.1).
   for (const family of readdirSync(fonts, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
     cpSync(path.join(fonts, family.name, 'OFL.txt'), path.join(folder, 'licenses', 'fonts', family.name, 'OFL.txt'));
+  }
+
+  // The licence texts of the npm and NuGet packages the app ships (PR15-P2-3). It throws when one is missing.
+  try {
+    writeFileSync(
+      path.join(folder, 'licenses', 'THIRD-PARTY-NOTICES.txt'),
+      buildNotices({ webDir: path.join(root, 'web'), depsJson: path.join(folder, 'Labz.Host.deps.json') }),
+    );
+  } catch (error) {
+    fail(error.message);
   }
 
   let problems = checkPackage(folder);
