@@ -1,1 +1,11 @@
+# Text files are stored and checked out with LF on every machine, whatever core.autocrlf says, so golden
+# files, fixtures and prompts compare the same on Windows and in CI (PR17-P1-1b).
+* text=auto eol=lf
+*.cs text eol=lf
+*.json text eol=lf
+
+# Binary files are never converted.
 *.dll binary
+*.woff2 binary
+*.png binary
+*.7z binary
