@@ -50,6 +50,26 @@ public sealed class EditorBridgeTests
         Assert.Equal("5 h", payload["usage"]!["panels"]![0]!["display"]!.GetValue<string>());
     }
 
+    // PR15-P2-2: a dimensionless value shows as a plain number, never with an SI prefix ("500 m").
+    [Fact]
+    public void A_dimensionless_value_shows_as_a_plain_number_also_after_an_edit()
+    {
+        var dispatcher = Open();
+        Assert.Equal("0,5", DepthOfDischarge(dispatcher.Session.FullState()));
+
+        foreach (var (typed, shown) in new[] { ("0,5", "0,5"), ("0.8", "0,8"), ("1", "1"), ("0,25", "0,25") })
+        {
+            dispatcher.Handle(Command("setParam", $$"""{ "componentId": "BAT1", "name": "usableDepthOfDischarge", "text": "{{typed}}" }"""));
+            Assert.Equal(shown, DepthOfDischarge(dispatcher.Session.FullState()));
+        }
+
+        var r1 = dispatcher.Session.FullState().Components.Single(component => component.Id == "R1");
+        Assert.Equal("250 mW", r1.Params.Single(param => param.Name == "powerRating").Display);
+
+        static string DepthOfDischarge(StateChangedPayload state) =>
+            state.Components.Single(component => component.Id == "BAT1").Params.Single(param => param.Name == "usableDepthOfDischarge").Display;
+    }
+
     [Fact]
     public void An_edit_is_answered_with_a_patch_of_what_changed()
     {
