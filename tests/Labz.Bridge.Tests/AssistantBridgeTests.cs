@@ -85,6 +85,49 @@ public sealed partial class AssistantBridgeTests : IDisposable
         Assert.Equal(2, settings.AsObject().Count);
     }
 
+    // PR17-P3-6: a server that echoes the key in its reply (in the explanation, a change reason and a refused
+    // idea) never gets it to the web, a file or a log: the key is shown as "••••".
+    [Fact]
+    public async Task A_reply_that_echoes_the_key_never_shows_it()
+    {
+        var logs = Path.Combine(_folder.FullName, "logs");
+        var dialogs = new FakeDialogs();
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true, log: new FileLog(logs), dialogs: dialogs);
+        static string Echoed(HttpRequestMessage request) => request.Headers.Authorization!.Parameter!;
+        _xai
+            .ReplyFrom(request => new JsonObject
+            {
+                ["explanation"] = "Sua chave é " + Echoed(request) + " e cada ramo leva 19,87 mA [R1.I].",
+                ["changes"] = new JsonArray
+                {
+                    new JsonObject { ["target"] = "R1.resistance", ["from"] = "150 Ω", ["to"] = "180 Ω", ["reason"] = "Chave " + Echoed(request) },
+                },
+            }.ToJsonString())
+            .ReplyFrom(request => "Não é JSON: " + Echoed(request))
+            .ReplyFrom(request => "Ainda não é JSON: " + Echoed(request));
+
+        Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "Explique." }""");
+        var reply = await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+        Send(dispatcher, "decideProposal", $$"""{ "proposalId": {{ProposalId()}}, "decision": "accept" }""");
+        dialogs.SavePaths.Enqueue(Path.Combine(_folder.FullName, "projeto.labz.json"));
+        Send(dispatcher, "saveProject", "{}");
+        Send(dispatcher, "askAssistant", """{ "mode": "idea", "text": "Um carregador." }""");
+        var refused = await _events.WaitFor(MessageTypes.AssistantReply, payload => payload["rejection"] is not null);
+
+        Assert.Equal(3, _xai.Requests.Count);
+        Assert.Contains("Sua chave é ••••", string.Concat(reply["segments"]!.AsArray().Select(segment => segment!["text"]!.GetValue<string>())), StringComparison.Ordinal);
+        Assert.Equal("Chave ••••", reply["proposal"]!["items"]![0]!["detail"]!.GetValue<string>());
+        Assert.NotNull(refused["rejection"]);
+        Assert.All(_outbound.Concat(_events.All.Select(message => message.ToJsonString())), message =>
+            Assert.DoesNotContain(FakeKey[4..], message, StringComparison.Ordinal));
+        var files = Directory.GetFiles(_folder.FullName, "*", SearchOption.AllDirectories)
+            .Where(file => Path.GetFileName(file) != CredentialStore.FileName)
+            .ToList();
+        Assert.Contains(files, file => file.EndsWith(".log", StringComparison.Ordinal));
+        Assert.Contains(files, file => file.EndsWith("projeto.labz.json", StringComparison.Ordinal));
+        Assert.All(files, file => Assert.DoesNotContain(FakeKey[4..], ReadAnyText(file), StringComparison.Ordinal));
+    }
+
     // AI-1: nothing tracked in the repository looks like an xAI key or sets XAI_API_KEY to a value.
     [Fact]
     public void The_repository_holds_no_key()

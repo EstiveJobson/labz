@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Labz.Assistant;
 using Labz.Core.Engine;
@@ -290,7 +291,7 @@ public sealed class AssistantService : IDisposable
     private async Task<(AssistantReplyPayload? Reply, AssistantFailure? Failure, PendingProposal? Pending)> IdeaAsync(
         Running running, string key, string model, string idea, CancellationToken token)
     {
-        var result = await ProposalLoop.RunAsync(_client, key, IdeaRequest(model, idea), ReadCircuit, token).ConfigureAwait(false);
+        var result = await ProposalLoop.RunAsync(_client, key, IdeaRequest(model, idea), text => ReadCircuit(Mask(text, key)), token).ConfigureAwait(false);
         if (result.Failure is { } failure)
         {
             return (null, failure, null);
@@ -319,7 +320,7 @@ public sealed class AssistantService : IDisposable
     {
         var (request, results) = QuestionRequest(model, question, snapshot, token);
         var circuit = snapshot.Modules.Circuits;
-        var result = await ProposalLoop.RunAsync(_client, key, request, text => ReadChange(text, circuit), token).ConfigureAwait(false);
+        var result = await ProposalLoop.RunAsync(_client, key, request, text => ReadChange(Mask(text, key), circuit), token).ConfigureAwait(false);
         if (result.Failure is { } failure)
         {
             return (null, failure, null);
@@ -341,6 +342,23 @@ public sealed class AssistantService : IDisposable
         var reply = new AssistantReplyPayload(running.RequestId, running.Mode, segments, view);
         return (reply, null, new PendingProposal(proposalId, string.Empty, null, read.Text, snapshot.Id, CircuitFingerprint.Of(circuit)));
     }
+
+    /// <summary>
+    /// The reply with the key in use replaced by "••••", as written and as escaped in JSON, before anything
+    /// reads it: a reply that echoes the key never shows it in a segment, an item or a refusal (PR17-P3-6).
+    /// </summary>
+    internal static string Mask(string text, string key)
+    {
+        if (key.Length == 0)
+        {
+            return text;
+        }
+
+        var escaped = JsonSerializer.Serialize(key)[1..^1];
+        return text.Replace(key, KeyMask, StringComparison.Ordinal).Replace(escaped, KeyMask, StringComparison.Ordinal);
+    }
+
+    private const string KeyMask = "••••";
 
     private static ReadOutcome<CircuitProposal> ReadCircuit(string text)
     {

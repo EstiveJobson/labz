@@ -37,6 +37,16 @@ internal sealed class FakeXai : HttpMessageHandler
 
     public FakeXai Reply(string text) => Status(HttpStatusCode.OK, ResponseBody(text));
 
+    /// <summary>Answers with text made from the request, such as a server that echoes the key it was sent.</summary>
+    public FakeXai ReplyFrom(Func<HttpRequestMessage, string> text)
+    {
+        replies.Enqueue((request, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(ResponseBody(text(request)), Encoding.UTF8, "application/json"),
+        }));
+        return this;
+    }
+
     public FakeXai Status(HttpStatusCode status, string body = "{\"error\":\"x\"}")
     {
         replies.Enqueue((_, _) => Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") }));
