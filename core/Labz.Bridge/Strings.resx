@@ -304,6 +304,9 @@
   <data name="ProposalProjectChanged" xml:space="preserve">
     <value>o circuito foi alterado ou outro projeto foi aberto depois da pergunta.</value>
   </data>
+  <data name="ScenarioUnavailable" xml:space="preserve">
+    <value>Os cenários Noite e Dia só existem no exemplo REF-1 com as chaves S1 e S2.</value>
+  </data>
   <data name="ProposalCircuitItem" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>

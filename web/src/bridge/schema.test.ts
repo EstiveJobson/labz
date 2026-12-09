@@ -24,6 +24,7 @@ import type {
   SaveProjectCommand,
   SetAutosaveIntervalCommand,
   SetParamCommand,
+  SetScenarioCommand,
   SetUsageCommand,
   SolveResultEvent,
   SolveStatusEvent,
@@ -239,6 +240,14 @@ const typedValid = {
       "text": "6 h"
     }
   } satisfies SetUsageCommand,
+  'set-scenario.json': {
+    "v": 1,
+    "type": "setScenario",
+    "id": "web-18",
+    "payload": {
+      "scenario": "B"
+    }
+  } satisfies SetScenarioCommand,
   'solve-result.json': {
     "v": 1,
     "type": "solveResult",
@@ -540,6 +549,23 @@ const typedValid = {
           ]
         }
       ]
+    }
+  } satisfies StatePatchEvent,
+  'state-patch-scenarios.json': {
+    "v": 1,
+    "type": "statePatch",
+    "id": "core-31",
+    "replyTo": "web-31",
+    "payload": {
+      "revision": 1,
+      "document": {
+        "name": "REF-1 painel solar, bateria e LEDs",
+        "id": "3f1c0a7e-5b44-4d2a-8c11-0a1b2c3d4e5f",
+        "scenarios": true,
+        "saveState": "unsaved",
+        "status": "Ainda não salvo",
+        "autosave": "2 min"
+      }
     }
   } satisfies StatePatchEvent,
   'summarize-diagnostics.json': {

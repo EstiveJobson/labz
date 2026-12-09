@@ -187,19 +187,20 @@ public sealed class BridgeSession
         var name = string.IsNullOrWhiteSpace(Project.Name) ? Strings.UntitledProject : Project.Name;
         var autosave = Strings.AutosaveEvery(AutosaveMinutes);
         var history = StateProjector.ProjectHistory(Project);
+        bool? scenarios = Ref1Scenarios.Apply(Project.Id, Editor.Circuit) ? true : null;
         if (SaveFailed)
         {
-            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave, history, Project.Id);
+            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave, history, Project.Id, scenarios);
         }
 
         if (Editor.IsDirty)
         {
-            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave, history, Project.Id);
+            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave, history, Project.Id, scenarios);
         }
 
         return FilePath is null
-            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave, history, Project.Id)
-            : new DocumentView(name, "saved", Strings.StatusSaved, autosave, history, Project.Id);
+            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave, history, Project.Id, scenarios)
+            : new DocumentView(name, "saved", Strings.StatusSaved, autosave, history, Project.Id, scenarios);
     }
 
     private ProjectDocument NewDocument() => new()

@@ -13,6 +13,7 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 ## REF-1 and results
 
 - [ ] "Abrir exemplo REF-1" opens the circuit. Scenarios A, B and C match `docs/reference/ref-1.md` at the displayed precision (CIR-6 to CIR-11).
+- [ ] REF-1: choosing a scenario (Noite, Dia só carga, Dia com carga) sets S1 and S2, and one Desfazer brings both back. A new project with two switches S1 and S2 shows no scenario selector (PR15-P3-11).
 - [ ] Changing R1 to `100 Ω` updates the results within a second. `abc` in a value field is refused with a pt-BR message and nothing changes (BRG-3).
 - [ ] Problemas lists blocking problems with numbers that match the badges on the schematic; removing the ground shows the banner and "Cálculo suspenso".
 

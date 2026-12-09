@@ -32,6 +32,9 @@
       "$ref": "#/$defs/setUsage"
     },
     {
+      "$ref": "#/$defs/setScenario"
+    },
+    {
       "$ref": "#/$defs/undo"
     },
     {
@@ -251,6 +254,10 @@
           "type": "string",
           "maxLength": 200,
           "description": "The project id. It changes when another project is loaded, so the web can drop what belonged to the previous one (PR17-P2-1)."
+        },
+        "scenarios": {
+          "type": "boolean",
+          "description": "True when the project is the REF-1 example, whose S1 and S2 switches are the Noite/Dia scenarios set by setScenario (PR15-P3-11). Left out otherwise."
         },
         "saveState": {
           "enum": [
@@ -1493,6 +1500,48 @@
               "type": "string",
               "minLength": 0,
               "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "setScenario": {
+      "title": "SetScenarioCommand",
+      "description": "Command. Sets the REF-1 scenario: A (S1 open, S2 closed), B (S1 closed, S2 open) or C (both closed). Both switches change in one undo step (PR15-P3-11). Only for a project whose document view has scenarios true. Reply: statePatch, or error with a pt-BR message.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "id",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "setScenario"
+        },
+        "id": {
+          "$ref": "#/$defs/messageId"
+        },
+        "replyTo": {
+          "$ref": "#/$defs/messageId"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scenario"
+          ],
+          "properties": {
+            "scenario": {
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
             }
           }
         }

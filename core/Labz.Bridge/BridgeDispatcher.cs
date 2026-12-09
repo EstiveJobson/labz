@@ -253,6 +253,8 @@ public sealed class BridgeDispatcher
                 return Patch(command, editor.SetParam(Text(payload, "componentId"), Text(payload, "name"), Text(payload, "text")));
             case MessageTypes.SetUsage:
                 return Patch(command, editor.SetUsage(Text(payload, "target"), Text(payload, "text")));
+            case MessageTypes.SetScenario:
+                return SetScenario(command, Text(payload, "scenario"));
             case MessageTypes.Undo:
                 editor.Undo();
                 return Full(command);
@@ -461,6 +463,17 @@ public sealed class BridgeDispatcher
         AssistantHistory.RecordChanges(Session.Project, proposal.Changes, at);
         _log.Event("assistant.proposal.accepted");
         return [.. Patch(command, scope), Updated(command, proposalId, "accepted")];
+    }
+
+    /// <summary>Sets S1 and S2 for a REF-1 scenario in one undo step (PR15-P3-11).</summary>
+    private IReadOnlyList<string> SetScenario(BridgeCommand command, string scenario)
+    {
+        if (!Ref1Scenarios.Apply(Session.Project.Id, Session.Editor.Circuit) || Ref1Scenarios.StatesOf(scenario) is not { } states)
+        {
+            throw new EditException(Strings.ScenarioUnavailable);
+        }
+
+        return Patch(command, Session.Editor.ApplyParams([("S1", "state", states.S1), ("S2", "state", states.S2)]));
     }
 
     /// <summary>Replaces the project; proposals about the previous one are forgotten (PR17-P2-1).</summary>

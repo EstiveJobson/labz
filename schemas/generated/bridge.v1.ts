@@ -13,6 +13,7 @@ export type BridgeMessage =
   | DeleteWireCommand
   | SetParamCommand
   | SetUsageCommand
+  | SetScenarioCommand
   | UndoCommand
   | RedoCommand
   | RequestStateCommand
@@ -205,6 +206,18 @@ export interface SetUsageCommand {
   payload: {
     target: EntityId;
     text: string;
+  };
+}
+/**
+ * Command. Sets the REF-1 scenario: A (S1 open, S2 closed), B (S1 closed, S2 open) or C (both closed). Both switches change in one undo step (PR15-P3-11). Only for a project whose document view has scenarios true. Reply: statePatch, or error with a pt-BR message.
+ */
+export interface SetScenarioCommand {
+  v: 1;
+  type: 'setScenario';
+  id: MessageId;
+  replyTo?: MessageId;
+  payload: {
+    scenario: 'A' | 'B' | 'C';
   };
 }
 /**
@@ -515,6 +528,10 @@ export interface DocumentView {
    * The project id. It changes when another project is loaded, so the web can drop what belonged to the previous one (PR17-P2-1).
    */
   id?: string;
+  /**
+   * True when the project is the REF-1 example, whose S1 and S2 switches are the Noite/Dia scenarios set by setScenario (PR15-P3-11). Left out otherwise.
+   */
+  scenarios?: boolean;
   saveState: 'saved' | 'unsaved' | 'failed';
   status: string;
   /**

@@ -30,6 +30,7 @@ public static class BridgeContract
         MessageTypes.DeleteWire,
         MessageTypes.SetParam,
         MessageTypes.SetUsage,
+        MessageTypes.SetScenario,
         MessageTypes.Undo,
         MessageTypes.Redo,
         MessageTypes.RequestState,
@@ -93,6 +94,7 @@ public static class MessageTypes
     public const string DeleteWire = "deleteWire";
     public const string SetParam = "setParam";
     public const string SetUsage = "setUsage";
+    public const string SetScenario = "setScenario";
     public const string Undo = "undo";
     public const string Redo = "redo";
     public const string RequestState = "requestState";

@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "setScenario",
+  "id": "web-set-scenario-unknown",
+  "payload": {
+    "scenario": "D"
+  }
+}

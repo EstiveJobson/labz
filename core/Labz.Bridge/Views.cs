@@ -6,10 +6,17 @@ namespace Labz.Bridge;
 
 /// <summary>
 /// History is the newest project history entries (R6), left out when there are none. Id is the project id; it
-/// changes when another project loads (PR17-P2-1).
+/// changes when another project loads (PR17-P2-1). Scenarios is true for REF-1 only, whose S1 and S2 are the Noite/Dia
+/// scenario switches (PR15-P3-11), and left out otherwise.
 /// </summary>
 public sealed record DocumentView(
-    string Name, string SaveState, string Status, string Autosave, IReadOnlyList<HistoryEntryView>? History = null, string? Id = null);
+    string Name,
+    string SaveState,
+    string Status,
+    string Autosave,
+    IReadOnlyList<HistoryEntryView>? History = null,
+    string? Id = null,
+    bool? Scenarios = null);
 
 public sealed record UsageEntryView(string Target, string Label, string Display);
 
