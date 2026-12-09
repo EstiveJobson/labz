@@ -13,7 +13,8 @@ public sealed record WireRoute(string Id, string NetId, PinRef From, PinRef To, 
 /// Draws each net as a tree of orthogonal wires. The tree is a minimum spanning tree over Manhattan
 /// distance, grown from the net's first pin; ties go to the pin listed first, so the same document
 /// always gives the same wires. Each wire is a straight line when its pins are aligned, or one bend
-/// otherwise, leaving the first pin along that pin's own direction.
+/// otherwise, leaving the first pin along that pin's own direction. When that plain path would run
+/// through a symbol, <see cref="DetourRouter"/> takes it around through the free channels instead.
 /// </summary>
 public static class WireRouter
 {
@@ -23,9 +24,10 @@ public static class WireRouter
         ArgumentNullException.ThrowIfNull(circuit);
         var components = Index(circuit);
         var wires = new List<WireRoute>();
+        IReadOnlyList<Obstacle>? obstacles = null;
         foreach (var net in circuit.Nets)
         {
-            wires.AddRange(Route(net, components));
+            wires.AddRange(Route(net, components, () => obstacles ??= DetourRouter.Obstacles(components.Values)));
         }
 
         return wires;
@@ -49,6 +51,13 @@ public static class WireRouter
     {
         ArgumentNullException.ThrowIfNull(net);
         ArgumentNullException.ThrowIfNull(components);
+        IReadOnlyList<Obstacle>? obstacles = null;
+        return Route(net, components, () => obstacles ??= DetourRouter.Obstacles(components.Values));
+    }
+
+    /// <summary>The wires of one net, with the symbol boxes built at most once for all the nets of a circuit.</summary>
+    private static IReadOnlyList<WireRoute> Route(NetDocument net, IReadOnlyDictionary<string, ComponentDocument> components, Func<IReadOnlyList<Obstacle>> obstacles)
+    {
 
         var pins = new List<PinPlacement>(net.Connections.Count);
         var seen = new HashSet<(string, string)>();
@@ -98,7 +107,7 @@ public static class WireRouter
                     net.Id,
                     new PinRef(from.ComponentId, from.Pin),
                     new PinRef(to.ComponentId, to.Pin),
-                    Path(from, to)));
+                    Path(from, to, net.Id, obstacles)));
             }
 
             for (var j = 0; j < count; j++)
@@ -124,7 +133,14 @@ public static class WireRouter
 
     private static double Manhattan(DrawPoint a, DrawPoint b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
 
-    private static DrawPoint[] Path(PinPlacement from, PinPlacement to)
+    private static DrawPoint[] Path(PinPlacement from, PinPlacement to, string netId, Func<IReadOnlyList<Obstacle>> obstacles)
+    {
+        var plain = PlainPath(from, to);
+        var boxes = obstacles();
+        return DetourRouter.IsClear(plain, from, to, boxes) ? plain : DetourRouter.Find(from, to, boxes, netId) ?? plain;
+    }
+
+    private static DrawPoint[] PlainPath(PinPlacement from, PinPlacement to)
     {
         var start = from.At;
         var end = to.At;

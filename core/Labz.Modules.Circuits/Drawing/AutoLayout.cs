@@ -8,7 +8,12 @@ namespace Labz.Modules.Circuits.Drawing;
 /// schematic itself). The layout is deterministic and simple to review: parts stand upright with pin 1 on
 /// top (so a source shows + above −), in columns by how many nets away from the first source they are,
 /// one grid-aligned cell per part, and ground symbols in a row below. Cells are larger than the drawing
-/// boxes of <see cref="Geometry.Bounds"/>, so no two symbols overlap. Wires come from <see cref="WireRouter"/>.
+/// boxes of <see cref="Geometry.Bounds"/>, so no two symbols overlap, and the gaps between cells are the
+/// channels <see cref="WireRouter"/> routes wires through.
+/// A circuit too large for that (more than <see cref="MaxColumns"/> columns or <see cref="MaxRows"/> parts in
+/// one column) is packed instead: parts in the same order (by column, then as listed) fill columns from top
+/// to bottom, at most <see cref="MaxColumns"/> of them, with the column height that keeps the drawing closest
+/// to a square; ground symbols wrap at <see cref="MaxColumns"/> per row (PR17-P3-5).
 /// </summary>
 public static class AutoLayout
 {
@@ -16,6 +21,13 @@ public static class AutoLayout
     public const double Top = 80;
     public const double ColumnWidth = 160;
     public const double RowHeight = 160;
+    public const double GroundRowHeight = 100;
+
+    /// <summary>Columns of one drawing; a wider circuit wraps into taller columns.</summary>
+    public const int MaxColumns = 8;
+
+    /// <summary>Parts in one column of the plain layout (4,000 px) before it is packed instead.</summary>
+    public const int MaxRows = 25;
 
     /// <summary>Upright: pin 1 on top, the second pin 80 px below it.</summary>
     public const int Upright = 90;
@@ -27,26 +39,56 @@ public static class AutoLayout
         var parts = circuit.Components.Where(component => component.Type != ComponentLibrary.Ground).ToList();
         var grounds = circuit.Components.Where(component => component.Type == ComponentLibrary.Ground).ToList();
         var columns = Columns(circuit, parts);
+        var groups = parts.GroupBy(component => columns[component.Id]).OrderBy(group => group.Key).Select(group => group.ToList()).ToList();
+        var cells = groups.Count <= MaxColumns && groups.All(group => group.Count <= MaxRows)
+            ? groups
+            : Pack([.. groups.SelectMany(group => group)]);
 
-        var rows = new Dictionary<int, int>();
-        foreach (var component in parts)
+        for (var column = 0; column < cells.Count; column++)
         {
-            var column = columns[component.Id];
-            var row = rows.GetValueOrDefault(column);
-            rows[column] = row + 1;
-            component.Layout = new LayoutDocument
+            for (var row = 0; row < cells[column].Count; row++)
             {
-                X = Left + (column * ColumnWidth),
-                Y = Top + (row * RowHeight),
-                Rotation = Upright,
-            };
+                cells[column][row].Layout = new LayoutDocument
+                {
+                    X = Left + (column * ColumnWidth),
+                    Y = Top + (row * RowHeight),
+                    Rotation = Upright,
+                };
+            }
         }
 
-        var groundY = Top + (Math.Max(1, rows.Count == 0 ? 1 : rows.Values.Max()) * RowHeight) + 20;
+        var groundY = Top + (Math.Max(1, cells.Count == 0 ? 1 : cells.Max(cell => cell.Count)) * RowHeight) + 20;
         for (var index = 0; index < grounds.Count; index++)
         {
-            grounds[index].Layout = new LayoutDocument { X = Left + (index * ColumnWidth), Y = groundY, Rotation = 0 };
+            grounds[index].Layout = new LayoutDocument
+            {
+                X = Left + (index % MaxColumns * ColumnWidth),
+                Y = groundY + (index / MaxColumns * GroundRowHeight),
+                Rotation = 0,
+            };
         }
+    }
+
+    /// <summary>
+    /// Columns of at most <see cref="MaxColumns"/>, filled in order, with the height that gives the smallest
+    /// larger side; on a tie, the taller columns (fewer of them).
+    /// </summary>
+    private static List<List<ComponentDocument>> Pack(List<ComponentDocument> ordered)
+    {
+        var minimum = (ordered.Count + MaxColumns - 1) / MaxColumns;
+        var best = minimum;
+        var bestSide = double.MaxValue;
+        for (var height = ordered.Count; height >= minimum; height--)
+        {
+            var count = (ordered.Count + height - 1) / height;
+            var side = Math.Max(count * ColumnWidth, height * RowHeight);
+            if (side < bestSide)
+            {
+                (best, bestSide) = (height, side);
+            }
+        }
+
+        return [.. ordered.Chunk(best).Select(column => column.ToList())];
     }
 
     /// <summary>

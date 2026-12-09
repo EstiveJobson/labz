@@ -20,7 +20,7 @@ public sealed class WireRouterTests
         Assert.Equal(wires.Count, wires.Select(wire => wire.Id).Distinct(StringComparer.Ordinal).Count());
         foreach (var wire in wires)
         {
-            Assert.InRange(wire.Points.Count, 2, 3);
+            Assert.True(wire.Points.Count >= 2);
             for (var index = 1; index < wire.Points.Count; index++)
             {
                 var (a, b) = (wire.Points[index - 1], wire.Points[index]);
@@ -31,6 +31,22 @@ public sealed class WireRouterTests
             Assert.Equal(Geometry.Pin(components[wire.To.ComponentId], wire.To.Pin)!.At, wire.Points[^1]);
             Assert.StartsWith(wire.NetId + ":", wire.Id, StringComparison.Ordinal);
         }
+
+        Assert.Empty(AutoLayoutTests.Crossings(circuit));
+    }
+
+    // PR17-P3-5: the plain path from PV1.+ to S1.1 ran straight through the panel and over its − pin; the
+    // wire now leaves + to the left, goes round below the panel and enters S1 along its lead.
+    [Fact]
+    public void Ref1_panel_wire_goes_round_the_panel()
+    {
+        var circuit = Samples.Ref1Document().Modules.Circuits;
+
+        var wire = Assert.Single(WireRouter.RouteAll(circuit), wire => wire.Id == "PV_OUT:S1.1");
+
+        Assert.Equal(
+            [new DrawPoint(120, 160), new DrawPoint(60, 160), new DrawPoint(60, 220), new DrawPoint(240, 220), new DrawPoint(240, 160), new DrawPoint(300, 160)],
+            wire.Points);
     }
 
     [Fact]
@@ -81,7 +97,9 @@ public sealed class WireRouterTests
             [Component("R1", ComponentLibrary.Resistor, 0, 0, 90), Component("R2", ComponentLibrary.Resistor, 200, 200, 0)],
             Net("N1", ("R1", "2"), ("R2", "1")));
 
-        Assert.Equal([new DrawPoint(80, 0), new DrawPoint(200, 0), new DrawPoint(200, 100)], Assert.Single(WireRouter.RouteAll(horizontal)).Points);
+        // The plain bend (80,0) → (200,0) → (200,100) would enter R2 through its body, so the wire turns down in
+        // the gap and reaches R2.1 along its lead (PR17-P3-5).
+        Assert.Equal([new DrawPoint(80, 0), new DrawPoint(160, 0), new DrawPoint(160, 100), new DrawPoint(200, 100)], Assert.Single(WireRouter.RouteAll(horizontal)).Points);
         Assert.Equal([new DrawPoint(0, 80), new DrawPoint(0, 200), new DrawPoint(200, 200)], Assert.Single(WireRouter.RouteAll(vertical)).Points);
     }
 
