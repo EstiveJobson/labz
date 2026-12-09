@@ -241,6 +241,52 @@ public sealed class EditorBridgeTests
         Assert.Equal(parts.Count, parts.Select(part => part["id"]!.GetValue<string>()).Distinct().Count());
     }
 
+    // PR15-P3-5 (a): a patch has no parts, so a merge of two large nets, whose patch would pass the cap,
+    // is answered with the whole picture split into parts.
+    [Fact]
+    public void A_merge_of_two_large_nets_is_answered_as_a_split_state()
+    {
+        var dispatcher = new BridgeDispatcher();
+        dispatcher.Session.Load(TwoLargeNets(600), null);
+        var revision = dispatcher.Session.Revision;
+
+        var parts = Valid(dispatcher.Handle(Command("connectPins", """{ "from": { "componentId": "R1", "pin": "1" }, "to": { "componentId": "R601", "pin": "1" } }""")));
+
+        Assert.True(parts.Count > 1, "The merge should not fit in one message.");
+        Assert.All(parts, part =>
+        {
+            Assert.Equal(MessageTypes.StateChanged, part["type"]!.GetValue<string>());
+            Assert.Equal("web-1", part["replyTo"]!.GetValue<string>());
+            Assert.Equal(parts.Count, part["payload"]!["part"]!["count"]!.GetValue<int>());
+        });
+        var revisions = parts.Select(part => part["payload"]!["revision"]!.GetValue<long>()).Distinct().ToList();
+        Assert.True(Assert.Single(revisions) > revision);
+        Assert.Equal(1200, parts.Sum(part => part["payload"]!["components"]!.AsArray().Count));
+        var nets = parts.SelectMany(part => part["payload"]!["wires"]!.AsArray()).Select(wire => wire!["netId"]!.GetValue<string>()).Distinct().ToList();
+        Assert.Single(nets);
+    }
+
+    private static ProjectDocument TwoLargeNets(int perNet)
+    {
+        var project = new ProjectDocument { Id = Guid.NewGuid().ToString(), Name = "Duas redes grandes" };
+        var circuit = project.Modules.Circuits;
+        for (var i = 1; i <= 2 * perNet; i++)
+        {
+            circuit.Components.Add(new ComponentDocument
+            {
+                Id = $"R{i}",
+                Type = "resistor",
+                Params = new(StringComparer.Ordinal) { ["resistance"] = "1 kΩ" },
+                Pins = ["1", "2"],
+                Layout = new LayoutDocument { X = 100 * ((i - 1) % 40), Y = 120 * ((i - 1) / 40) },
+            });
+        }
+
+        circuit.Nets.Add(new NetDocument { Id = "NA", Connections = [.. Enumerable.Range(1, perNet).Select(i => new PinEndpoint { ComponentId = $"R{i}", Pin = "1" })] });
+        circuit.Nets.Add(new NetDocument { Id = "NB", Connections = [.. Enumerable.Range(perNet + 1, perNet).Select(i => new PinEndpoint { ComponentId = $"R{i}", Pin = "1" })] });
+        return project;
+    }
+
     private static BridgeDispatcher Open()
     {
         var dispatcher = new BridgeDispatcher();

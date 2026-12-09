@@ -103,6 +103,21 @@ describe('bridge client', () => {
     client.dispose();
   });
 
+  // PR15-P3-5 (c): a message over the cap is refused here, in pt-BR, and never reaches the host.
+  it('refuses a 70 kB command with too_large and never posts it', async () => {
+    const { webview, sent } = fakeWebView(() => []);
+    const postMessage = vi.spyOn(webview, 'postMessage');
+    const client = createBridgeClient(webview);
+
+    const failure = client.request('setParam', { componentId: 'R1', name: 'resistance', text: 'a'.repeat(70_000) });
+
+    await expect(failure).rejects.toBeInstanceOf(BridgeError);
+    await expect(failure).rejects.toMatchObject({ code: 'too_large', message: ptBR.messageTooLargeOutbound });
+    expect(postMessage).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
+    client.dispose();
+  });
+
   it('waits without a timeout for commands that may open a host dialog', async () => {
     vi.useFakeTimers();
     let replyTo = '';

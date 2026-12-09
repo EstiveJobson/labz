@@ -43,6 +43,12 @@ public sealed class SolveService
     /// <summary>The task of the newest request, for tests and shutdown.</summary>
     public Task Current { get; private set; } = Task.CompletedTask;
 
+    /// <summary>
+    /// Runs after a solve returns and before its result is published, for tests: a newer request that
+    /// arrives in that gap must still win (PR15-P3-5).
+    /// </summary>
+    internal Action<long>? AfterSolve { get; set; }
+
     /// <summary>Solves <paramref name="snapshot"/>, which must not change afterwards, for <paramref name="revision"/>.</summary>
     public void Schedule(ProjectDocument snapshot, long revision, bool immediate = false)
     {
@@ -106,6 +112,7 @@ public sealed class SolveService
 
             Publish(source, MessageTypes.SolveStatus, new SolveStatusPayload(revision, "running"));
             var result = Solve(snapshot, revision, _calculate, token);
+            AfterSolve?.Invoke(revision);
             lock (_gate)
             {
                 if (_current != source)
