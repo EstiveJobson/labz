@@ -14,6 +14,9 @@ internal sealed class FakeXai : HttpMessageHandler
 
     public List<(string? Authorization, string Body)> Requests { get; } = [];
 
+    /// <summary>The token each call got, so a test can see whether the caller cancelled it.</summary>
+    public List<CancellationToken> Tokens { get; } = [];
+
     /// <summary>A Responses API body whose only message holds <paramref name="text"/>.</summary>
     public static string ResponseBody(string text) => new JsonObject
     {
@@ -61,6 +64,7 @@ internal sealed class FakeXai : HttpMessageHandler
     {
         var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
         Requests.Add((request.Headers.Authorization?.ToString(), body));
+        Tokens.Add(cancellationToken);
         if (!replies.TryDequeue(out var reply))
         {
             throw new InvalidOperationException("FakeXai has no reply queued.");

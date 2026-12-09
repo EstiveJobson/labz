@@ -421,20 +421,137 @@ public sealed partial class AssistantBridgeTests : IDisposable
     [Fact]
     public async Task Cancel_stops_the_request_and_changes_nothing()
     {
-        var dispatcher = Dispatcher(key: FakeKey, ref1: true);
+        // A timeout of an hour, so only the cancel can stop the call (PR17-P3-1).
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true, timeout: TimeSpan.FromHours(1));
         _xai.Hang();
         var before = ProjectLoader.Save(dispatcher.Session.Project);
         Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "Explique." }""");
         await _events.WaitFor(MessageTypes.AssistantProgress, progress => progress["state"]!.GetValue<string>() == "running");
+        await WaitUntil(() => _xai.Tokens.Count == 1);
 
         var cancelled = Payload(Assert.Single(Send(dispatcher, "cancelAssistant", "{}")), MessageTypes.AssistantProgress);
-        await dispatcher.Assistant!.Current;
+        await dispatcher.Assistant!.Current.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.Equal("cancelled", cancelled["state"]!.GetValue<string>());
+        Assert.True(Assert.Single(_xai.Tokens).IsCancellationRequested, "The HTTP call was not cancelled.");
         Assert.DoesNotContain(_events.All, message => message["type"]!.GetValue<string>() == MessageTypes.AssistantReply);
         Assert.Equal(before, ProjectLoader.Save(dispatcher.Session.Project));
         var nothing = Payload(Assert.Single(Send(dispatcher, "cancelAssistant", "{}")), MessageTypes.Error);
         Assert.Equal("Não há pedido ao assistente em andamento.", nothing["message"]!.GetValue<string>());
+    }
+
+    // PR17-P3-1: a second question cancels the HTTP call of the first, and only the second is answered.
+    [Fact]
+    public async Task The_newest_request_wins_and_cancels_the_older_http_call()
+    {
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true, timeout: TimeSpan.FromHours(1));
+        _xai.Hang().Reply(ExplainReply);
+        var first = Payload(Assert.Single(Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "Explique." }""")), MessageTypes.AssistantProgress);
+        await _events.WaitFor(MessageTypes.AssistantProgress, progress => progress["state"]!.GetValue<string>() == "running");
+        await WaitUntil(() => _xai.Tokens.Count == 1);
+
+        var second = Payload(Assert.Single(Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "O LED está seguro?" }""")), MessageTypes.AssistantProgress);
+        var reply = await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+        await dispatcher.Assistant!.Current.WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.True(_xai.Tokens[0].IsCancellationRequested, "The first HTTP call was not cancelled.");
+        Assert.False(_xai.Tokens[1].IsCancellationRequested);
+        Assert.Equal(second["requestId"]!.GetValue<long>(), reply["requestId"]!.GetValue<long>());
+        Assert.NotEqual(first["requestId"]!.GetValue<long>(), second["requestId"]!.GetValue<long>());
+        Assert.Single(_events.All, message => message["type"]!.GetValue<string>() == MessageTypes.AssistantReply);
+    }
+
+    // PR17-P3-1: an idea of 200 parts with long roles would pass the 64 KiB cap; the reply drops the item details,
+    // then items, and still fits in one message.
+    [Fact]
+    public async Task A_reply_of_200_parts_with_long_roles_fits_in_one_message()
+    {
+        var dispatcher = Dispatcher(key: FakeKey);
+        _xai.Reply(LargeIdea(198));
+
+        Send(dispatcher, "askAssistant", """{ "mode": "idea", "text": "Muitos resistores em paralelo." }""");
+        var reply = await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+
+        var items = reply["proposal"]!["items"]!.AsArray();
+        Assert.InRange(items.Count, 1, 200);
+        Assert.All(items, item => Assert.Null(item!["detail"]));
+        Assert.Equal("BAT1 · Bateria", items[0]!["label"]!.GetValue<string>());
+    }
+
+    // PR17-P3-1: a rejected proposal is gone; accepting it afterwards answers stale and changes nothing.
+    [Fact]
+    public async Task Accepting_a_rejected_proposal_is_stale()
+    {
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true);
+        _xai.Reply(ExplainReply);
+        Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "O LED está seguro?" }""");
+        await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+        var proposalId = ProposalId();
+        Send(dispatcher, "decideProposal", $$"""{ "proposalId": {{proposalId}}, "decision": "reject" }""");
+        var before = ProjectLoader.Save(dispatcher.Session.Project);
+
+        var accepted = Payload(Assert.Single(Send(dispatcher, "decideProposal", $$"""{ "proposalId": {{proposalId}}, "decision": "accept" }""")), MessageTypes.ProposalUpdated);
+
+        Assert.Equal("stale", accepted["status"]!.GetValue<string>());
+        Assert.Equal("150 Ω", R1Resistance(dispatcher));
+        Assert.Equal(before, ProjectLoader.Save(dispatcher.Session.Project));
+    }
+
+    private static string LargeIdea(int resistors)
+    {
+        // 100 characters of 3 bytes each: with its values, every detail is about 350 bytes, 200 of them pass 64 KiB.
+        var role = new string('€', 100);
+        var components = new JsonArray
+        {
+            new JsonObject { ["id"] = "BAT1", ["type"] = "battery", ["role"] = role, ["params"] = new JsonArray
+                {
+                    new JsonObject { ["name"] = "nominalVoltage", ["value"] = "12 V" },
+                    new JsonObject { ["name"] = "internalResistance", ["value"] = "0,05 Ω" },
+                    new JsonObject { ["name"] = "capacity", ["value"] = "40 Ah" },
+                    new JsonObject { ["name"] = "usableDepthOfDischarge", ["value"] = "0,5" },
+                },
+            },
+            new JsonObject { ["id"] = "GND1", ["type"] = "ground", ["params"] = new JsonArray() },
+        };
+        var top = new JsonArray { "BAT1.+" };
+        var bottom = new JsonArray { "BAT1.-", "GND1.g" };
+        for (var i = 1; i <= resistors; i++)
+        {
+            components.Add(new JsonObject
+            {
+                ["id"] = $"R{i}",
+                ["type"] = "resistor",
+                ["role"] = role,
+                ["params"] = new JsonArray
+                {
+                    new JsonObject { ["name"] = "resistance", ["value"] = "10 kΩ" },
+                    new JsonObject { ["name"] = "powerRating", ["value"] = "1 W" },
+                },
+            });
+            top.Add($"R{i}.1");
+            bottom.Add($"R{i}.2");
+        }
+
+        return new JsonObject
+        {
+            ["summary"] = "Muitos resistores em paralelo numa bateria.",
+            ["components"] = components,
+            ["connections"] = new JsonArray
+            {
+                new JsonObject { ["net"] = "VBAT", ["pins"] = top },
+                new JsonObject { ["net"] = "0", ["pins"] = bottom },
+            },
+        }.ToJsonString();
+    }
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition())
+        {
+            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10), "Timed out.");
+            await Task.Delay(10);
+        }
     }
 
     // The idea prompt lists every library part, so it never drifts from what the reader accepts.

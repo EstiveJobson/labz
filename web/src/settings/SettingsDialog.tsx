@@ -38,17 +38,22 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       document={document}
       keyText={key}
       onKeyText={setKey}
-      onSaveKey={() => {
-        const typed = key.trim();
-        // The field is cleared at once, whatever the core answers: the key never stays on screen.
-        setKey('');
-        if (typed !== '') {
-          void actions.setAssistantSettings({ key: typed });
-        }
-      }}
+      onSaveKey={() => submitKey(key, setKey, (typed) => void actions.setAssistantSettings({ key: typed }))}
       onClose={onClose}
     />
   );
+}
+
+/**
+ * Saving the key: the field is cleared at once, whatever the core answers, so the key never stays on
+ * screen; a key with text is sent trimmed (PR17-P3-1).
+ */
+export function submitKey(typed: string, setKeyText: (text: string) => void, send: (key: string) => void): void {
+  const key = typed.trim();
+  setKeyText('');
+  if (key !== '') {
+    send(key);
+  }
 }
 
 /** The dialog's markup from a state, without hooks of the store, so tests can render it. */
