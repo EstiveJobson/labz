@@ -162,7 +162,7 @@ public sealed class SimulationBridgeTests
         Assert.All(replies, reply => Assert.InRange(Encoding.UTF8.GetByteCount(reply), 1, BridgeContract.MaxMessageBytes));
         Assert.Equal(Enumerable.Range(0, parts.Count), parts.Select(part => part["part"]!["index"]!.GetValue<int>()));
         var rows = parts.SelectMany(part => part["rows"]!.AsArray()).ToList();
-        Assert.Equal(SimulationProjector.MaxRows, rows.Count);
+        Assert.Equal(2001, rows.Count);
         Assert.Equal(0, rows[0]![0]!.GetValue<double>());
         Assert.Equal(5, rows[^1]![0]!.GetValue<double>());
         Assert.Equal(12, parts.SelectMany(part => part["series"]!.AsArray()).Count());
@@ -181,7 +181,7 @@ public sealed class SimulationBridgeTests
         Assert.Equal(SimulationProjector.MaxCells / 1000, rows.Count);
         Assert.InRange(replies.Sum(reply => (long)Encoding.UTF8.GetByteCount(reply)), 1, 6_000_000);
         Assert.Equal(SimulationProjector.MinRows, SimulationProjector.RowLimit(100_000));
-        Assert.Equal(SimulationProjector.MaxRows, SimulationProjector.RowLimit(13));
+        Assert.Equal(2001, SimulationProjector.RowLimit(13));
     }
 
     [Fact]

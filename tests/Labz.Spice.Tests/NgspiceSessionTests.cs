@@ -52,6 +52,42 @@ public sealed class NgspiceSessionTests
         Assert.Null(second.Vector("out"));
     }
 
+    // PR16-P3-3 (G04): each run drops the plots of the one before, so ngspice does not keep them all.
+    [Fact]
+    public void Runs_in_a_row_do_not_pile_up_plots()
+    {
+        var session = new NgspiceSession();
+        session.Run(Divider);
+        var plots = NgspiceSession.PlotNames();
+        Assert.NotEmpty(plots);
+
+        session.Run(["* other", "V1 a 0 DC 3", "R1 a 0 1k", ".op", ".end"]);
+        session.Run(Divider);
+
+        Assert.Equal(plots.Count, NgspiceSession.PlotNames().Count);
+    }
+
+    // PR16-P3-3 (G01): a chatty run keeps exactly 5000 log lines.
+    [Fact]
+    public void A_chatty_run_keeps_at_most_5000_log_lines()
+    {
+        // Every diode has its own model with an unknown parameter: three warning lines each.
+        var lines = new List<string> { "* chatty", "V1 in 0 DC 1", "R1 in 0 1k" };
+        for (var i = 0; i < 2000; i++)
+        {
+            lines.Add($"D{i} 0 0 M{i}");
+            lines.Add($".model M{i} D(IS=1e-14 FOO=1)");
+        }
+
+        lines.AddRange([".op", ".end"]);
+
+        var run = new NgspiceSession().Run(lines);
+
+        Assert.Equal(SpiceRunStatus.Done, run.Status);
+        Assert.True(run.Warnings.Count > 1700, $"Only {run.Warnings.Count} warnings.");
+        Assert.Equal(5000, run.Log.Count);
+    }
+
     // PR16-P3-2: a warning that does not stop the run is kept apart from the errors, and stays in the log.
     [Fact]
     public void A_warning_is_reported_and_the_run_still_finishes()

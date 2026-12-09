@@ -75,10 +75,13 @@ public sealed class SimulationTests
         Assert.DoesNotContain(outcome.Series, series => series.Default);
     }
 
-    [Fact]
-    public void Ac_on_the_rc_low_pass_finds_the_cutoff_with_minus_3_db_and_minus_45_degrees()
+    // SIM-5, also at 5 points per decade, where interpolating on a linear axis would miss (PR16-P3-3, I01).
+    [Theory]
+    [InlineData("100")]
+    [InlineData("5")]
+    public void Ac_on_the_rc_low_pass_finds_the_cutoff_with_minus_3_db_and_minus_45_degrees(string pointsPerDecade)
     {
-        var outcome = Done(Simulator.Simulate(SpiceCircuits.RcLowPass(), SpiceCircuits.Ac("V1", "OUT", "10 Hz", "100 kHz", "100")));
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.RcLowPass(), SpiceCircuits.Ac("V1", "OUT", "10 Hz", "100 kHz", pointsPerDecade)));
         var fc = 1 / (2 * Math.PI * 1e3 * 100e-9);
         var frequency = outcome.Sweep!.Values;
         var gain = outcome.Series.Single(series => series.Id == "node.OUT.V.dB").Values;

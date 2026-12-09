@@ -53,6 +53,18 @@ public sealed partial class NgspiceSession
 
     public string LibraryPath { get; }
 
+    /// <summary>
+    /// The plots ngspice holds in memory, for tests: each run drops the previous ones, so the list does
+    /// not grow from run to run (PR16-P3-3). Empty when ngspice is not loaded.
+    /// </summary>
+    internal static IReadOnlyList<string> PlotNames()
+    {
+        lock (Gate)
+        {
+            return s_library?.PlotNames() ?? [];
+        }
+    }
+
     /// <summary>Loads ngspice if it is not loaded yet. Returns a failure code when it cannot be loaded.</summary>
     public string? TryLoad()
     {
@@ -516,6 +528,7 @@ public sealed partial class NgspiceSession
         private readonly delegate* unmanaged[Cdecl]<nint, int> _command;
         private readonly delegate* unmanaged[Cdecl]<nint, int> _circ;
         private readonly delegate* unmanaged[Cdecl]<nint> _curPlot;
+        private readonly delegate* unmanaged[Cdecl]<nint> _allPlots;
         private readonly delegate* unmanaged[Cdecl]<nint, nint> _allVecs;
         private readonly delegate* unmanaged[Cdecl]<nint, VectorInfo*> _vecInfo;
         private readonly delegate* unmanaged[Cdecl]<byte> _running;
@@ -527,6 +540,7 @@ public sealed partial class NgspiceSession
             _command = (delegate* unmanaged[Cdecl]<nint, int>)NativeLibrary.GetExport(handle, "ngSpice_Command");
             _circ = (delegate* unmanaged[Cdecl]<nint, int>)NativeLibrary.GetExport(handle, "ngSpice_Circ");
             _curPlot = (delegate* unmanaged[Cdecl]<nint>)NativeLibrary.GetExport(handle, "ngSpice_CurPlot");
+            _allPlots = (delegate* unmanaged[Cdecl]<nint>)NativeLibrary.GetExport(handle, "ngSpice_AllPlots");
             _allVecs = (delegate* unmanaged[Cdecl]<nint, nint>)NativeLibrary.GetExport(handle, "ngSpice_AllVecs");
             _vecInfo = (delegate* unmanaged[Cdecl]<nint, VectorInfo*>)NativeLibrary.GetExport(handle, "ngGet_Vec_Info");
             _running = (delegate* unmanaged[Cdecl]<byte>)NativeLibrary.GetExport(handle, "ngSpice_running");
@@ -607,6 +621,18 @@ public sealed partial class NgspiceSession
                     }
                 }
             }
+        }
+
+        public IReadOnlyList<string> PlotNames()
+        {
+            var plots = new List<string>();
+            var names = (nint*)_allPlots();
+            for (var i = 0; names != null && names[i] != 0; i++)
+            {
+                plots.Add(Marshal.PtrToStringUTF8(names[i]) ?? string.Empty);
+            }
+
+            return plots;
         }
 
         public IReadOnlyDictionary<string, SpiceVector> ReadCurrentPlot()
