@@ -286,6 +286,9 @@
   <data name="AssistantUnknownModel" xml:space="preserve">
     <value>Modelo desconhecido: {0}.</value>
   </data>
+  <data name="AssistantKeyInvalid" xml:space="preserve">
+    <value>A chave tem caracteres inválidos. Cole só a chave da xAI.</value>
+  </data>
   <data name="AssistantKeyNotSaved" xml:space="preserve">
     <value>Não foi possível gravar a chave nesta conta do Windows. Nada foi alterado.</value>
   </data>

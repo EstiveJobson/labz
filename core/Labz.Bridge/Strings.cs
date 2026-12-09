@@ -172,6 +172,8 @@ internal static class Strings
 
     public static string AssistantKeyNotSaved => Get(nameof(AssistantKeyNotSaved));
 
+    public static string AssistantKeyInvalid => Get(nameof(AssistantKeyInvalid));
+
     public static string AssistantKeyNotCleared => Get(nameof(AssistantKeyNotCleared));
 
     public static string AssistantModelNotSaved => Get(nameof(AssistantModelNotSaved));

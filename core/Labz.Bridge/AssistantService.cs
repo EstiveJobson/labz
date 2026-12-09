@@ -68,6 +68,9 @@ public sealed class AssistantService : IDisposable
 
     public DateTimeOffset Now => _time.GetLocalNow();
 
+    /// <summary>An xAI key is visible ASCII only (0x21 to 0x7E), with no space, line break or accented letter.</summary>
+    internal static bool IsKeyText(string key) => key.Length > 0 && key.All(c => c is >= '!' and <= '~');
+
     /// <summary>The status when the host gave no assistant options.</summary>
     public static AssistantStatusPayload Off() => new(false, "none", ModelCatalog.Default, Models(), Strings.AssistantOff);
 
@@ -92,7 +95,13 @@ public sealed class AssistantService : IDisposable
             throw new EditException(Strings.AssistantUnknownModel(model));
         }
 
-        if (key is not null && (string.IsNullOrWhiteSpace(key) || !_credentials.Save(key)))
+        // A pasted line break or accented letter would be saved and then break every request (PR17-P3-2).
+        if (key is not null && !IsKeyText(key.Trim()))
+        {
+            throw new EditException(Strings.AssistantKeyInvalid);
+        }
+
+        if (key is not null && !_credentials.Save(key.Trim()))
         {
             throw new EditException(Strings.AssistantKeyNotSaved);
         }

@@ -153,6 +153,46 @@ public sealed partial class AssistantBridgeTests : IDisposable
         Assert.Contains("Configurações", none["message"]!.GetValue<string>(), StringComparison.Ordinal);
     }
 
+    // PR17-P3-2: a key with a line break, a space or an accented letter is refused in pt-BR and nothing is written.
+    [Theory]
+    [InlineData("line break")]
+    [InlineData("accent")]
+    [InlineData("space")]
+    [InlineData("tab")]
+    public void A_key_with_invalid_characters_is_refused_and_nothing_is_saved(string flaw)
+    {
+        var half = FakeKey.Length / 2;
+        var key = flaw switch
+        {
+            "line break" => FakeKey[..half] + "\n" + FakeKey[half..],
+            "accent" => FakeKey[..half] + "é" + FakeKey[half..],
+            "space" => FakeKey[..half] + " " + FakeKey[half..],
+            _ => FakeKey[..half] + "\t" + FakeKey[half..],
+        };
+        var dispatcher = Dispatcher();
+        var payload = new JsonObject { ["key"] = key }.ToJsonString();
+
+        var refused = Payload(Send(dispatcher, "setAssistantSettings", payload), MessageTypes.Error);
+
+        Assert.Equal("A chave tem caracteres inválidos. Cole só a chave da xAI.", refused["message"]!.GetValue<string>());
+        Assert.False(File.Exists(Path.Combine(_folder.FullName, CredentialStore.FileName)));
+        Assert.Equal("none", Status(dispatcher)["keySource"]!.GetValue<string>());
+        Assert.Empty(_xai.Requests);
+    }
+
+    // PR17-P3-2: spaces or a line break around a pasted key are not part of it.
+    [Fact]
+    public void A_pasted_key_is_saved_without_the_spaces_around_it()
+    {
+        var dispatcher = Dispatcher(key: null);
+        var payload = new JsonObject { ["key"] = " " + FakeKey + "\r\n" }.ToJsonString();
+
+        Payload(Send(dispatcher, "setAssistantSettings", payload), MessageTypes.AssistantStatus);
+
+        Assert.Equal("stored", Status(dispatcher)["keySource"]!.GetValue<string>());
+        Assert.True(File.Exists(Path.Combine(_folder.FullName, CredentialStore.FileName)));
+    }
+
     // AI-5: the exact body of a REF-1 question: system prompt with the never-compute rule, the project
     // without layout, the engine results with ids sorted, and the warnings. Set LABZ_UPDATE_GOLDEN=1 to rewrite it.
     [Fact]
