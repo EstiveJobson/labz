@@ -82,6 +82,28 @@ public class NumberCheckTests
         Assert.Equal(quoted, number.Text);
     }
 
+    // PR17-P3-3: a number with a unit the parser does not know is not compared as a bare number, so
+    // "12 kg" is not BAT1.nominalVoltage. Count words and joining words still leave the number bare.
+    [Theory]
+    [InlineData("A bateria pesa 12 kg.", false)]
+    [InlineData("Sobe 12 V/h.", false)]
+    [InlineData("São 12 xyz.", false)]
+    [InlineData("São 12 LEDs.", true)]
+    [InlineData("Ligue 3 vezes.", true)]
+    [InlineData("Entre 12 e 20.", true)]
+    public void A_number_with_an_unknown_unit_is_not_verified(string reply, bool verified)
+    {
+        EngineResult[] results =
+        [
+            new("BAT1.nominalVoltage", 12, KnownUnits.Volt, "test", []),
+            new("LOAD.cycles", 3, KnownUnits.Dimensionless, "test", []),
+        ];
+
+        var number = NumberCheck.Check(reply, results).First(segment => segment.Verified is not null);
+
+        Assert.Equal(verified, number.Verified);
+    }
+
     // PR17-P3-1: in "de 3 a 5 V" the "a" is the Portuguese word, not the ampere.
     [Fact]
     public void The_word_a_between_two_numbers_is_not_a_unit()

@@ -49,7 +49,11 @@ public static partial class NumberCheck
                 segments.Add(new TextSegment(text[at..match.Index]));
             }
 
-            var resultId = hasUnit ? MatchWithUnit(number, unit.Value, results) : MatchBare(number, results);
+            // A word the parser does not know right after a number ("12 kg", "12 V/h") is an unknown unit: the
+            // number is not compared as a bare one, unless the word counts things or joins words (PR17-P3-3).
+            var resultId = hasUnit ? MatchWithUnit(number, unit.Value, results)
+                : !unit.Success || IsPlainWord(unit.Value) ? MatchBare(number, results)
+                : null;
             segments.Add(new TextSegment(token, resultId is not null, resultId));
             at = match.Index + length;
         }
@@ -71,6 +75,22 @@ public static partial class NumberCheck
     /// </summary>
     private static bool IsUnit(string token) =>
         token != "a" && QuantityParser.TryParseWithUnit("1 " + token, out _, out _);
+
+    /// <summary>A count word ("30 LEDs", "3 vezes") or a short pt-BR word that joins others ("150 e 180", "de 3 a 5 V").</summary>
+    private static bool IsPlainWord(string word) => PlainWords.Contains(word);
+
+    private static readonly HashSet<string> PlainWords = new(
+        [
+            // Things a reply counts.
+            "led", "leds", "vez", "vezes", "ramo", "ramos", "componente", "componentes", "resistor", "resistores",
+            "peça", "peças", "painel", "painéis", "bateria", "baterias", "chave", "chaves", "diodo", "diodos",
+            "capacitor", "capacitores", "indutor", "indutores", "lâmpada", "lâmpadas", "fio", "fios", "nó", "nós",
+            "ligação", "ligações", "célula", "células", "string", "strings", "passo", "passos", "ponto", "pontos",
+            // Words that join others.
+            "a", "e", "o", "os", "as", "ou", "de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas",
+            "para", "por", "com", "que", "se", "um", "uma", "até", "entre", "mais", "menos", "cada",
+        ],
+        StringComparer.OrdinalIgnoreCase);
 
     private static string? MatchWithUnit(string number, string unit, IReadOnlyCollection<EngineResult> results)
     {
