@@ -48,14 +48,14 @@ At the end of each phase: run the full local checks, update this file, commit, p
 | UX-RESIZE | 3 | done | 0cb535d |
 | UX-AC | 3 | done | cff6620 |
 | UX-DC | 3 | done | cbaf1e4, 640238c |
-| PR15-P3-1 | 4 | todo | |
-| PR15-P3-2 | 4 | todo | |
-| PR15-P3-3 | 4 | todo | |
-| PR15-P3-4 | 4 | todo | |
-| PR15-P3-9 | 4 | todo | |
-| PR15-P3-10 | 4 | todo | |
-| PR15-P3-11 | 4 | todo | |
-| PR17-P3-7 | 4 | todo | |
+| PR15-P3-1 | 4 | done | eb9f494 |
+| PR15-P3-2 | 4 | done | b52bb85 |
+| PR15-P3-3 | 4 | done | 855e522 |
+| PR15-P3-4 | 4 | done | 7b92f0c |
+| PR15-P3-9 | 4 | done | c49ef03, 91e3ea4 |
+| PR15-P3-10 | 4 | done | 794787d |
+| PR15-P3-11 | 4 | done | 123f9ef |
+| PR17-P3-7 | 4 | done | 9e85f45 |
 | PR15-P3-5 | 5 | todo | |
 | PR15-P3-13 | 5 | todo (optional) | |
 | PR16-P3-2 | 5 | todo | |
@@ -284,3 +284,16 @@ Checkpoint 2 local run (2026-12-08, at 675ea68): all green. Web 157 tests, tools
 - UX-DC: series gained an optional `default` flag (additive, `v` stays 1). `DcDefaults` marks at most 6 curves per axis on a `.dc` sweep: the swept source, each battery and panel, the first LED, and the highest-power resistor with its rail. On REF-1 A swept on BAT1 that is 4 to 6 per axis, including `node.N_BAT.V`, `BAT1.I`, `PV1.I` and `node.N_LOAD.V`; every curve is still sent. The legend has a checkbox per curve, "Só os principais", "Mostrar todos", and a filter box above 8 curves; colours stay tied to each curve. The button text keeps the requested "Só os principais" wording. Tests: `DcDefaultsTests` (cap of 6, highest power rather than highest current), Spice `Dc_sweep_of_ref1_marks_four_to_six_main_curves_per_axis_and_keeps_every_curve` (red with the marking off), `.ac`/`.tran` tests assert nothing is marked, `Main_dc_curves_are_marked_default_and_the_others_leave_the_field_out`, web `legend.test.ts` and two panel tests (red with no defaults).
 
 Checkpoint 3 local run (2026-12-08, at 640238c): all green. Web 176 tests (19 files), tools 96, .NET 773 (Spice included), package built.
+
+### Phase 4 (editor and display)
+
+- PR15-P3-1: `FormatNumber` and `FormatPercent` round to the significant digits first and print every whole digit below 1e15 (12345 → "12345", 999,94e12 → "999940000000000"); from 1e15 up, or below 1e-12, they switch to scientific notation like `Format`. Tests in `QuantityTests`, including the round-up edges (9,99995 → "10", 999,95e12 → "1,000E+15").
+- PR15-P3-2: a closed power balance (the D12 band in `docs/engine.md`) reads "≈ 0 W"; an open one shows the leftover, such as "500 mW". Tests: `A_closed_power_balance_reads_about_zero_watts` (±3,4e-15 and 0) and `An_open_power_balance_shows_the_leftover`.
+- PR15-P3-3: the nodes already had their sizes before render, so the real cause was the results dock growing after the first solve and shrinking the pane. The fit now waits for `useNodesInitialized()` and a pane with a size, and refits once the pane size has settled for 120 ms while the view is still the fitted one (`web/src/canvas/fit.ts`, `useFitDrawing`). "Ajustar" uses the same fit. Tests: `fit.test.ts`. The timing is not checked live here; it is on the regression checklist.
+- PR15-P3-4: `MissingGround` only when the circuit has components. Tests: `ValidatorTests` and `GroundTests` (a blank project has no problem until a part is added).
+- PR15-P3-9: problem messages name the parameter of the part in pt-BR ("A resistência de R1 (…)", "O pino 2 de R1 não está ligado.", "Valor inválido na resistência de R1: …"), with the article from a gender mark in the Circuits catalog. Autosave text says "cópias automáticas". A typed value over 200 characters (40 for a simulation setting) is refused before the schema check with "O valor é longo demais.". The UI-1 test also scans the core and host `.resx` files for English.
+- PR15-P3-10: the window and the WebView2 default background come from one host `Theme` class whose hex values match `docs/design/tokens.css` (checked by a host test), so the app opens black instead of flashing `#F4F7FB`. The fallback message text and link use the light token colours so they stay readable.
+- PR15-P3-11: a new additive `setScenario` command (A, B or C) sets S1 and S2 through `ApplyParams`, so one undo restores both. `documentView.scenarios` is true only for the REF-1 project id with both switches; the top bar shows Noite/Dia only then, and the core refuses `setScenario` otherwise. A REF-1 rebuilt by hand from a blank canvas gets a new project id, so it has no selector; its switches still work from Propriedades. Tests: `ScenarioTests` (one undo, no step for the current scenario, another circuit with S1 and S2, REF-1 without S2) and web `scenario.test.tsx` (red with the old "any S1 and S2" rule).
+- PR17-P3-7: the assistant status now says "Chave gravada nesta conta do Windows.", like Settings. A UI-1 test scans the web, core and host catalogs for "chave salva", "guardada" or "armazenada".
+
+Checkpoint 4 local run (2026-12-09, at 9e85f45): all green. Web 188 tests (21 files), tools 96, .NET 804 (Spice included), package built.
