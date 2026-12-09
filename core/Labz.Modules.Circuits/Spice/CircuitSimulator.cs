@@ -51,6 +51,12 @@ public sealed class CircuitSimulator : IModuleSimulator
 
     public string LibraryPath => _session.LibraryPath;
 
+    /// <summary>
+    /// Changes the netlist lines just before ngspice reads them, for tests only: no circuit the editor
+    /// accepts makes ngspice 47 warn, so the warning path is tested with an extra line (PR16-P3-2).
+    /// </summary>
+    internal Func<IReadOnlyList<string>, IReadOnlyList<string>>? NetlistForTests { get; init; }
+
     /// <summary>The formulas every ngspice number names (CORE-6).</summary>
     public static void Register(FormulaRegistry registry)
     {
@@ -94,7 +100,8 @@ public sealed class CircuitSimulator : IModuleSimulator
     private SimulationOutcome Run(CircuitModel model, SimulationSettings settings, Netlist netlist, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         Action<bool>? waiting = progress is ISimulationProgress simulationProgress ? simulationProgress.Waiting : null;
-        var run = _session.Run(netlist.Lines, progress, cancellationToken, waiting);
+        var lines = NetlistForTests is null ? netlist.Lines : NetlistForTests(netlist.Lines);
+        var run = _session.Run(lines, progress, cancellationToken, waiting);
         var analysis = settings.Analysis;
         switch (run.Status)
         {

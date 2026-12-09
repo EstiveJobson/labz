@@ -255,6 +255,27 @@ public sealed class SimulationTests
         Assert.Equal(before, model.Canonical());
     }
 
+    // PR16-P3-2 (SIM-8): ngspice warns but finishes: Done, one non-blocking simulation_warning note in pt-BR,
+    // and the warning in the log. No circuit the editor accepts makes ngspice 47 warn, so a diode shorted to
+    // ground with a bad model parameter is added: it carries no current and changes no value.
+    [Fact]
+    public void A_run_with_an_ngspice_warning_is_done_with_a_warning_note_and_the_log_line()
+    {
+        var simulator = new CircuitSimulator
+        {
+            NetlistForTests = lines => [.. lines.Take(lines.Count - 1), "Dlabzwarn 0 0 labzwarn", ".model labzwarn D(IS=1e-14 FOO=1)", lines[^1]],
+        };
+
+        var outcome = Done(simulator.Simulate(SpiceCircuits.RcLowPass(), SpiceCircuits.Op()));
+
+        var note = Assert.Single(outcome.Problems);
+        Assert.Equal(ProblemCodes.SimulationWarning, note.Code);
+        Assert.False(note.Blocking);
+        Assert.Equal(Strings.SimWarnings(1), note.Message);
+        Assert.Equal("O ngspice emitiu 1 aviso(s). Veja o log da simulação.", note.Message);
+        Assert.Contains(outcome.Log, line => line.StartsWith("stderr Warning: Model issue", StringComparison.Ordinal));
+    }
+
     private static SimulationOutcome Done(SimulationOutcome outcome)
     {
         Assert.True(outcome.Status == SimulationStatus.Done, $"{outcome.Status}: {outcome.Message}\n{string.Join("\n", outcome.Log.TakeLast(20))}");

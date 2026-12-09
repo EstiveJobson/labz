@@ -52,6 +52,20 @@ public sealed class NgspiceSessionTests
         Assert.Null(second.Vector("out"));
     }
 
+    // PR16-P3-2: a warning that does not stop the run is kept apart from the errors, and stays in the log.
+    [Fact]
+    public void A_warning_is_reported_and_the_run_still_finishes()
+    {
+        var run = new NgspiceSession().Run(["* warns", "V1 in 0 DC 1", "R1 in out 1k", "D1 out 0 DX", ".model DX D(IS=1e-14 FOO=1)", ".op", ".end"]);
+
+        Assert.Equal(SpiceRunStatus.Done, run.Status);
+        Assert.Empty(run.Errors);
+        var warning = Assert.Single(run.Warnings);
+        Assert.StartsWith("Warning: Model issue", warning, StringComparison.Ordinal);
+        Assert.Contains("stderr " + warning, run.Log);
+        Assert.NotNull(run.Vector("out"));
+    }
+
     [Fact]
     public void A_transient_reports_progress()
     {
