@@ -25,6 +25,7 @@ Mark each line pass or fail, and note the version from the bottom of the Diagnó
 - [ ] Rotate (R), delete (Delete) and Esc work on the schematic, and not while typing in a field.
 - [ ] Ctrl+Z and Ctrl+Y undo and redo every edit, more than 50 steps back (CIR-2). A whole drag is one step.
 - [ ] Zoom −, + and "Ajustar" work; the symbols simplify when zoomed far out.
+- [ ] REF-1: the wire from the + of PV1 to S1 goes round below the panel instead of running through it and over its − pin; no wire runs through a symbol that is not one of its ends (PR17-P3-5).
 - [ ] Open REF-1 (Abrir exemplo): once Resultados fills in, the whole drawing shows, the last row of LEDs and its labels included. The same after resizing the window, as long as you did not zoom or pan (PR15-P3-3).
 
 ## Painéis redimensionáveis (UX-RESIZE)
@@ -69,8 +70,10 @@ These need Sérgio's xAI key and the internet. Nobody else handles the key.
 
 - [ ] In Configurações, paste the xAI key and click "Gravar chave". The field empties and the status reads "Chave gravada nesta conta do Windows.". The key is not in `%LOCALAPPDATA%\LABZ\logs`, `settings.json`, any `.labz.json` or the repository, and `assistant.credential` is not readable text (AI-1). `node tools/log-scan/scan-logs.mjs "$env:LOCALAPPDATA\LABZ\logs"` reports it clean.
 - [ ] AI-9: in Assistente → "Ideia → circuito", send "um painel solar de 18 V carregando uma bateria de 12 V que alimenta uma fita de LEDs com resistor". The proposal is equivalent to REF-1. Accept it, change only values to match REF-1, and it passes CIR-5 (results) and SIM-3 (Ponto de operação within 3% in A and C, 0.5% in B).
-- [ ] On REF-1, ask "Pergunta sobre o projeto" about a result (for example, why R1 heats up). The numbers in the answer show the engine result they came from; any number that does not match within 0.5% reads "não verificado".
-- [ ] Accept a change proposal: the value changes as one undo step, results update, and the history lists it with source Grok. Ask again and reject: the project and its save state stay as they were (AI-7).
+- [ ] Paste a key with a line break or an accented letter in the middle and click "Gravar chave": it reads "A chave tem caracteres inválidos. Cole só a chave da xAI." and the status keeps its old key source. Spaces or a line break around a pasted key are dropped (PR17-P3-2).
+- [ ] AI-9 with a long idea (for example 30 strings of LEDs): the accepted circuit fits in at most 8 columns and no wire runs through a symbol (PR17-P3-5).
+- [ ] On REF-1, ask "Pergunta sobre o projeto" about a result (for example, why R1 heats up). The numbers in the answer show the engine result they came from; any number that does not match within 0.5% reads "não verificado", and so does a number with a unit LABZ does not know, such as "12 kg" (PR17-P3-3).
+- [ ] Accept a change proposal: the value changes as one undo step, results update, and the history lists it with source Grok. Ask again and reject: the project and its save state stay as they were (AI-7). Accept a change, then Desfazer: the value and the Grok history entry both go away, and a save no longer mentions the new value (PR17-P3-4).
 - [ ] Offline: with Wi-Fi off, and again with the key removed ("Apagar chave gravada" and no `XAI_API_KEY`), sending shows a pt-BR status, and drawing, results and Simulação keep working (AI-8).
 
 ## Performance (notebook)

@@ -56,19 +56,19 @@ At the end of each phase: run the full local checks, update this file, commit, p
 | PR15-P3-10 | 4 | done | 794787d |
 | PR15-P3-11 | 4 | done | 123f9ef |
 | PR17-P3-7 | 4 | done | 9e85f45 |
-| PR15-P3-5 | 5 | todo | |
-| PR15-P3-13 | 5 | todo (optional) | |
-| PR16-P3-2 | 5 | todo | |
-| PR16-P3-3 | 5 | todo | |
-| PR16-P3-4 | 5 | todo | |
-| PR16-P3-5 | 5 | todo | |
+| PR15-P3-5 | 5 | done | 932f066 |
+| PR15-P3-13 | 5 | done | aeead2a |
+| PR16-P3-2 | 5 | done | 921b481 |
+| PR16-P3-3 | 5 | done | f3c45f1 |
+| PR16-P3-4 | 5 | done | 51b10f5 |
+| PR16-P3-5 | 5 | done | fbd753f, c8b1492 |
 | PR16-P3-6 | 5 (done with PR15-P2-1) | done | 14c4e72 |
-| PR17-P3-1 | 5 | todo | |
-| PR17-P3-2 | 5 | todo | |
-| PR17-P3-3 | 5 | todo | |
-| PR17-P3-4 | 5 | todo | |
-| PR17-P3-5 | 5 | todo | |
-| PR17-P3-6 | 5 | todo | |
+| PR17-P3-1 | 5 | done | c4e812f |
+| PR17-P3-2 | 5 | done | 824aecd |
+| PR17-P3-3 | 5 | done | b39a52d |
+| PR17-P3-4 | 5 | done | 0682851 |
+| PR17-P3-5 | 5 | done | 5b262bd |
+| PR17-P3-6 | 5 | done | d84732c |
 
 ## Baseline (Phase 0)
 
@@ -297,3 +297,20 @@ Checkpoint 3 local run (2026-12-08, at 640238c): all green. Web 176 tests (19 fi
 - PR17-P3-7: the assistant status now says "Chave gravada nesta conta do Windows.", like Settings. A UI-1 test scans the web, core and host catalogs for "chave salva", "guardada" or "armazenada".
 
 Checkpoint 4 local run (2026-12-09, at 9e85f45): all green. Web 188 tests (21 files), tools 96, .NET 804 (Spice included), package built.
+
+### Phase 5 (test hardening and the assistant)
+
+- PR16-P3-5: the CIR-3 test reports the edit-to-result latency in the test output and only fails past a 5 s deadline; a second test with a stand-in solve of 1,5 s shows a slow solve still publishes. Red with a 1 s deadline.
+- PR15-P3-5: (a) a merge of two 600-pin nets is answered as a split `stateChanged`, not a patch over the cap; (b) a new internal test seam, `SolveService.AfterSolve`, proves that a newer request cancels the token in flight and that a result for an older revision is never published; (c) the web client refuses a 70 kB command with `too_large` and never posts it. Each is red with its guard removed.
+- PR16-P3-4: a fake simulator proves a newer Simular cancels the run in flight and only the newest result is published.
+- PR16-P3-2: a new internal seam, `CircuitSimulator.NetlistForTests`, adds an unused diode with an unknown `.model` parameter, the only legal way found to make ngspice 47 warn without failing. The run is Done, with the pt-BR "O ngspice emitiu 1 aviso(s)." note and the `Warning` line in the log. A Spice session test checks the same at the netlist level.
+- PR16-P3-3: G04 (runs in a row do not pile up plots, read through the new internal `NgspiceSession.PlotNames()`), G01 (a chatty run keeps at most 5000 log lines), I01 (a unit test of `LogInterpolate`; the `.ac` theory over 100 and 5 points per decade does not kill I01 on its own), P01 (the thinning tests use the literal 2001) and W04 (a tick with no core label stays empty).
+- PR17-P3-1: tests for the ±0,5 % band edges, a negative result with or without its sign, "a" between two numbers, the HTTP token cancelled by a newer request, a 200-part reply that fits in one message, accepting a rejected proposal (stale), and the Settings key field cleared before sending.
+- PR17-P3-2: the core trims a pasted key and accepts only visible ASCII (0x21 to 0x7E); a line break, accent, space or tab is refused with "A chave tem caracteres inválidos. Cole só a chave da xAI." and nothing is written.
+- PR17-P3-3: a number followed by a word the parser does not know is compared as a bare number only for count words (LEDs, vezes, ramos, componentes, resistores…) and short joining words ("e", "a", "de"…); "12 kg", "12 V/h" and "12 xyz" are "não verificado".
+- PR17-P3-4: the undo snapshot holds the project history, so undoing an accepted change also drops its "grok" entry, in memory and in the saved file; redo brings both back.
+- PR17-P3-5: AutoLayout keeps the plain layout while it fits in 8 columns of at most 25 parts; larger circuits are packed into at most 8 columns, in the same order, with the column height that keeps the drawing closest to a square (a second band of 8 columns would only make it taller, so one is enough). Wires keep their straight or one-bend path when it stays out of every symbol; otherwise the new `DetourRouter` finds a path through the channels on the 20 px grid. 198 resistors in series or in parallel fit in 1,280 × 4,080 px; the size test allows 4,200 px (25 rows of 160 px plus the ground row) instead of the suggested 4,000. In REF-1 the PV1 + to S1 wire no longer runs through the panel and over its − pin. Routing all wires of the 500-part test schematic takes about 40 ms (open, undo, redo; it was about 1 ms), one net about 0,2 ms. Wires of different nets can still share a channel line; the router keeps vertical runs of each net on its own track where it can.
+- PR17-P3-6: the key in use is masked as "••••" in the reply text, as written and as JSON-escaped, before anything reads it; an echo server test finds no trace of the key in the messages to the web, the saved project or the log.
+- PR15-P3-13 (optional, done): UI-2 builds REF-1 through the bridge and matches the sample in scenarios A, B and C; CIR-2 checks a detour wire stays orthogonal and on its pins during a drag (`wirePath`); PRF-1 is a smoke test with generous budgets (generate 10 s, move 2 s, undo 10 s), not the fps gate.
+
+Checkpoint 5 local run (2026-12-09, at c8b1492): all green. Web 193 tests (21 files), tools 96, .NET 850 (Spice included), package built (licences present, no `*.xml`). The first run at aeead2a hit a race in the CIR-3 test (the result is published just before its "done" status); c8b1492 waits for the status, and five runs of `SolveTests` in a row then passed.
