@@ -5,6 +5,7 @@ import { EditorStore, type EditorState, type SimulationProgress, type Simulation
 import { ptBR } from '../i18n/pt-BR';
 import { WarningIcon } from '../ui/icons';
 import { Plot } from './Plot';
+import { curvesKey, filterAbove, filterCurves, hasMainCurves, mainOnlyHidden, toggleCurve } from './legend';
 import { plotGroups, seriesColor, type PlotGroup } from './plotOptions';
 
 /** The texts typed for each analysis. The core parses them; the web never reads a number from them. */
@@ -229,6 +230,9 @@ function ProgressIndicator({ progress }: { progress: SimulationProgress | undefi
   }
 
   const running = progress.state === 'running' || progress.state === 'scheduled';
+  // Running with a core text and no fraction: the core says why it waits (the previous run is still
+  // finishing). The text replaces "Simulando…".
+  const waiting = progress.state === 'running' && progress.fraction === undefined && progress.display !== undefined;
   return (
     <span className={`sim-status sim-${progress.state}`} role="status">
       {progress.state === 'running' && progress.fraction !== undefined && (
@@ -236,8 +240,8 @@ function ProgressIndicator({ progress }: { progress: SimulationProgress | undefi
           <span className="sim-bar-fill" style={{ width: `${progress.fraction * 100}%` }} />
         </span>
       )}
-      <span>{statusText(progress.state)}</span>
-      {running && progress.display !== undefined && <span className="mono">{progress.display}</span>}
+      <span>{waiting ? progress.display : statusText(progress.state)}</span>
+      {running && !waiting && progress.display !== undefined && <span className="mono">{progress.display}</span>}
     </span>
   );
 }
@@ -273,7 +277,7 @@ const SimulationBody = memo(function SimulationBody({
 }) {
   const groups = useMemo(() => plotGroups(result), [result]);
   const failed = result.status !== 'done' && result.status !== 'cancelled';
-  const side = stale || (failed && result.message !== undefined) || result.problems.length > 0 || result.values.length > 0 || showLog;
+  const side = stale || result.message !== undefined || result.problems.length > 0 || result.values.length > 0 || showLog;
 
   return (
     <div className="sim-body">
@@ -289,35 +293,66 @@ const SimulationBody = memo(function SimulationBody({
   );
 });
 
-/** A plot and its legend. Clicking a curve in the legend hides or shows it; that is view state only. */
+/**
+ * A plot and its legend. A checkbox per curve hides or shows it, the buttons go back to the main
+ * curves or show them all, and a long legend gets a filter box. That is view state for this session only.
+ */
 function PlotFigure({ result, group }: { result: SimulationResult; group: PlotGroup }) {
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
-  const toggle = (id: string) =>
-    setHidden((current) => {
-      const next = new Set(current);
-      if (!next.delete(id)) {
-        next.add(id);
-      }
-      return next;
-    });
+  // UX-DC: a .dc sweep starts with the core's main curves; new curves start over from them.
+  const key = curvesKey(group.series);
+  const [view, setView] = useState(() => ({ key, hidden: mainOnlyHidden(group.series) }));
+  const [filter, setFilter] = useState('');
+  const hidden = view.key === key ? view.hidden : mainOnlyHidden(group.series);
+  if (view.key !== key) {
+    setView({ key, hidden });
+  }
+
+  const setHidden = (next: ReadonlySet<string>) => setView({ key, hidden: next });
+  const main = hasMainCurves(group.series);
+  const filtering = group.series.length > filterAbove;
+  const listed = new Set(filterCurves(group.series, filtering ? filter : '').map((series) => series.id));
 
   return (
     <figure className="sim-plot">
       <Plot result={result} group={group} hidden={hidden} label={group.axis.label} />
-      <figcaption className="sim-legend" aria-label={ptBR.simCurves}>
-        {group.series.map((series, index) => (
-          <button
-            key={series.id}
-            type="button"
-            className="sim-legend-item"
-            aria-pressed={!hidden.has(series.id)}
-            title={ptBR.simToggleCurve}
-            onClick={() => toggle(series.id)}
-          >
-            <span className="sim-swatch" style={{ background: seriesColor(index) }} aria-hidden="true" />
-            {series.label}
-          </button>
-        ))}
+      <figcaption className="sim-legend" aria-label={`${ptBR.simCurves}: ${group.axis.label}`}>
+        {(main || filtering) && (
+          <div className="sim-legend-tools">
+            {main && (
+              <button type="button" className="sim-legend-action" title={ptBR.simMainCurvesHint} onClick={() => setHidden(mainOnlyHidden(group.series))}>
+                {ptBR.simMainCurves}
+              </button>
+            )}
+            <button type="button" className="sim-legend-action" onClick={() => setHidden(new Set())}>
+              {ptBR.simAllCurves}
+            </button>
+            {filtering && (
+              <input
+                type="search"
+                className="sim-legend-filter"
+                aria-label={ptBR.simFilterCurves}
+                placeholder={ptBR.simFilterPlaceholder}
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+              />
+            )}
+          </div>
+        )}
+        <ul className="sim-legend-list">
+          {/* Colors follow the curve's place in the plot, so filtering or hiding never repaints a curve. */}
+          {group.series.map((series, index) =>
+            listed.has(series.id) ? (
+              <li key={series.id}>
+                <label className="sim-legend-item" title={ptBR.simToggleCurve}>
+                  <input type="checkbox" checked={!hidden.has(series.id)} onChange={() => setHidden(toggleCurve(hidden, series.id))} />
+                  <span className="sim-swatch" style={{ background: seriesColor(index) }} aria-hidden="true" />
+                  {series.label}
+                </label>
+              </li>
+            ) : null,
+          )}
+          {listed.size === 0 && <li className="sim-legend-empty">{ptBR.simNoCurveMatch}</li>}
+        </ul>
       </figcaption>
     </figure>
   );
@@ -339,8 +374,10 @@ function SimulationSide({ result, stale, failed, showLog, wide }: { result: Simu
             <span>{result.message}</span>
           </div>
         )}
-        {result.problems.length > 0 && (
+        {((!failed && result.message !== undefined) || result.problems.length > 0) && (
           <ul className="sim-notes">
+            {/* UX-AC: a finished run explains in the core's words why there is no curve, or why it is flat. */}
+            {!failed && result.message !== undefined && <li className="sim-note-message">{result.message}</li>}
             {result.problems.map((problem, index) => (
               <li key={`${problem.code}-${index}`}>{problem.message}</li>
             ))}

@@ -3,7 +3,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Labz.Bridge;
 using Microsoft.Web.WebView2.Core;
@@ -56,6 +55,9 @@ public partial class MainWindow : Window
 
         Loaded += OnLoaded;
         Closing += (_, _) => _ = Task.Run(() => _dispatcher.AutosaveNow()).Wait(TimeSpan.FromSeconds(2));
+
+        // A simulation still running gets a bounded time to halt; ngspice is never unloaded under it.
+        Closed += (_, _) => _dispatcher.Shutdown(TimeSpan.FromSeconds(2));
     }
 
     /// <summary>The app's data folder: settings, unsaved snapshots and the WebView2 profile.</summary>
@@ -85,7 +87,7 @@ public partial class MainWindow : Window
 
             var userData = Path.Combine(DataRoot, "WebView2");
             var environment = await CoreWebView2Environment.CreateAsync(null, userData);
-            var webView = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(0xF4, 0xF7, 0xFB) };
+            var webView = new WebView2 { DefaultBackgroundColor = Theme.BackgroundColor };
             Host.Children.Add(webView);
             await webView.EnsureCoreWebView2Async(environment);
 
@@ -190,12 +192,12 @@ public partial class MainWindow : Window
             Margin = new Thickness(32),
             FontSize = 16,
             TextWrapping = TextWrapping.Wrap,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x0B, 0x1F, 0x33)),
+            Foreground = Theme.TextBrush,
         };
         text.Inlines.Add(new Run(message));
         if (link is not null)
         {
-            var hyperlink = new Hyperlink(new Run(link)) { NavigateUri = new Uri(link) };
+            var hyperlink = new Hyperlink(new Run(link)) { NavigateUri = new Uri(link), Foreground = Theme.LinkBrush };
             hyperlink.RequestNavigate += (_, args) =>
             {
                 Process.Start(new ProcessStartInfo(args.Uri.AbsoluteUri) { UseShellExecute = true });

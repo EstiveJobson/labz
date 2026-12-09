@@ -25,7 +25,8 @@ public static class CircuitValidator
         var problems = new List<ModuleProblem>();
         CheckPins(graph, problems);
         CheckRanges(model, problems);
-        if (!graph.HasGround)
+        // PR15-P3-4: a blank drawing has nothing to ground yet, so it opens without a blocking problem.
+        if (!graph.HasGround && model.Components.Count > 0)
         {
             problems.Add(new ModuleProblem(
                 ProblemCodes.MissingGround,
@@ -37,6 +38,7 @@ public static class CircuitValidator
         if (graph.HasGround)
         {
             CheckFloating(graph, problems);
+            CheckGroundReference(graph, problems);
         }
 
         return problems;
@@ -130,7 +132,7 @@ public static class CircuitValidator
                 ProblemCodes.OutOfRange,
                 Strings.OutOfRangeBetween(
                     component.Id,
-                    Strings.ParameterLabel(name),
+                    name,
                     Show(component, name),
                     QuantityFormatter.Format(new Quantity(min, unit.Dimension), unit),
                     QuantityFormatter.Format(new Quantity(max, unit.Dimension), unit)),
@@ -142,7 +144,7 @@ public static class CircuitValidator
     {
         if (component.HasValue(name) && component.Value(name) <= 0)
         {
-            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangePositive(component.Id, Strings.ParameterLabel(name), Show(component, name)), [component.Id]));
+            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangePositive(component.Id, name, Show(component, name)), [component.Id]));
         }
     }
 
@@ -150,7 +152,7 @@ public static class CircuitValidator
     {
         if (component.HasValue(name) && component.Value(name) < 0)
         {
-            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangeNegative(component.Id, Strings.ParameterLabel(name), Show(component, name)), [component.Id]));
+            problems.Add(new ModuleProblem(ProblemCodes.OutOfRange, Strings.OutOfRangeNegative(component.Id, name, Show(component, name)), [component.Id]));
         }
     }
 
@@ -258,6 +260,60 @@ public static class CircuitValidator
             problems.Add(new ModuleProblem(ProblemCodes.FloatingNode, Strings.Floating(Join(members)), members.ToList()));
         }
     }
+
+    /// <summary>
+    /// Sources whose network reaches the Terra only through LEDs, diodes or open switches (PR15-P2-1), for
+    /// example REF-1 after the wire from BAT1.- to the Terra is deleted: the LED strings still touch ground,
+    /// but no current can return to the source, so nothing in its network has a ground reference.
+    /// The network is joined through resistors, closed switches, inductors, capacitors and sources;
+    /// capacitors count so that a source loop behind a capacitor still solves as an island. A part that is
+    /// already reported as floating is not reported again.
+    /// </summary>
+    private static void CheckGroundReference(CircuitGraph graph, List<ModuleProblem> problems)
+    {
+        var structural = new NodeSets(graph.NodeCount);
+        var network = new NodeSets(graph.NodeCount);
+        foreach (var component in graph.Model.Components.Where(component => component.Pins.Count == 2))
+        {
+            var (first, second) = graph.Terminals(component);
+            structural.Union(first, second);
+            if (JoinsNetwork(component))
+            {
+                network.Union(first, second);
+            }
+        }
+
+        var unreferenced = new SortedSet<int>();
+        foreach (var source in graph.Model.Components.Where(IsSource))
+        {
+            var (first, _) = graph.Terminals(source);
+            if (!network.Same(first, CircuitGraph.GroundNode) && structural.Same(first, CircuitGraph.GroundNode))
+            {
+                unreferenced.Add(network.Find(first));
+            }
+        }
+
+        foreach (var root in unreferenced)
+        {
+            var members = new SortedSet<string>(StringComparer.Ordinal);
+            for (var node = 0; node < graph.NodeCount; node++)
+            {
+                if (network.Find(node) == root)
+                {
+                    members.UnionWith(graph.PinsAt(node).Select(pin => pin.ComponentId));
+                }
+            }
+
+            problems.Add(new ModuleProblem(ProblemCodes.FloatingNode, Strings.Floating(Join(members)), members.ToList()));
+        }
+    }
+
+    private static bool JoinsNetwork(Component component) => component.Type switch
+    {
+        ComponentLibrary.Led or ComponentLibrary.Diode => false,
+        ComponentLibrary.Switch => component.IsClosedSwitch,
+        _ => true,
+    };
 
     private static string Join(IEnumerable<string> ids) => string.Join(", ", ids);
 

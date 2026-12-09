@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import {
   checkCommits,
@@ -64,6 +65,34 @@ for (const text of flagged) {
 for (const text of allowed) {
   test(`allows: ${JSON.stringify(text).slice(0, 60)}`, () => {
     assert.deepEqual(findAttribution(text), []);
+  });
+}
+
+// PR15-P3-7: the cases the review found getting through. They are built from pieces so this file does not
+// carry them as plain text; each has a look-alike that must still pass.
+const piece = (...parts) => parts.join('');
+const reviewCases = [
+  { flagged: piece('Made', '-with: ', 'Cur', 'sor'), rule: 'Tool trailer', passes: 'Reviewed-by: Sérgio Vieira' },
+  { flagged: piece('Generated', '-by: ', 'Cla', 'ude'), rule: 'Tool trailer', passes: 'Signed-off-by: Sérgio Vieira <sergio@example.com>' },
+  { flagged: piece('Generated', '-with: ', 'Cla', 'ude Code'), rule: 'Tool trailer', passes: 'Tested-with: Windows 11 and WebView2 131' },
+  { flagged: piece('A', 'I', '-generated'), rule: 'AI-generated attribution', passes: 'Auto-generated TypeScript types from the schema.' },
+  { flagged: piece('Cla', 'ude', '-generated code'), rule: 'AI-generated attribution', passes: 'uPlot gets cursor: { show: false } and generated series.' },
+  { flagged: piece('with help ', 'from ', 'Cla', 'ude'), rule: 'AI assistance attribution', passes: 'with help from the review notes' },
+  { flagged: piece('feito ', 'com ', 'Cur', 'sor'), rule: 'pt-BR AI attribution', passes: 'Painel feito com React e CSS.' },
+  { flagged: piece('gerado com ', 'auxílio do ', 'Cla', 'ude'), rule: 'pt-BR AI attribution', passes: 'Valor gerado com auxílio do núcleo em C#.' },
+  { flagged: piece('desenvolvido ', 'com o ', 'Cla', 'ude'), rule: 'pt-BR AI attribution', passes: 'Motor desenvolvido com o ngspice como referência.' },
+  { flagged: piece('assistido ', 'por ', 'I', 'A'), rule: 'pt-BR AI attribution', passes: 'Teste assistido por Sérgio no notebook.' },
+  { flagged: piece('Texto produzido ', 'com a ajuda da ', 'I', 'A'), rule: 'pt-BR AI attribution', passes: 'Gráfico produzido com uPlot.' },
+];
+
+for (const { flagged: text, rule, passes } of reviewCases) {
+  test(`flags the review case for ${rule}: ${text.length} characters (PR15-P3-7)`, () => {
+    assert.ok(findAttribution(text).includes(rule), `${JSON.stringify(findAttribution(text))}`);
+    assert.ok(findAttribution(`feat: thing\n\n${text}`).length > 0);
+  });
+
+  test(`allows the look-alike ${JSON.stringify(passes).slice(0, 50)} (PR15-P3-7)`, () => {
+    assert.deepEqual(findAttribution(passes), []);
   });
 }
 
@@ -207,3 +236,17 @@ function silence() {
     },
   };
 }
+
+// PR15-P3-12: the docs speak of an "agent identity attribution case", never of a named tool's agent.
+test('no committed Markdown file names a tool agent identity (PR15-P3-12)', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const files = execFileSync('git', ['ls-files', '*.md'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const tools = [piece('cur', 'sor'), piece('cla', 'ude(?:\\s+code)?'), piece('co', 'pilot'), piece('co', 'dex'), piece('de', 'vin')];
+  const agent = new RegExp(String.raw`\b(?:${tools.join('|')})[\s-]+agent\b`, 'i');
+  assert.ok(files.length > 10);
+
+  const hits = files.filter((file) => agent.test(readFileSync(path.join(root, file), 'utf8')));
+
+  assert.deepEqual(hits, []);
+  assert.ok(agent.test(piece('a ', 'Cur', 'sor Agent', ' commit')));
+});

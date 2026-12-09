@@ -52,7 +52,7 @@ Modified nodal analysis with a dense LU solve:
 
 Nodes that have no DC path to ground (behind a capacitor, an open switch or an LED that is off) form islands. Each island is solved against a local reference, so the matrix never becomes singular. The voltage of such a node to ground is undetermined: the engine leaves out `node.{net}.V` and `{component}.V` for those, reports a non-blocking `undetermined_node` note, and gives zero current and power to components between islands. Currents inside an island, such as a battery loop behind a capacitor, are still exact.
 
-The power balance is checked inside the engine with the three-term band of D12, max(1e-9 W, 1e-12·Σ|P|, 1 pA·Σ|V|). The tests assert the plan's stricter |ΣP| ≤ 1e-9 W on every solved fixture, which satisfies both.
+The power balance is checked inside the engine with the three-term band of D12, max(1e-9 W, 1e-12·Σ|P|, 1 pA·Σ|V|). The tests assert the plan's stricter |ΣP| ≤ 1e-9 W on every solved fixture, which satisfies both. The Resultados panel reads "Balanço de potência fecha" with "≈ 0 W" when the sum is inside that band: what is left there is solver noise, such as 3,4E-15 W. An open balance is a blocking problem whose note names the leftover (PR15-P3-2).
 
 ## ENG-1: LEDs that do not conduct
 
@@ -78,8 +78,9 @@ Tests: `SolverTests` (reversed LED, three LEDs at 5 V, parallel LEDs, anti-paral
 Before solving, `CircuitValidator` reports, each with a pt-BR message and the components to highlight:
 
 - unconnected pins;
-- a missing ground;
+- a missing ground: ground comes only from a Terra (GND) component. A net id never makes a ground on its own; a net with the id `0` from an older file or a circuit proposal is renamed to a fresh `N{n}` id on load (PR15-P2-1);
 - parts with no path to ground through any component;
+- sources whose network reaches the Terra only through LEDs, diodes or open switches, so no current can return (for example REF-1 after the wire from BAT1.- to the Terra is deleted). The network is joined through resistors, closed switches, inductors, capacitors and sources, so a source loop behind a capacitor still solves as an island;
 - a source shorted by closed switches or inductors;
 - loops of ideal sources and conductors;
 - an LED with no series resistor across a source;

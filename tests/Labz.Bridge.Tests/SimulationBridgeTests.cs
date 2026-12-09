@@ -162,7 +162,7 @@ public sealed class SimulationBridgeTests
         Assert.All(replies, reply => Assert.InRange(Encoding.UTF8.GetByteCount(reply), 1, BridgeContract.MaxMessageBytes));
         Assert.Equal(Enumerable.Range(0, parts.Count), parts.Select(part => part["part"]!["index"]!.GetValue<int>()));
         var rows = parts.SelectMany(part => part["rows"]!.AsArray()).ToList();
-        Assert.Equal(SimulationProjector.MaxRows, rows.Count);
+        Assert.Equal(2001, rows.Count);
         Assert.Equal(0, rows[0]![0]!.GetValue<double>());
         Assert.Equal(5, rows[^1]![0]!.GetValue<double>());
         Assert.Equal(12, parts.SelectMany(part => part["series"]!.AsArray()).Count());
@@ -181,7 +181,7 @@ public sealed class SimulationBridgeTests
         Assert.Equal(SimulationProjector.MaxCells / 1000, rows.Count);
         Assert.InRange(replies.Sum(reply => (long)Encoding.UTF8.GetByteCount(reply)), 1, 6_000_000);
         Assert.Equal(SimulationProjector.MinRows, SimulationProjector.RowLimit(100_000));
-        Assert.Equal(SimulationProjector.MaxRows, SimulationProjector.RowLimit(13));
+        Assert.Equal(2001, SimulationProjector.RowLimit(13));
     }
 
     [Fact]
@@ -224,6 +224,65 @@ public sealed class SimulationBridgeTests
         var flat = SimulationProjector.LinearAxis("A", "Corrente (A)", KnownUnits.Ampere, [0, 0], pad: true);
         Assert.True(flat.Min < 0 && flat.Max > 0);
         Assert.Contains("0 A", flat.Ticks.Select(tick => tick.Display));
+    }
+
+    // UX-AC: a flat gain and phase, with numerical noise, get an axis of at least 6 dB and 10°, never a zoom into the noise.
+    [Fact]
+    public void A_flat_ac_response_gets_a_sane_axis_span_and_its_message()
+    {
+        var outcome = new SimulationOutcome(
+            SimulationStatus.Done,
+            SimulationAnalysis.Ac,
+            "O circuito não tem capacitor nem indutor, então a resposta é plana em todas as frequências. Adicione um C ou um L para ver uma curva.",
+            [],
+            new SimulationSweep("Frequência", KnownUnits.Hertz, true, [10, 100, 1000]),
+            [
+                new SimulationSeries("node.N_BAT.V.dB", "node.N_BAT.V", "Ganho de V(N_BAT)", KnownUnits.Decibel, [-34.151, -34.151 + 1e-9, -34.151 - 1e-9]),
+                new SimulationSeries("node.N_BAT.V.phase", "node.N_BAT.V", "Fase de V(N_BAT)", KnownUnits.Degree, [1e-12, -1e-12, 0]),
+            ],
+            new ResultStore(),
+            []);
+
+        var result = SimulationProjector.Project(1, 1, outcome);
+
+        var gain = result.Axes.Single(axis => axis.Id == "dB");
+        var phase = result.Axes.Single(axis => axis.Id == "°");
+        Assert.True(gain.Max - gain.Min >= 6, $"{gain.Min}..{gain.Max}");
+        Assert.InRange(-34.151, gain.Min, gain.Max);
+        Assert.True(phase.Max - phase.Min >= 10, $"{phase.Min}..{phase.Max}");
+        Assert.Equal(outcome.Message, result.Message);
+        Assert.Equal(2, result.Series.Count);
+
+        // A real Bode curve keeps its own range.
+        var curve = SimulationProjector.LinearAxis("dB", "Ganho (dB)", KnownUnits.Decibel, [-0.0004, -36.2], pad: true, SimulationProjector.MinSpan(KnownUnits.Decibel));
+        Assert.Equal((-40.0, 0.0), (curve.Min, curve.Max));
+    }
+
+    // UX-DC: the main curves carry "default": true; the others leave the field out, so v1 readers see no change.
+    [Fact]
+    public void Main_dc_curves_are_marked_default_and_the_others_leave_the_field_out()
+    {
+        var outcome = new SimulationOutcome(
+            SimulationStatus.Done,
+            SimulationAnalysis.Dc,
+            null,
+            [],
+            new SimulationSweep("Tensão de BAT1", KnownUnits.Volt, false, [9, 13]),
+            [
+                new SimulationSeries("node.N_BAT.V", "node.N_BAT.V", "V(N_BAT)", KnownUnits.Volt, [9, 13], Default: true),
+                new SimulationSeries("node.N1AB.V", "node.N1AB.V", "V(N1AB)", KnownUnits.Volt, [3, 3.1]),
+                new SimulationSeries("BAT1.I", "BAT1.I", "I(BAT1)", KnownUnits.Ampere, [0, 0.2], Default: true),
+            ],
+            new ResultStore(),
+            []);
+
+        var json = JsonNode.Parse(BridgeJson.Write(MessageTypes.SimulationResult, "core-m1", null, SimulationProjector.Project(1, 1, outcome)))!;
+        Assert.True(BridgeSchema.IsValid(json.ToJsonString()));
+
+        var series = json["payload"]!["series"]!.AsArray().ToDictionary(item => item!["id"]!.GetValue<string>(), item => item!.AsObject());
+        Assert.True(series["node.N_BAT.V"]["default"]!.GetValue<bool>());
+        Assert.True(series["BAT1.I"]["default"]!.GetValue<bool>());
+        Assert.False(series["node.N1AB.V"].ContainsKey("default"));
     }
 
     [Fact]

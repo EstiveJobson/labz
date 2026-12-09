@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Labz.Assistant;
 using Labz.Core.Engine;
@@ -11,8 +12,12 @@ using Labz.Modules.Circuits.Library;
 
 namespace Labz.Bridge;
 
-/// <summary>A proposal shown to the person and not yet decided. A change keeps Grok's reply, read again on accept.</summary>
-public sealed record PendingProposal(long ProposalId, string Idea, CircuitProposal? Circuit, string? ChangeReply);
+/// <summary>
+/// A proposal shown to the person and not yet decided. A change keeps Grok's reply, read again on accept, and the
+/// id and circuit fingerprint of the project it was asked about (PR17-P2-1).
+/// </summary>
+public sealed record PendingProposal(
+    long ProposalId, string Idea, CircuitProposal? Circuit, string? ChangeReply, string? ProjectId = null, string? CircuitHash = null);
 
 /// <summary>
 /// Runs assistant requests in the background (R6), like <see cref="SimulationService"/>: the dispatcher replies
@@ -64,6 +69,9 @@ public sealed class AssistantService : IDisposable
 
     public DateTimeOffset Now => _time.GetLocalNow();
 
+    /// <summary>An xAI key is visible ASCII only (0x21 to 0x7E), with no space, line break or accented letter.</summary>
+    internal static bool IsKeyText(string key) => key.Length > 0 && key.All(c => c is >= '!' and <= '~');
+
     /// <summary>The status when the host gave no assistant options.</summary>
     public static AssistantStatusPayload Off() => new(false, "none", ModelCatalog.Default, Models(), Strings.AssistantOff);
 
@@ -88,7 +96,13 @@ public sealed class AssistantService : IDisposable
             throw new EditException(Strings.AssistantUnknownModel(model));
         }
 
-        if (key is not null && (string.IsNullOrWhiteSpace(key) || !_credentials.Save(key)))
+        // A pasted line break or accented letter would be saved and then break every request (PR17-P3-2).
+        if (key is not null && !IsKeyText(key.Trim()))
+        {
+            throw new EditException(Strings.AssistantKeyInvalid);
+        }
+
+        if (key is not null && !_credentials.Save(key.Trim()))
         {
             throw new EditException(Strings.AssistantKeyNotSaved);
         }
@@ -164,6 +178,15 @@ public sealed class AssistantService : IDisposable
         lock (_gate)
         {
             return _pending.GetValueOrDefault(proposalId);
+        }
+    }
+
+    /// <summary>Forgets every proposal, when another project is loaded (PR17-P2-1).</summary>
+    public void ClearPending()
+    {
+        lock (_gate)
+        {
+            _pending.Clear();
         }
     }
 
@@ -268,7 +291,7 @@ public sealed class AssistantService : IDisposable
     private async Task<(AssistantReplyPayload? Reply, AssistantFailure? Failure, PendingProposal? Pending)> IdeaAsync(
         Running running, string key, string model, string idea, CancellationToken token)
     {
-        var result = await ProposalLoop.RunAsync(_client, key, IdeaRequest(model, idea), ReadCircuit, token).ConfigureAwait(false);
+        var result = await ProposalLoop.RunAsync(_client, key, IdeaRequest(model, idea), text => ReadCircuit(Mask(text, key)), token).ConfigureAwait(false);
         if (result.Failure is { } failure)
         {
             return (null, failure, null);
@@ -297,7 +320,7 @@ public sealed class AssistantService : IDisposable
     {
         var (request, results) = QuestionRequest(model, question, snapshot, token);
         var circuit = snapshot.Modules.Circuits;
-        var result = await ProposalLoop.RunAsync(_client, key, request, text => ReadChange(text, circuit), token).ConfigureAwait(false);
+        var result = await ProposalLoop.RunAsync(_client, key, request, text => ReadChange(Mask(text, key), circuit), token).ConfigureAwait(false);
         if (result.Failure is { } failure)
         {
             return (null, failure, null);
@@ -317,8 +340,25 @@ public sealed class AssistantService : IDisposable
         var proposalId = Interlocked.Increment(ref _nextProposal);
         var view = new ProposalView(proposalId, "change", string.Empty, [], [.. read.Proposal.Changes.Select(ChangeItem)]);
         var reply = new AssistantReplyPayload(running.RequestId, running.Mode, segments, view);
-        return (reply, null, new PendingProposal(proposalId, string.Empty, null, read.Text));
+        return (reply, null, new PendingProposal(proposalId, string.Empty, null, read.Text, snapshot.Id, CircuitFingerprint.Of(circuit)));
     }
+
+    /// <summary>
+    /// The reply with the key in use replaced by "••••", as written and as escaped in JSON, before anything
+    /// reads it: a reply that echoes the key never shows it in a segment, an item or a refusal (PR17-P3-6).
+    /// </summary>
+    internal static string Mask(string text, string key)
+    {
+        if (key.Length == 0)
+        {
+            return text;
+        }
+
+        var escaped = JsonSerializer.Serialize(key)[1..^1];
+        return text.Replace(key, KeyMask, StringComparison.Ordinal).Replace(escaped, KeyMask, StringComparison.Ordinal);
+    }
+
+    private const string KeyMask = "••••";
 
     private static ReadOutcome<CircuitProposal> ReadCircuit(string text)
     {

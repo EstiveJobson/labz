@@ -1,9 +1,9 @@
-import type { ComponentView } from '../../../schemas/generated/bridge.v1';
+import type { ComponentView, DocumentView } from '../../../schemas/generated/bridge.v1';
 
 /**
- * The REF-1 scenario switch (docs/design/README.md, open points): the contract has no scenario,
- * so the control is a shortcut that sets the state of S1 and S2, and what it shows follows the
- * switch states the core reports.
+ * The REF-1 scenario switch (docs/design/README.md, open points). The core says which project has
+ * scenarios (document.scenarios, REF-1 only) and sets S1 and S2 in one undo step (setScenario,
+ * PR15-P3-11); what the control shows follows the switch states the core reports.
  */
 export type ScenarioId = 'A' | 'B' | 'C';
 
@@ -26,6 +26,11 @@ export function currentScenario(components: ReadonlyMap<string, ComponentView>):
 
 export function hasScenarioSwitches(components: ReadonlyMap<string, ComponentView>): boolean {
   return switchNamed(components, 'S1') !== undefined && switchNamed(components, 'S2') !== undefined;
+}
+
+/** True for REF-1 only: the core marks its document, and both switches are still there. */
+export function showsScenarios(document: DocumentView | undefined, components: ReadonlyMap<string, ComponentView>): boolean {
+  return document?.scenarios === true && hasScenarioSwitches(components);
 }
 
 /** "S1 aberta · S2 fechada" from the core's own summaries of every switch. */

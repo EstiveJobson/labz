@@ -45,6 +45,15 @@ describe('plot options', () => {
     expect(options.series.slice(1).map((series) => series.label)).toEqual(['Ganho de V(OUT)']);
   });
 
+  // PR16-P3-3 (W04): a tick the core did not label shows no text, never a number uPlot made up.
+  it('leaves a tick with no core label empty', () => {
+    const [gain] = plotGroups(result());
+    const xAxis = plotOptions(gain!, { width: 600, height: 200 }).axes![0]!;
+    const self = {} as never;
+
+    expect(typeof xAxis.values === 'function' && xAxis.values(self, [10, 50, 1000], 0, 0, 0)).toEqual(['10 Hz', '', '1 kHz']);
+  });
+
   it('drops ticks that would overlap on a short plot and keeps the core labels for the rest', () => {
     expect(ticksThatFit([0, 5, 10, 15, 20], 200, 22)).toEqual([0, 5, 10, 15, 20]);
     expect(ticksThatFit([0, 5, 10, 15, 20], 60, 22)).toEqual([0, 10, 20]);

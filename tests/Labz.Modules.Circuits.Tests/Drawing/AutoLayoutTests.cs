@@ -2,6 +2,7 @@ using Labz.Core.Project;
 using Labz.Modules.Circuits.Assistant;
 using Labz.Modules.Circuits.Drawing;
 using Labz.Modules.Circuits.Editing;
+using Labz.Modules.Circuits.Library;
 using Labz.Modules.Circuits.Model;
 using Labz.Modules.Circuits.Tests.Assistant;
 
@@ -27,6 +28,44 @@ public class AutoLayoutTests
         var circuit = Samples.Ref1Document().Modules.Circuits;
         AutoLayout.Place(circuit);
         AssertLaidOut(circuit);
+    }
+
+    // PR17-P3-5: 198 resistors in series, 198 in parallel and 99 grounds used to be 31,840, 31,820 and
+    // 15,820 px long, with wires through other symbols. They now fit in 8 columns, under 4,200 px tall
+    // (25 rows of 160 px plus the ground row), with no wire through a symbol that is not one of its ends.
+    [Theory]
+    [InlineData("series")]
+    [InlineData("parallel")]
+    [InlineData("grounds")]
+    public void A_large_circuit_is_packed_and_no_wire_crosses_a_symbol(string shape)
+    {
+        var circuit = shape switch
+        {
+            "series" => Series(198),
+            "parallel" => Parallel(198),
+            _ => Grounds(99),
+        };
+
+        AutoLayout.Place(circuit);
+
+        AssertLaidOut(circuit, solve: false);
+        var boxes = circuit.Components.Select(Geometry.Bounds).ToList();
+        var width = boxes.Max(box => box.X + box.Width) - boxes.Min(box => box.X);
+        var height = boxes.Max(box => box.Y + box.Height) - boxes.Min(box => box.Y);
+        Assert.InRange(width, 0, AutoLayout.MaxColumns * AutoLayout.ColumnWidth);
+        Assert.InRange(height, 0, 4200);
+    }
+
+    // PR17-P3-5: a small circuit keeps its plain layout, one column per distance from the source.
+    [Fact]
+    public void A_small_circuit_keeps_one_column_per_distance()
+    {
+        var circuit = Series(3);
+
+        AutoLayout.Place(circuit);
+
+        Assert.Equal([120, 280, 440, 600], circuit.Components.Where(component => component.Type != ComponentLibrary.Ground).Select(component => component.Layout.X));
+        Assert.All(circuit.Components.Where(component => component.Type != ComponentLibrary.Ground), component => Assert.Equal(AutoLayout.Top, component.Layout.Y));
     }
 
     [Fact]
@@ -78,7 +117,101 @@ public class AutoLayoutTests
         Layout = new LayoutDocument { X = x, Y = y, Rotation = rotation },
     };
 
-    private static void AssertLaidOut(CircuitDocument circuit)
+    /// <summary>Wire segments that run through the box of a symbol that is neither end of the wire.</summary>
+    internal static List<string> Crossings(CircuitDocument circuit)
+    {
+        var found = new List<string>();
+        foreach (var wire in WireRouter.RouteAll(circuit))
+        {
+            for (var index = 1; index < wire.Points.Count; index++)
+            {
+                var (a, b) = (wire.Points[index - 1], wire.Points[index]);
+                var segment = new DrawBox(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+                foreach (var component in circuit.Components)
+                {
+                    if (component.Id != wire.From.ComponentId && component.Id != wire.To.ComponentId && Enters(segment, Geometry.Bounds(component)))
+                    {
+                        found.Add($"{wire.Id} crosses {component.Id}");
+                    }
+                }
+            }
+        }
+
+        return found;
+
+        // A segment is a box of zero width or height; it enters when it lies strictly inside along one axis
+        // and overlaps the open interval along the other.
+        static bool Enters(DrawBox segment, DrawBox box) =>
+            segment.X < box.X + box.Width && box.X < segment.X + segment.Width
+            && segment.Y < box.Y + box.Height && box.Y < segment.Y + segment.Height
+            || (segment.Width == 0 && segment.X > box.X && segment.X < box.X + box.Width && segment.Y < box.Y + box.Height && box.Y < segment.Y + segment.Height)
+            || (segment.Height == 0 && segment.Y > box.Y && segment.Y < box.Y + box.Height && segment.X < box.X + box.Width && box.X < segment.X + segment.Width);
+    }
+
+    private static CircuitDocument Series(int count)
+    {
+        var parts = new List<ComponentDocument> { Part("V1", ComponentLibrary.DcVoltageSource) };
+        var nets = new List<NetDocument> { Net("N0", ("V1", "+"), ("R1", "1")) };
+        for (var index = 1; index <= count; index++)
+        {
+            parts.Add(Part($"R{index}", ComponentLibrary.Resistor));
+            if (index < count)
+            {
+                nets.Add(Net($"N{index}", ($"R{index}", "2"), ($"R{index + 1}", "1")));
+            }
+        }
+
+        parts.Add(Part("GND", ComponentLibrary.Ground));
+        nets.Add(Net("NG", ("V1", "-"), ($"R{count}", "2"), ("GND", "g")));
+        return new CircuitDocument { Components = parts, Nets = nets };
+    }
+
+    private static CircuitDocument Parallel(int count)
+    {
+        var parts = new List<ComponentDocument> { Part("V1", ComponentLibrary.DcVoltageSource) };
+        var top = new List<(string, string)> { ("V1", "+") };
+        var bottom = new List<(string, string)> { ("V1", "-") };
+        for (var index = 1; index <= count; index++)
+        {
+            parts.Add(Part($"R{index}", ComponentLibrary.Resistor));
+            top.Add(($"R{index}", "1"));
+            bottom.Add(($"R{index}", "2"));
+        }
+
+        parts.Add(Part("GND", ComponentLibrary.Ground));
+        bottom.Add(("GND", "g"));
+        return new CircuitDocument { Components = parts, Nets = [Net("NA", [.. top]), Net("NG", [.. bottom])] };
+    }
+
+    /// <summary>A source and resistors in parallel, each resistor with its own ground symbol.</summary>
+    private static CircuitDocument Grounds(int count)
+    {
+        var parts = new List<ComponentDocument> { Part("V1", ComponentLibrary.DcVoltageSource) };
+        var top = new List<(string, string)> { ("V1", "+") };
+        var nets = new List<NetDocument>();
+        for (var index = 1; index <= count; index++)
+        {
+            parts.Add(Part($"R{index}", ComponentLibrary.Resistor));
+            parts.Add(Part($"GND{index}", ComponentLibrary.Ground));
+            top.Add(($"R{index}", "1"));
+            nets.Add(index == 1
+                ? Net("NG1", ("V1", "-"), ("R1", "2"), ("GND1", "g"))
+                : Net($"NG{index}", ($"R{index}", "2"), ($"GND{index}", "g")));
+        }
+
+        nets.Insert(0, Net("NA", [.. top]));
+        return new CircuitDocument { Components = parts, Nets = nets };
+    }
+
+    private static ComponentDocument Part(string id, string type) => new() { Id = id, Type = type, Pins = [.. ComponentLibrary.Get(type).Pins] };
+
+    private static NetDocument Net(string id, params (string Component, string Pin)[] pins) => new()
+    {
+        Id = id,
+        Connections = [.. pins.Select(pin => new PinEndpoint { ComponentId = pin.Component, Pin = pin.Pin })],
+    };
+
+    private static void AssertLaidOut(CircuitDocument circuit, bool solve = true)
     {
         foreach (var component in circuit.Components)
         {
@@ -117,6 +250,13 @@ public class AutoLayoutTests
             }
 
             Assert.Single(pins.Select(Find).Distinct());
+        }
+
+        // No wire runs through a symbol that is not one of its two ends (PR17-P3-5).
+        Assert.Empty(Crossings(circuit));
+        if (!solve)
+        {
+            return;
         }
 
         // The laid-out circuit still edits and solves like any other.

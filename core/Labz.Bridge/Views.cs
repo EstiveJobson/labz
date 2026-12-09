@@ -4,8 +4,19 @@ namespace Labz.Bridge;
 // Property names are written in camelCase and null properties are left out (BridgeJson.Options).
 // Every text a person reads is pt-BR and every number is already a display string.
 
-/// <summary>History is the newest project history entries (R6), left out when there are none.</summary>
-public sealed record DocumentView(string Name, string SaveState, string Status, string Autosave, IReadOnlyList<HistoryEntryView>? History = null);
+/// <summary>
+/// History is the newest project history entries (R6), left out when there are none. Id is the project id; it
+/// changes when another project loads (PR17-P2-1). Scenarios is true for REF-1 only, whose S1 and S2 are the Noite/Dia
+/// scenario switches (PR15-P3-11), and left out otherwise.
+/// </summary>
+public sealed record DocumentView(
+    string Name,
+    string SaveState,
+    string Status,
+    string Autosave,
+    IReadOnlyList<HistoryEntryView>? History = null,
+    string? Id = null,
+    bool? Scenarios = null);
 
 public sealed record UsageEntryView(string Target, string Label, string Display);
 
@@ -102,7 +113,8 @@ public sealed record SimulationTickView(double Value, string Display);
 
 public sealed record SimulationAxisView(string Id, string Label, string Unit, string Scale, double Min, double Max, IReadOnlyList<SimulationTickView> Ticks);
 
-public sealed record SimulationSeriesView(string Id, string ResultId, string Label, string Axis);
+/// <param name="Default">True for a main curve the plot shows first (UX-DC). Null, and so left out of the JSON, otherwise.</param>
+public sealed record SimulationSeriesView(string Id, string ResultId, string Label, string Axis, bool? Default = null);
 
 public sealed record SimulationValueView(string ResultId, string Label, string Source, string Display);
 

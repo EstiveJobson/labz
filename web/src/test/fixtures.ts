@@ -13,6 +13,7 @@ export function fixture<T>(name: string): T {
 export const stateChanged = () => fixture<StateChangedEvent>('state-changed.json');
 export const solveResult = () => fixture<SolveResultEvent>('solve-result.json');
 export const simulationResult = () => fixture<SimulationResultEvent>('simulation-result.json');
+export const simulationDcResult = () => fixture<SimulationResultEvent>('simulation-result-dc.json');
 export const simulationProgress = () => fixture<SimulationProgressEvent>('simulation-progress.json');
 
 /** A resistor view with pin 1 at (x, y) and rotation 0, as the core would send it. */

@@ -47,6 +47,8 @@ export class EditorActions {
   connect = (from: { componentId: string; pin: string }, to: { componentId: string; pin: string }) => void this.send('connectPins', { from, to });
   setParam = (componentId: string, name: string, text: string) => this.send('setParam', { componentId, name, text });
   setUsage = (target: string, text: string) => this.send('setUsage', { target, text });
+  /** One undo step for both REF-1 switches (PR15-P3-11). */
+  setScenario = (scenario: 'A' | 'B' | 'C') => this.send('setScenario', { scenario });
   setAutosaveInterval = (text: string) => this.send('setAutosaveInterval', { text });
   undo = () => void this.send('undo', {});
   redo = () => void this.send('redo', {});

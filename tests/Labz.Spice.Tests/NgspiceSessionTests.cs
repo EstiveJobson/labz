@@ -52,6 +52,56 @@ public sealed class NgspiceSessionTests
         Assert.Null(second.Vector("out"));
     }
 
+    // PR16-P3-3 (G04): each run drops the plots of the one before, so ngspice does not keep them all.
+    [Fact]
+    public void Runs_in_a_row_do_not_pile_up_plots()
+    {
+        var session = new NgspiceSession();
+        session.Run(Divider);
+        var plots = NgspiceSession.PlotNames();
+        Assert.NotEmpty(plots);
+
+        session.Run(["* other", "V1 a 0 DC 3", "R1 a 0 1k", ".op", ".end"]);
+        session.Run(Divider);
+
+        Assert.Equal(plots.Count, NgspiceSession.PlotNames().Count);
+    }
+
+    // PR16-P3-3 (G01): a chatty run keeps exactly 5000 log lines.
+    [Fact]
+    public void A_chatty_run_keeps_at_most_5000_log_lines()
+    {
+        // Every diode has its own model with an unknown parameter: three warning lines each.
+        var lines = new List<string> { "* chatty", "V1 in 0 DC 1", "R1 in 0 1k" };
+        for (var i = 0; i < 2000; i++)
+        {
+            lines.Add($"D{i} 0 0 M{i}");
+            lines.Add($".model M{i} D(IS=1e-14 FOO=1)");
+        }
+
+        lines.AddRange([".op", ".end"]);
+
+        var run = new NgspiceSession().Run(lines);
+
+        Assert.Equal(SpiceRunStatus.Done, run.Status);
+        Assert.True(run.Warnings.Count > 1700, $"Only {run.Warnings.Count} warnings.");
+        Assert.Equal(5000, run.Log.Count);
+    }
+
+    // PR16-P3-2: a warning that does not stop the run is kept apart from the errors, and stays in the log.
+    [Fact]
+    public void A_warning_is_reported_and_the_run_still_finishes()
+    {
+        var run = new NgspiceSession().Run(["* warns", "V1 in 0 DC 1", "R1 in out 1k", "D1 out 0 DX", ".model DX D(IS=1e-14 FOO=1)", ".op", ".end"]);
+
+        Assert.Equal(SpiceRunStatus.Done, run.Status);
+        Assert.Empty(run.Errors);
+        var warning = Assert.Single(run.Warnings);
+        Assert.StartsWith("Warning: Model issue", warning, StringComparison.Ordinal);
+        Assert.Contains("stderr " + warning, run.Log);
+        Assert.NotNull(run.Vector("out"));
+    }
+
     [Fact]
     public void A_transient_reports_progress()
     {
@@ -89,6 +139,71 @@ public sealed class NgspiceSessionTests
         Assert.Equal(SpiceRunStatus.Cancelled, run.Status);
         Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1), $"halt took {clock.Elapsed}");
         Assert.Equal(SpiceRunStatus.Done, session.Run(Divider).Status);
+    }
+
+    [Fact]
+    public void A_halt_timeout_never_unloads_a_running_library()
+    {
+        // PR16-P2-crash: an .op ignores bg_halt. Unloading ngspice under its running thread killed the
+        // process; now the run is left to finish and the next run waits for it.
+        var saved = NgspiceSession.HaltTimeout;
+        NgspiceSession.HaltTimeout = TimeSpan.FromMilliseconds(50);
+        try
+        {
+            var session = new NgspiceSession();
+            Assert.Equal(SpiceRunStatus.Done, session.Run(Divider).Status);
+
+            using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+            var slow = session.Run(SlowNetlists.DiodeBranchesOp(30_000), cancellationToken: cancel.Token);
+
+            Assert.Equal(SpiceRunStatus.Cancelled, slow.Status);
+            Assert.Equal(SpiceFailureCodes.HaltTimeout, slow.FailureCode);
+
+            // A request cancelled while it waits for the previous run never starts.
+            using var gone = new CancellationTokenSource();
+            var waits = 0;
+            var skipped = session.Run(Divider, cancellationToken: gone.Token, waiting: starts =>
+            {
+                waits += starts ? 1 : 100;
+                gone.Cancel();
+            });
+            Assert.Equal(SpiceRunStatus.Cancelled, skipped.Status);
+            Assert.Equal(1, waits);
+            Assert.Empty(skipped.Log);
+
+            // The next one waits for the old run to end and then works in the same, still loaded, library.
+            var ended = false;
+            var next = session.Run(Divider, waiting: starts =>
+            {
+                if (starts)
+                {
+                    waits++;
+                }
+                else
+                {
+                    ended = true;
+                }
+            });
+            Assert.Equal(2, waits);
+            Assert.True(ended);
+            Assert.Equal(SpiceRunStatus.Done, next.Status);
+            Assert.Equal(5.0, next.Vector("out")!.Real[0], 9);
+            Assert.Null(next.Vector("n1"));
+        }
+        finally
+        {
+            NgspiceSession.HaltTimeout = saved;
+        }
+    }
+
+    [Fact]
+    public void Shutdown_with_nothing_running_returns_at_once()
+    {
+        Assert.Equal(SpiceRunStatus.Done, new NgspiceSession().Run(Divider).Status);
+        var clock = Stopwatch.StartNew();
+        Assert.True(NgspiceSession.Shutdown(TimeSpan.FromSeconds(5)));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1));
+        Assert.Equal(SpiceRunStatus.Done, new NgspiceSession().Run(Divider).Status);
     }
 
     [Fact]

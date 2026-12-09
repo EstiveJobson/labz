@@ -24,6 +24,7 @@ import type {
   SaveProjectCommand,
   SetAutosaveIntervalCommand,
   SetParamCommand,
+  SetScenarioCommand,
   SetUsageCommand,
   SolveResultEvent,
   SolveStatusEvent,
@@ -239,6 +240,14 @@ const typedValid = {
       "text": "6 h"
     }
   } satisfies SetUsageCommand,
+  'set-scenario.json': {
+    "v": 1,
+    "type": "setScenario",
+    "id": "web-18",
+    "payload": {
+      "scenario": "B"
+    }
+  } satisfies SetScenarioCommand,
   'solve-result.json': {
     "v": 1,
     "type": "solveResult",
@@ -331,6 +340,7 @@ const typedValid = {
       "revision": 3,
       "document": {
         "name": "Projeto sem nome",
+        "id": "7d3f1c2a-0000-4000-8000-000000000001",
         "saveState": "unsaved",
         "status": "Alterações não salvas",
         "autosave": "2 min"
@@ -541,6 +551,23 @@ const typedValid = {
       ]
     }
   } satisfies StatePatchEvent,
+  'state-patch-scenarios.json': {
+    "v": 1,
+    "type": "statePatch",
+    "id": "core-31",
+    "replyTo": "web-31",
+    "payload": {
+      "revision": 1,
+      "document": {
+        "name": "REF-1 painel solar, bateria e LEDs",
+        "id": "3f1c0a7e-5b44-4d2a-8c11-0a1b2c3d4e5f",
+        "scenarios": true,
+        "saveState": "unsaved",
+        "status": "Ainda não salvo",
+        "autosave": "2 min"
+      }
+    }
+  } satisfies StatePatchEvent,
   'summarize-diagnostics.json': {
     "v": 1,
     "type": "summarizeDiagnostics",
@@ -741,6 +768,86 @@ const typedValid = {
       ]
     }
   } satisfies SimulationResultEvent,
+  'simulation-result-dc.json': {
+    "v": 1,
+    "type": "simulationResult",
+    "id": "core-m12",
+    "payload": {
+      "simulationId": 3,
+      "revision": 5,
+      "analysis": "dc",
+      "status": "done",
+      "source": "ngspice",
+      "problems": [],
+      "axes": [
+        {
+          "id": "x",
+          "label": "Tensão de V1 (V)",
+          "unit": "V",
+          "scale": "linear",
+          "min": 0,
+          "max": 10,
+          "ticks": [
+            {
+              "value": 0,
+              "display": "0 V"
+            },
+            {
+              "value": 10,
+              "display": "10 V"
+            }
+          ]
+        },
+        {
+          "id": "V",
+          "label": "Tensão (V)",
+          "unit": "V",
+          "scale": "linear",
+          "min": 0,
+          "max": 10,
+          "ticks": [
+            {
+              "value": 0,
+              "display": "0 V"
+            },
+            {
+              "value": 10,
+              "display": "10 V"
+            }
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "node.IN.V",
+          "resultId": "node.IN.V",
+          "label": "V(IN)",
+          "axis": "V",
+          "default": true
+        },
+        {
+          "id": "node.MID.V",
+          "resultId": "node.MID.V",
+          "label": "V(MID)",
+          "axis": "V"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          5
+        ]
+      ],
+      "values": [],
+      "log": []
+    }
+  } satisfies SimulationResultEvent,
   'request-assistant-status.json': {
     "v": 1,
     "type": "requestAssistantStatus",
@@ -798,7 +905,7 @@ const typedValid = {
           "label": "Grok 4.7 (casos complexos)"
         }
       ],
-      "message": "Assistente pronto. Chave salva nesta conta do Windows."
+      "message": "Assistente pronto. Chave gravada nesta conta do Windows."
     }
   } satisfies AssistantStatusEvent,
   'assistant-progress.json': {

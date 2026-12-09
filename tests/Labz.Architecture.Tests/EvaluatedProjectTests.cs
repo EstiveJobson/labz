@@ -11,11 +11,38 @@ public class EvaluatedProjectTests
     [MemberData(nameof(CoreProjects))]
     public void Core_project_evaluates_without_windows_ui_reference(string project)
     {
-        var evaluated = EvaluatedProjectRules.Evaluate(Path.Combine(Root, project));
+        foreach (var configuration in EvaluatedProjectRules.Configurations)
+        {
+            var evaluated = EvaluatedProjectRules.Evaluate(Path.Combine(Root, project), configuration);
 
-        Assert.False(string.IsNullOrEmpty(evaluated.Properties["TargetFramework"]), $"{project} did not evaluate.");
-        var violations = EvaluatedProjectRules.FindViolations(evaluated);
-        Assert.True(violations.Count == 0, $"{project}: {string.Join("; ", violations)}");
+            Assert.False(string.IsNullOrEmpty(evaluated.Properties["TargetFramework"]), $"{project} did not evaluate in {configuration}.");
+            var violations = EvaluatedProjectRules.FindViolations(evaluated);
+            Assert.True(violations.Count == 0, $"{project} ({configuration}): {string.Join("; ", violations)}");
+        }
+    }
+
+    // PR15-P3-6: a setting that only Release turns on must be caught too.
+    [Fact]
+    public void A_release_only_UseWPF_is_caught()
+    {
+        using var project = new TempProject(
+            "<PropertyGroup><TargetFramework>net10.0</TargetFramework>"
+            + "<UseWPF Condition=\"'$(Configuration)'=='Release'\">true</UseWPF></PropertyGroup>");
+
+        Assert.Empty(EvaluatedProjectRules.FindViolations(EvaluatedProjectRules.Evaluate(project.Path, "Debug")));
+        Assert.Contains("UseWPF evaluates to true", project.Violations());
+    }
+
+    [Fact]
+    public void A_release_only_WebView2_package_reference_is_caught()
+    {
+        using var project = new TempProject(
+            "<PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>"
+            + "<ItemGroup Condition=\"'$(Configuration)'=='Release'\">"
+            + "<PackageReference Include=\"Microsoft.Web.WebView2\" Version=\"1.0.0\" /></ItemGroup>");
+
+        Assert.Empty(EvaluatedProjectRules.FindViolations(EvaluatedProjectRules.Evaluate(project.Path, "Debug")));
+        Assert.Contains("PackageReference 'Microsoft.Web.WebView2'", project.Violations());
     }
 
     // Negative tests: each hides the forbidden setting where a literal csproj scan cannot see it.
@@ -102,8 +129,11 @@ public class EvaluatedProjectTests
 
         public void Write(string name, string text) => File.WriteAllText(System.IO.Path.Combine(_directory, name), text);
 
+        /// <summary>The violations found in any configuration.</summary>
         public IReadOnlyList<string> Violations() =>
-            EvaluatedProjectRules.FindViolations(EvaluatedProjectRules.Evaluate(Path));
+            [.. EvaluatedProjectRules.Configurations
+                .SelectMany(configuration => EvaluatedProjectRules.FindViolations(EvaluatedProjectRules.Evaluate(Path, configuration)))
+                .Distinct(StringComparer.Ordinal)];
 
         public void Dispose()
         {

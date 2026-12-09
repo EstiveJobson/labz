@@ -132,6 +132,34 @@ describe('wirePath', () => {
   it('keeps the wire attached while the near component is dragged', () => {
     expect(wirePath(points, { x: 160, y: 140 }, { x: 300, y: 200 })).toBe('M160 140L300 140L300 200');
   });
+
+  // PR15-P3-13 (CIR-2), with a detour of PR17-P3-5: while either end is dragged, the path starts and
+  // ends on the pins and every segment stays horizontal or vertical.
+  it('keeps a detour wire orthogonal and on its pins while both ends move', () => {
+    const detour = [
+      { x: 120, y: 160 },
+      { x: 60, y: 160 },
+      { x: 60, y: 220 },
+      { x: 240, y: 220 },
+      { x: 240, y: 160 },
+      { x: 300, y: 160 },
+    ];
+    for (const [start, end] of [
+      [{ x: 120, y: 160 }, { x: 300, y: 160 }],
+      [{ x: 100, y: 200 }, { x: 300, y: 160 }],
+      [{ x: 120, y: 160 }, { x: 340, y: 120 }],
+      [{ x: 80, y: 260 }, { x: 360, y: 100 }],
+    ] as const) {
+      const path = wirePath(detour, start, end);
+      const corners = [...path.matchAll(/[ML](-?\d+) (-?\d+)/g)].map((match) => ({ x: Number(match[1]), y: Number(match[2]) }));
+      expect(corners[0]).toEqual(start);
+      expect(corners.at(-1)).toEqual(end);
+      for (let i = 1; i < corners.length; i += 1) {
+        const [a, b] = [corners[i - 1]!, corners[i]!];
+        expect(a.x === b.x || a.y === b.y).toBe(true);
+      }
+    }
+  });
 });
 
 describe('FlowModel', () => {

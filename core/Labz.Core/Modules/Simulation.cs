@@ -46,14 +46,25 @@ public sealed record SimulationRequest(SimulationAnalysis Analysis, IReadOnlyDic
         Settings.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value.Trim() : null;
 }
 
+/// <summary>
+/// Progress of a simulation that can also say it is waiting for the previous run to end (a run that did
+/// not halt in time keeps the simulator busy, PR16-P2-crash). <see cref="Waiting"/> is called with true when
+/// the wait starts and with false when this run starts.
+/// </summary>
+public interface ISimulationProgress : IProgress<double>
+{
+    void Waiting(bool waiting);
+}
+
 /// <summary>The swept variable of a simulation: the time, the frequency, or the swept source value.</summary>
 public sealed record SimulationSweep(string Label, Unit Unit, bool Logarithmic, IReadOnlyList<double> Values);
 
 /// <summary>
 /// One simulated curve over <see cref="SimulationSweep.Values"/>, in <see cref="Unit"/>.
 /// <see cref="ResultId"/> uses the engine's ids (for example <c>node.N_BAT.V</c>), so a curve can be matched to an engine result.
+/// <see cref="Default"/> marks one of the main curves a plot shows first (set for <c>.dc</c> only).
 /// </summary>
-public sealed record SimulationSeries(string Id, string ResultId, string Label, Unit Unit, IReadOnlyList<double> Values);
+public sealed record SimulationSeries(string Id, string ResultId, string Label, Unit Unit, IReadOnlyList<double> Values, bool Default = false);
 
 /// <summary>
 /// The outcome of a simulation. <see cref="Values"/> holds single numbers (the operating point,

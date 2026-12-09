@@ -113,6 +113,12 @@
     "failsSchema": true,
     "message": "A mensagem não segue o contrato da interface."
   },
+  "set-scenario-unknown.json": {
+    "code": "schema_invalid",
+    "replyTo": "web-set-scenario-unknown",
+    "failsSchema": true,
+    "message": "A mensagem não segue o contrato da interface."
+  },
   "undo-with-steps.json": {
     "code": "schema_invalid",
     "replyTo": "web-undo-with-steps",

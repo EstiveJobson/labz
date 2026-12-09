@@ -101,13 +101,20 @@ public static class QuantityFormatter
         }
 
         // Outside the T..p prefix range a bare value uses the same scientific notation as a quantity.
+        // The range is judged on the rounded value, as Format does: 999,95e12 rounds to 1,000E+15.
+        var sign = value < 0 ? "-" : string.Empty;
         var absolute = Math.Abs(value);
-        if (absolute >= ScientificAbove || absolute < ScientificBelow)
+        var rounded = RoundSignificant(absolute, significantDigits);
+        if (!double.IsFinite(rounded) || rounded >= ScientificAbove || rounded < ScientificBelow)
         {
-            return (value < 0 ? "-" : string.Empty) + Scientific(absolute, significantDigits);
+            return sign + Scientific(absolute, significantDigits);
         }
 
-        return value.ToString("G" + significantDigits, CultureInfo.InvariantCulture).Replace('.', ',');
+        // PR15-P3-1: no exponent inside the range. The fraction keeps N significant digits and the
+        // whole part keeps every digit, so 12345 reads "12345" and 0,0000012345 reads "0,000001235".
+        var decimals = DecimalPlaces(rounded, significantDigits);
+        return sign + TrimTrailingZeros(Math.Round(absolute, decimals, MidpointRounding.AwayFromZero)
+            .ToString("F" + decimals, CultureInfo.InvariantCulture).Replace('.', ','));
     }
 
     private static string FormatScaled(double valueInUnit, string symbol, int significantDigits)

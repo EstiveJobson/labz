@@ -179,8 +179,31 @@ public class QuantityTests
     [InlineData(59.84, "59,84")]
     [InlineData(1500, "1500")]
     [InlineData(0.5, "0,5")]
+    [InlineData(12345, "12345")]
+    [InlineData(99999, "99999")]
+    [InlineData(-123456789, "-123456789")]
+    [InlineData(999.94e12, "999940000000000")]
+    [InlineData(0.0000012346, "0,000001235")]
+    [InlineData(9.99995, "10")]
     public void Plain_numbers_have_a_comma_and_no_prefix(double value, string text) =>
         Assert.Equal(text, QuantityFormatter.FormatNumber(value));
+
+    // PR15-P3-1: G4 used to switch to an exponent from 10^4 ("5,921E+06 %", "1,234E+04").
+    [Theory]
+    [InlineData(592.1, "59210 %")]
+    [InlineData(59210, "5921000 %")]
+    [InlineData(0.00012346, "0,01235 %")]
+    public void Percentages_never_use_an_exponent_below_1e15(double ratio, string text) =>
+        Assert.Equal(text, QuantityFormatter.FormatPercent(ratio));
+
+    [Fact]
+    public void Plain_numbers_switch_to_scientific_where_quantities_do()
+    {
+        // 999,95e12 rounds to 1,000e15 at 4 digits: past the T prefix for a quantity, past the plain range for a number.
+        Assert.Equal("1,000E+15", QuantityFormatter.FormatNumber(999.95e12));
+        Assert.Equal(QuantityFormatter.FormatNumber(999.95e12) + " W", QuantityFormatter.Format(new Quantity(999.95e12, Dimension.Power)));
+        Assert.Equal("1,000E-13", QuantityFormatter.FormatNumber(1e-13));
+    }
 
     [Theory]
     [InlineData(1e30)]

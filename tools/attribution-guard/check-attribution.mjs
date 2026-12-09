@@ -19,6 +19,8 @@ export const RULES = [
   { name: 'Co-authored-by trailer', pattern: /^\s*co-authored-by\s*:/im },
   { name: 'Co-developed-by trailer', pattern: /^\s*co-developed-by\s*:/im },
   { name: 'Assisted-by trailer', pattern: /^\s*assisted-by\s*:/im },
+  // Any "<Word>-by:" or "<Word>-with:" trailer that names a tool (PR15-P3-7).
+  { name: 'Tool trailer', pattern: new RegExp(String.raw`^\s*[\w-]+-(?:by|with)\s*:.*${TOOLS}`, 'im') },
   {
     name: 'AI tool attribution',
     pattern: new RegExp(
@@ -31,13 +33,17 @@ export const RULES = [
     pattern: new RegExp(String.raw`\b${ASSISTED_TOOLS}[\s-]assisted\b`, 'i'),
   },
   {
+    name: 'AI-generated attribution',
+    pattern: new RegExp(String.raw`\b${ASSISTED_TOOLS}[\s-]generated\b`, 'i'),
+  },
+  {
     name: 'AI assistance attribution',
-    pattern: new RegExp(String.raw`\bwith\s+(?:the\s+)?assistance\s+(?:of|from)\s+(?:the\s+)?\[?${TOOLS}`, 'i'),
+    pattern: new RegExp(String.raw`\bwith\s+(?:the\s+)?(?:assistance|help)\s+(?:of|from)\s+(?:the\s+)?\[?${TOOLS}`, 'i'),
   },
   {
     name: 'pt-BR AI attribution',
     pattern: new RegExp(
-      String.raw`(?<![\p{L}])(?:gerad|escrit|criad)[oa]s?\s+(?:com|por|pelo|pela)\s+(?:o\s+|a\s+)?(?:ajuda\s+d[oa]\s+)?\[?${TOOLS_PT}`,
+      String.raw`(?<![\p{L}])(?:gerad|escrit|criad|feit|desenvolvid|assistid|produzid)[oa]s?\s+(?:com|por|pelo|pela)\s+(?:o\s+|a\s+)?(?:(?:aux[íi]lio|ajuda)\s+d[oa]s?\s+)?\[?${TOOLS_PT}`,
       'iu',
     ),
   },

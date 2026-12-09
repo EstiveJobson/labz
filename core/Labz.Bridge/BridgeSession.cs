@@ -3,6 +3,7 @@ using Labz.Core.Project;
 using Labz.Modules.Circuits;
 using Labz.Modules.Circuits.Drawing;
 using Labz.Modules.Circuits.Editing;
+using Labz.Modules.Circuits.Model;
 
 namespace Labz.Bridge;
 
@@ -45,10 +46,14 @@ public sealed class BridgeSession
 
     public ProjectDocument Project => Editor.Project;
 
-    /// <summary>Replaces the project and its history, as after new or open.</summary>
+    /// <summary>
+    /// Replaces the project and its history, as after new or open. A net with the id "0" from an older
+    /// file gets a fresh id: ground comes only from a Terra component (PR15-P2-1).
+    /// </summary>
     public void Load(ProjectDocument project, string? filePath)
     {
         ArgumentNullException.ThrowIfNull(project);
+        GroundNets.RenameLegacyGround(project.Modules.Circuits);
         Editor = new CircuitEditor(project);
         FilePath = filePath;
         SaveFailed = false;
@@ -182,19 +187,20 @@ public sealed class BridgeSession
         var name = string.IsNullOrWhiteSpace(Project.Name) ? Strings.UntitledProject : Project.Name;
         var autosave = Strings.AutosaveEvery(AutosaveMinutes);
         var history = StateProjector.ProjectHistory(Project);
+        bool? scenarios = Ref1Scenarios.Apply(Project.Id, Editor.Circuit) ? true : null;
         if (SaveFailed)
         {
-            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave, history);
+            return new DocumentView(name, "failed", Strings.StatusSaveFailed, autosave, history, Project.Id, scenarios);
         }
 
         if (Editor.IsDirty)
         {
-            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave, history);
+            return new DocumentView(name, "unsaved", Strings.StatusUnsaved, autosave, history, Project.Id, scenarios);
         }
 
         return FilePath is null
-            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave, history)
-            : new DocumentView(name, "saved", Strings.StatusSaved, autosave, history);
+            ? new DocumentView(name, "unsaved", Strings.StatusNeverSaved, autosave, history, Project.Id, scenarios)
+            : new DocumentView(name, "saved", Strings.StatusSaved, autosave, history, Project.Id, scenarios);
     }
 
     private ProjectDocument NewDocument() => new()

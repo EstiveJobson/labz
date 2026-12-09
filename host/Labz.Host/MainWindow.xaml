@@ -1,12 +1,13 @@
 <Window x:Class="Labz.Host.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Labz.Host"
         Title="LABZ"
         Width="1200"
         Height="800"
         MinWidth="640"
         MinHeight="480"
-        Background="#F4F7FB"
+        Background="{x:Static local:Theme.BackgroundBrush}"
         WindowStartupLocation="CenterScreen">
     <Grid x:Name="Host" />
 </Window>

@@ -7,7 +7,7 @@ import type { AssistantMode, AssistantProgressEvent, AssistantReplyEvent, Assist
 import { parseEvent } from '../bridge/client';
 import { EditorStore } from '../editor/store';
 import { ptBR } from '../i18n/pt-BR';
-import { fixture, stringsOf } from '../test/fixtures';
+import { fixture, stateChanged, stringsOf } from '../test/fixtures';
 import { AssistantView, type AssistantData } from './AssistantPanel';
 
 const noop = () => undefined;
@@ -163,6 +163,23 @@ describe('assistant events in the store', () => {
     store.apply({ ...reply(), payload: { ...reply().payload, requestId: 1 } });
     expect(store.getState().assistantReply?.requestId).toBe(3);
     expect(store.getState().assistantStatus?.keySource).toBe('stored');
+  });
+
+  // PR17-P2-1: the core forgets proposals when another project loads, so the card goes too.
+  it('a new project clears the proposal card', () => {
+    const store = new EditorStore();
+    const first = stateChanged();
+    store.apply(first);
+    store.apply(reply());
+    store.apply(updated());
+
+    store.apply({ ...first, payload: { ...first.payload, revision: first.payload.revision + 1 } });
+    expect(store.getState().assistantReply?.proposal).toBeDefined();
+    expect(store.getState().proposalUpdate).toBeDefined();
+
+    store.apply({ ...first, payload: { ...first.payload, revision: first.payload.revision + 2, document: { ...first.payload.document, id: 'outro-projeto' } } });
+    expect(store.getState().assistantReply).toBeUndefined();
+    expect(store.getState().proposalUpdate).toBeUndefined();
   });
 });
 

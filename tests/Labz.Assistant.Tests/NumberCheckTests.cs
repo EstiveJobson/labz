@@ -44,6 +44,75 @@ public class NumberCheckTests
         Assert.Equal(verified, number.Verified);
     }
 
+    // PR17-P3-1: the edges of the 0.5% band around one result of 200 V. 201 V is exactly 0.5% off and still matches.
+    [Theory]
+    [InlineData("200,98 V", true)] // x1,0049
+    [InlineData("201,02 V", false)] // x1,0051
+    [InlineData("199,02 V", true)] // x0,9951
+    [InlineData("198,98 V", false)] // x0,9949
+    [InlineData("201 V", true)] // x1,005 exactly
+    [InlineData("199 V", true)] // x0,995 exactly
+    public void The_half_percent_band_includes_its_edges(string quoted, bool verified)
+    {
+        EngineResult[] results = [new("X.V", 200, KnownUnits.Volt, "test", [])];
+
+        var number = Assert.Single(NumberCheck.Check(quoted, results), segment => segment.Verified is not null);
+
+        Assert.Equal(verified, number.Verified);
+    }
+
+    // PR17-P3-1: BAT1.I is negative (current into +); a reply may quote it with or without the sign. PV1.I is
+    // zero at night, and a signed number must not match it instead.
+    [Theory]
+    [InlineData("−198,7 mA")]
+    [InlineData("-198,7 mA")]
+    [InlineData("198,7 mA")]
+    public void A_negative_result_matches_with_or_without_the_sign(string quoted)
+    {
+        EngineResult[] results =
+        [
+            new("BAT1.I", -0.198675, KnownUnits.Ampere, "test", []),
+            new("PV1.I", 0, KnownUnits.Ampere, "test", []),
+        ];
+
+        var number = Assert.Single(NumberCheck.Check(quoted, results), segment => segment.Verified is not null);
+
+        Assert.True(number.Verified);
+        Assert.Equal("BAT1.I", number.ResultId);
+        Assert.Equal(quoted, number.Text);
+    }
+
+    // PR17-P3-3: a number with a unit the parser does not know is not compared as a bare number, so
+    // "12 kg" is not BAT1.nominalVoltage. Count words and joining words still leave the number bare.
+    [Theory]
+    [InlineData("A bateria pesa 12 kg.", false)]
+    [InlineData("Sobe 12 V/h.", false)]
+    [InlineData("São 12 xyz.", false)]
+    [InlineData("São 12 LEDs.", true)]
+    [InlineData("Ligue 3 vezes.", true)]
+    [InlineData("Entre 12 e 20.", true)]
+    public void A_number_with_an_unknown_unit_is_not_verified(string reply, bool verified)
+    {
+        EngineResult[] results =
+        [
+            new("BAT1.nominalVoltage", 12, KnownUnits.Volt, "test", []),
+            new("LOAD.cycles", 3, KnownUnits.Dimensionless, "test", []),
+        ];
+
+        var number = NumberCheck.Check(reply, results).First(segment => segment.Verified is not null);
+
+        Assert.Equal(verified, number.Verified);
+    }
+
+    // PR17-P3-1: in "de 3 a 5 V" the "a" is the Portuguese word, not the ampere.
+    [Fact]
+    public void The_word_a_between_two_numbers_is_not_a_unit()
+    {
+        var numbers = NumberCheck.Check("de 3 a 5 V", Ref1Results).Where(segment => segment.Verified is not null).Select(segment => segment.Text);
+
+        Assert.Equal(["3", "5 V"], numbers);
+    }
+
     [Fact]
     public void Identifiers_are_not_numbers()
     {

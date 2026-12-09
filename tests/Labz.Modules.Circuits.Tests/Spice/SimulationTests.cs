@@ -72,12 +72,16 @@ public sealed class SimulationTests
         Within(CircuitSimulator.Interpolate(time, vc, 5.0), 12 * (1 - Math.Exp(-5)), Linear);
         Assert.Equal(7.5854, Math.Round(12 * (1 - Math.Exp(-1)), 4));
         Assert.Equal(11.919, Math.Round(12 * (1 - Math.Exp(-5)), 3));
+        Assert.DoesNotContain(outcome.Series, series => series.Default);
     }
 
-    [Fact]
-    public void Ac_on_the_rc_low_pass_finds_the_cutoff_with_minus_3_db_and_minus_45_degrees()
+    // SIM-5, also at 5 points per decade, where interpolating on a linear axis would miss (PR16-P3-3, I01).
+    [Theory]
+    [InlineData("100")]
+    [InlineData("5")]
+    public void Ac_on_the_rc_low_pass_finds_the_cutoff_with_minus_3_db_and_minus_45_degrees(string pointsPerDecade)
     {
-        var outcome = Done(Simulator.Simulate(SpiceCircuits.RcLowPass(), SpiceCircuits.Ac("V1", "OUT", "10 Hz", "100 kHz", "100")));
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.RcLowPass(), SpiceCircuits.Ac("V1", "OUT", "10 Hz", "100 kHz", pointsPerDecade)));
         var fc = 1 / (2 * Math.PI * 1e3 * 100e-9);
         var frequency = outcome.Sweep!.Values;
         var gain = outcome.Series.Single(series => series.Id == "node.OUT.V.dB").Values;
@@ -90,6 +94,39 @@ public sealed class SimulationTests
         Assert.InRange(outcome.Values.Get("ac.OUT.gainAtFc").Value, -3.01 - 0.05, -3.01 + 0.05);
         Assert.InRange(outcome.Values.Get("ac.OUT.phaseAtFc").Value, -45 - 0.5, -45 + 0.5);
         Assert.Equal("dB", outcome.Values.Get("ac.OUT.gainAtFc").Unit.Symbol);
+        Assert.DoesNotContain(outcome.Series, series => series.Default);
+        Assert.Null(outcome.Message);
+    }
+
+    // UX-AC: REF-1 scenario A (S1 open) cuts PV1 off from the LED strings: no noise plot, a pt-BR explanation.
+    [Fact]
+    public void Ac_from_a_source_cut_off_by_an_open_switch_explains_it_and_plots_nothing()
+    {
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.Ref1(s1: false, s2: true), SpiceCircuits.Ac("PV1", "N10AB", "10 Hz", "100 kHz", "10")));
+
+        Assert.Equal(
+            "A fonte PV1 está desligada do circuito (por exemplo, por uma chave aberta), então nada chega à saída. Feche o caminho e simule de novo.",
+            outcome.Message);
+        Assert.Empty(outcome.Series);
+        Assert.Null(outcome.Sweep);
+        Assert.Empty(outcome.Values.All);
+        Assert.NotEmpty(outcome.Log);
+    }
+
+    // UX-AC: REF-1 scenario B (S1 closed) reaches the battery node, but with no C or L the response is flat:
+    // the plot stays, with a message that says why.
+    [Fact]
+    public void Ac_on_a_circuit_with_no_capacitor_or_inductor_keeps_the_flat_plot_and_says_why()
+    {
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.Ref1(s1: true, s2: false), SpiceCircuits.Ac("PV1", "N_BAT", "10 Hz", "100 kHz", "10")));
+
+        Assert.Equal(
+            "O circuito não tem capacitor nem indutor, então a resposta é plana em todas as frequências. Adicione um C ou um L para ver uma curva.",
+            outcome.Message);
+        var gain = outcome.Series.Single(series => series.Id == "node.N_BAT.V.dB").Values;
+        Assert.True(gain.Max() - gain.Min() < 1e-6, "flat");
+        Assert.InRange(gain[0], -60, -20);
+        Assert.DoesNotContain(outcome.Problems, problem => problem.Code == ProblemCodes.SimulationNoCutoff);
     }
 
     [Fact]
@@ -124,6 +161,26 @@ public sealed class SimulationTests
             Assert.True(load[i] >= load[i - 1], $"not monotonic at {voltage[i]} V");
             Assert.True(load[i] - load[i - 1] <= (voltage[i] - voltage[i - 1]) / 15.0, $"jump at {voltage[i]} V");
         }
+    }
+
+    // UX-DC: REF-1 has dozens of curves; the core marks the main ones and still returns all of them.
+    [Fact]
+    public void Dc_sweep_of_ref1_marks_four_to_six_main_curves_per_axis_and_keeps_every_curve()
+    {
+        var outcome = Done(Simulator.Simulate(SpiceCircuits.Ref1(s1: false, s2: true), SpiceCircuits.Dc("BAT1", "9 V", "13 V", "100 mV")));
+        var marked = outcome.Series.Where(series => series.Default).Select(series => series.Id).ToList();
+
+        foreach (var group in outcome.Series.GroupBy(series => series.Unit.Symbol))
+        {
+            Assert.InRange(group.Count(series => series.Default), 4, DcDefaults.MaxPerAxis);
+        }
+
+        Assert.Contains("BAT1.I", marked);
+        Assert.Contains("node.N_BAT.V", marked);
+        Assert.Contains("PV1.I", marked);
+        Assert.Contains("node.N_LOAD.V", marked);
+        Assert.All(Enumerable.Range(1, 10), branch => Assert.Contains(outcome.Series, series => series.Id == $"R{branch}.I"));
+        Assert.True(outcome.Series.Count > 2 * DcDefaults.MaxPerAxis, $"{outcome.Series.Count} curves");
     }
 
     [Fact]
@@ -199,6 +256,27 @@ public sealed class SimulationTests
         Simulator.Simulate(model, SpiceCircuits.Dc("BAT1", "9 V", "13 V", "100 mV"));
 
         Assert.Equal(before, model.Canonical());
+    }
+
+    // PR16-P3-2 (SIM-8): ngspice warns but finishes: Done, one non-blocking simulation_warning note in pt-BR,
+    // and the warning in the log. No circuit the editor accepts makes ngspice 47 warn, so a diode shorted to
+    // ground with a bad model parameter is added: it carries no current and changes no value.
+    [Fact]
+    public void A_run_with_an_ngspice_warning_is_done_with_a_warning_note_and_the_log_line()
+    {
+        var simulator = new CircuitSimulator
+        {
+            NetlistForTests = lines => [.. lines.Take(lines.Count - 1), "Dlabzwarn 0 0 labzwarn", ".model labzwarn D(IS=1e-14 FOO=1)", lines[^1]],
+        };
+
+        var outcome = Done(simulator.Simulate(SpiceCircuits.RcLowPass(), SpiceCircuits.Op()));
+
+        var note = Assert.Single(outcome.Problems);
+        Assert.Equal(ProblemCodes.SimulationWarning, note.Code);
+        Assert.False(note.Blocking);
+        Assert.Equal(Strings.SimWarnings(1), note.Message);
+        Assert.Equal("O ngspice emitiu 1 aviso(s). Veja o log da simulação.", note.Message);
+        Assert.Contains(outcome.Log, line => line.StartsWith("stderr Warning: Model issue", StringComparison.Ordinal));
     }
 
     private static SimulationOutcome Done(SimulationOutcome outcome)

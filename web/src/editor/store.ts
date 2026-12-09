@@ -222,7 +222,10 @@ export class EditorStore {
       wires.set(wire.id, wire);
     }
 
+    // Another project: a proposal card about the previous one goes away, as the core forgot it (PR17-P2-1).
+    const otherProject = previous.document !== undefined && previous.document.id !== payload.document.id;
     this.set({
+      ...(otherProject ? { assistantReply: undefined, proposalUpdate: undefined } : {}),
       loaded: true,
       revision: payload.revision,
       document: payload.document,

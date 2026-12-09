@@ -126,7 +126,8 @@ public static class StateProjector
     }
 
     // A value that parses is shown in the core's own format ("0,25 W" becomes "250 mW"); one that
-    // does not, from a hand-edited file, is shown as written so the person can fix it.
+    // does not, from a hand-edited file, is shown as written so the person can fix it. A dimensionless
+    // value is a plain number with no SI prefix: "0,5", never "500 m" (PR15-P2-2).
     private static string QuantityDisplay(string? text, Unit unit)
     {
         if (text is null)
@@ -136,7 +137,10 @@ public static class StateProjector
 
         try
         {
-            return QuantityFormatter.Format(QuantityParser.Parse(text, unit.Dimension), unit).Trim();
+            var quantity = QuantityParser.Parse(text, unit.Dimension);
+            return unit.Dimension == Dimension.None
+                ? QuantityFormatter.FormatNumber(quantity.Value)
+                : QuantityFormatter.Format(quantity, unit).Trim();
         }
         catch (QuantityFormatException)
         {

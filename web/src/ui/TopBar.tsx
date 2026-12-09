@@ -2,7 +2,8 @@ import { useEditor, useEditorContext } from '../editor/context';
 import { fill, ptBR } from '../i18n/pt-BR';
 import { CheckIcon, RedoIcon, UndoIcon, WarningIcon, Wordmark } from './icons';
 import { Menu, type MenuItem } from './Menu';
-import { currentScenario, hasScenarioSwitches, scenarios, switchCaption, type ScenarioId } from './scenario';
+import type { ComponentView, DocumentView } from '../../../schemas/generated/bridge.v1';
+import { currentScenario, scenarios, showsScenarios, switchCaption, type ScenarioId } from './scenario';
 
 const scenarioLabels: Record<ScenarioId, string> = { A: ptBR.scenarioA, B: ptBR.scenarioB, C: ptBR.scenarioC };
 
@@ -30,15 +31,7 @@ export function TopBar({
   const history = useEditor((state) => state.history);
   const components = useEditor((state) => state.components);
 
-  const showScenarios = hasScenarioSwitches(components);
-  const active = showScenarios ? currentScenario(components) : undefined;
   const caption = switchCaption(components);
-
-  const setScenario = async (id: ScenarioId) => {
-    const scenario = scenarios.find((item) => item.id === id)!;
-    await actions.setParam('S1', 'state', scenario.s1);
-    await actions.setParam('S2', 'state', scenario.s2);
-  };
 
   const projectItems: MenuItem[] = [
     { label: ptBR.newProject, onSelect: () => void actions.send('newProject', {}).then(onOpened) },
@@ -75,26 +68,7 @@ export function TopBar({
         </button>
       </div>
       <div className="spacer" />
-      {showScenarios && (
-        <div className="scenario">
-          <p className="label">{ptBR.scenario}</p>
-          <div className="segmented" role="radiogroup" aria-label={ptBR.scenario}>
-            {scenarios.map((scenario) => (
-              <button
-                key={scenario.id}
-                type="button"
-                role="radio"
-                aria-checked={active === scenario.id}
-                className={active === scenario.id ? 'segment segment-on' : 'segment'}
-                onClick={() => void setScenario(scenario.id)}
-              >
-                <span className="mono">{scenario.id}</span>
-                <span>{scenarioLabels[scenario.id]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      <ScenarioSelector document={document} components={components} onChoose={(id) => void actions.setScenario(id)} />
       {caption !== '' && <span className="mono switch-caption">{caption}</span>}
       <div className="spacer" />
       <button
@@ -125,5 +99,42 @@ export function TopBar({
         footer={coreVersion === '' ? undefined : <span className="mono">{fill(ptBR.version, { version: coreVersion })}</span>}
       />
     </header>
+  );
+}
+
+/** The Noite/Dia selector, shown only for REF-1 (PR15-P3-11). One choice sets S1 and S2 in one undo step. */
+export function ScenarioSelector({
+  document,
+  components,
+  onChoose,
+}: {
+  document: DocumentView | undefined;
+  components: ReadonlyMap<string, ComponentView>;
+  onChoose: (id: ScenarioId) => void;
+}) {
+  if (!showsScenarios(document, components)) {
+    return null;
+  }
+
+  const active = currentScenario(components);
+  return (
+    <div className="scenario">
+      <p className="label">{ptBR.scenario}</p>
+      <div className="segmented" role="radiogroup" aria-label={ptBR.scenario}>
+        {scenarios.map((scenario) => (
+          <button
+            key={scenario.id}
+            type="button"
+            role="radio"
+            aria-checked={active === scenario.id}
+            className={active === scenario.id ? 'segment segment-on' : 'segment'}
+            onClick={() => onChoose(scenario.id)}
+          >
+            <span className="mono">{scenario.id}</span>
+            <span>{scenarioLabels[scenario.id]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

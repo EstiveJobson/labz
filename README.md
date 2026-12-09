@@ -63,7 +63,16 @@ To build the release zip (after `npm run build` in `web/`):
 node tools/package/package.mjs
 ```
 
-It runs a framework-dependent `dotnet publish` of `Labz.Host` for `win-x64` (the web build rides along in `wwwroot/`), adds the font licenses, ngspice and its licences, checks the folder and writes `artifacts/LABZ-<version>-win-x64.zip`. CI does the same on every pull request and uploads the zip as an artifact. There is no installer and no auto-update.
+It runs a framework-dependent `dotnet publish` of `Labz.Host` for `win-x64` (the web build rides along in `wwwroot/`), adds the font licenses, ngspice and its licences, and `licenses/THIRD-PARTY-NOTICES.txt` for the npm and NuGet packages, checks the folder and writes `artifacts/LABZ-<version>-win-x64.zip`. CI does the same on every pull request and uploads the zip as an artifact. There is no installer and no auto-update.
+
+### Source code of the bundled libraries
+
+LABZ ships ngspice 47 (Modified BSD, with LGPL parts) and libsndfile 1.2.2 (LGPL-2.1) as unmodified DLLs that can be replaced. Their source code:
+
+- ngspice 47: https://sourceforge.net/projects/ngspice/files/ng-spice-rework/47/ngspice-47.tar.gz/download
+- libsndfile 1.2.2: https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz
+
+Written offer: for at least three years after each LABZ release, anyone who asks through an issue on the LABZ GitHub repository gets a copy of this source code from the LABZ maintainers, for no more than the cost of sending it. The licence texts ship in `licenses/ngspice/` of the zip; see `native/ngspice/README.md`.
 
 ## Using LABZ
 
@@ -141,6 +150,7 @@ The window has a top bar (project name and save state, undo and redo, the REF-1 
 - Select a component to edit its values. Type a value with its unit (`4,7 kΩ`, `100 nF`); Enter applies it and Esc puts back the current value. The core parses, checks and formats every value; the web shows only the core's display strings.
 - Delete removes the selection, R rotates it and Esc clears it. Moving, editing and deleting can be undone (Ctrl+Z, Ctrl+Y); Ctrl+S saves.
 - Results update in the background after each edit. Blocking problems suspend the calculation and are listed, numbered, in Problemas and on the schematic.
+- Drag the border of any panel to resize it; the size is remembered (in the WebView2 profile's local storage, never in the project). Double-click a border to reset it; with a border focused, the arrow keys move it (Shift for bigger steps) and Home resets it. The schematic always keeps at least 320 × 200 px.
 
 ### Diagnóstico menu
 

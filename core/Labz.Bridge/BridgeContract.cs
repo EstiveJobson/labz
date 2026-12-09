@@ -9,6 +9,12 @@ public static class BridgeContract
     /// <summary>Largest message accepted, in UTF-8 bytes. Shared with the web in <c>schemas/bridge.limits.json</c>.</summary>
     public const int MaxMessageBytes = 64 * 1024;
 
+    /// <summary>Longest typed value of setParam and setUsage (<c>text</c>) the schema allows.</summary>
+    public const int MaxTypedText = 200;
+
+    /// <summary>Longest typed simulation setting (start, stop, step, …) the schema allows.</summary>
+    public const int MaxSettingText = 40;
+
     /// <summary>Longest message id allowed by the schema.</summary>
     public const int MaxIdLength = 64;
 
@@ -24,6 +30,7 @@ public static class BridgeContract
         MessageTypes.DeleteWire,
         MessageTypes.SetParam,
         MessageTypes.SetUsage,
+        MessageTypes.SetScenario,
         MessageTypes.Undo,
         MessageTypes.Redo,
         MessageTypes.RequestState,
@@ -87,6 +94,7 @@ public static class MessageTypes
     public const string DeleteWire = "deleteWire";
     public const string SetParam = "setParam";
     public const string SetUsage = "setUsage";
+    public const string SetScenario = "setScenario";
     public const string Undo = "undo";
     public const string Redo = "redo";
     public const string RequestState = "requestState";

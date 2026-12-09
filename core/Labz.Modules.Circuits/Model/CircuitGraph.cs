@@ -4,11 +4,14 @@ namespace Labz.Modules.Circuits.Model;
 
 /// <summary>
 /// The nodes of a circuit. Each net is one node; a pin that is in no net gets a node of its own.
-/// Every net that holds a ground pin, and the net named "0", are merged into node 0.
+/// Every net that holds a ground pin (a Terra component) is merged into node 0. A net id never makes a
+/// ground on its own (PR15-P2-1).
 /// </summary>
 internal sealed class CircuitGraph
 {
     public const int GroundNode = 0;
+
+    /// <summary>The name of node 0. It is not a net id: nets with the id "0" are renamed on load (<see cref="GroundNets"/>).</summary>
     public const string GroundNetId = "0";
 
     private readonly Dictionary<string, int> _pinNode = new(StringComparer.Ordinal);
@@ -22,7 +25,7 @@ internal sealed class CircuitGraph
 
     public CircuitModel Model { get; }
 
-    /// <summary>True when the circuit has a ground: a ground component or a net named "0".</summary>
+    /// <summary>True when the circuit has a ground component.</summary>
     public bool HasGround { get; private set; }
 
     public int NodeCount => _names.Count;
@@ -58,7 +61,7 @@ internal sealed class CircuitGraph
 
         foreach (var net in model.Nets)
         {
-            var isGround = net.Id == GroundNetId || net.Pins.Any(pin => groundComponents.Contains(pin.ComponentId));
+            var isGround = net.Pins.Any(pin => groundComponents.Contains(pin.ComponentId));
             var node = isGround ? GroundNode : graph.AddNode(net.Id);
             graph.HasGround |= isGround;
             foreach (var pin in net.Pins)

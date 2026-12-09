@@ -58,6 +58,9 @@
   <data name="SchemaInvalid" xml:space="preserve">
     <value>A mensagem não segue o contrato da interface.</value>
   </data>
+  <data name="ValueTooLong" xml:space="preserve">
+    <value>O valor é longo demais.</value>
+  </data>
   <data name="InboundEvent" xml:space="preserve">
     <value>O núcleo só aceita comandos. "{0}" é um evento.</value>
   </data>
@@ -65,7 +68,7 @@
     <value>Não foi possível executar a ação.</value>
   </data>
   <data name="ActionFailedSnapshot" xml:space="preserve">
-    <value>Ocorreu um erro inesperado e a ação não foi feita. Uma cópia do projeto foi guardada no histórico de autosave.</value>
+    <value>Ocorreu um erro inesperado e a ação não foi feita. O projeto foi guardado nas cópias automáticas.</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Projeto sem nome</value>
@@ -154,6 +157,9 @@
   <data name="BalanceOpen" xml:space="preserve">
     <value>Balanço de potência não fecha</value>
   </data>
+  <data name="BalanceNearZero" xml:space="preserve">
+    <value>≈ 0 W</value>
+  </data>
   <data name="FilesUnavailable" xml:space="preserve">
     <value>Abrir e salvar arquivos não está disponível aqui.</value>
   </data>
@@ -220,6 +226,9 @@
   <data name="SimNothingToCancel" xml:space="preserve">
     <value>Nenhuma simulação em andamento para cancelar.</value>
   </data>
+  <data name="SimWaitingPrevious" xml:space="preserve">
+    <value>Aguardando a simulação anterior terminar…</value>
+  </data>
   <data name="AssistantModelDefault" xml:space="preserve">
     <value>Grok 4.3 (padrão)</value>
   </data>
@@ -227,7 +236,7 @@
     <value>Grok 4.7 (casos complexos)</value>
   </data>
   <data name="AssistantReadyStored" xml:space="preserve">
-    <value>Assistente pronto. Chave salva nesta conta do Windows.</value>
+    <value>Assistente pronto. Chave gravada nesta conta do Windows.</value>
   </data>
   <data name="AssistantReadyEnvironment" xml:space="preserve">
     <value>Assistente pronto. Chave lida da variável de ambiente XAI_API_KEY.</value>
@@ -277,6 +286,9 @@
   <data name="AssistantUnknownModel" xml:space="preserve">
     <value>Modelo desconhecido: {0}.</value>
   </data>
+  <data name="AssistantKeyInvalid" xml:space="preserve">
+    <value>A chave tem caracteres inválidos. Cole só a chave da xAI.</value>
+  </data>
   <data name="AssistantKeyNotSaved" xml:space="preserve">
     <value>Não foi possível gravar a chave nesta conta do Windows. Nada foi alterado.</value>
   </data>
@@ -291,6 +303,12 @@
   </data>
   <data name="ProposalStale" xml:space="preserve">
     <value>A proposta não vale mais porque o projeto mudou: {0}</value>
+  </data>
+  <data name="ProposalProjectChanged" xml:space="preserve">
+    <value>o circuito foi alterado ou outro projeto foi aberto depois da pergunta.</value>
+  </data>
+  <data name="ScenarioUnavailable" xml:space="preserve">
+    <value>Os cenários Noite e Dia só existem no exemplo REF-1 com as chaves S1 e S2.</value>
   </data>
   <data name="ProposalCircuitItem" xml:space="preserve">
     <value>{0} · {1}</value>

@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Labz.Spice.Tests" />
+    <!-- The bridge tests shorten NgspiceSession.HaltTimeout for the cancel test (PR16-P2-crash). -->
+    <InternalsVisibleTo Include="Labz.Bridge.Tests" />
   </ItemGroup>
 
   <!-- ngspice and the libraries it imports, plus their licences, ship next to the app (SIM-2). -->

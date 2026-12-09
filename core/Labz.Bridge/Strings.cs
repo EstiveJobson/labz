@@ -16,6 +16,8 @@ internal static class Strings
 
     public static string SchemaInvalid => Get(nameof(SchemaInvalid));
 
+    public static string ValueTooLong => Get(nameof(ValueTooLong));
+
     public static string ActionFailed => Get(nameof(ActionFailed));
 
     public static string ActionFailedSnapshot => Get(nameof(ActionFailedSnapshot));
@@ -64,6 +66,8 @@ internal static class Strings
 
     public static string BalanceOpen => Get(nameof(BalanceOpen));
 
+    public static string BalanceNearZero => Get(nameof(BalanceNearZero));
+
     public static string CardLabelFor(string label, string battery) => Format(nameof(CardLabelFor), label, battery);
 
     public static string HintLoadHours(string battery, string hours) => Format(nameof(HintLoadHours), battery, hours);
@@ -91,6 +95,8 @@ internal static class Strings
     public static string SimAxisValue => Get(nameof(SimAxisValue));
 
     public static string SimNothingToCancel => Get(nameof(SimNothingToCancel));
+
+    public static string SimWaitingPrevious => Get(nameof(SimWaitingPrevious));
 
     public static string DiagSamples => Get(nameof(DiagSamples));
 
@@ -166,6 +172,8 @@ internal static class Strings
 
     public static string AssistantKeyNotSaved => Get(nameof(AssistantKeyNotSaved));
 
+    public static string AssistantKeyInvalid => Get(nameof(AssistantKeyInvalid));
+
     public static string AssistantKeyNotCleared => Get(nameof(AssistantKeyNotCleared));
 
     public static string AssistantModelNotSaved => Get(nameof(AssistantModelNotSaved));
@@ -175,6 +183,10 @@ internal static class Strings
     public static string AssistantUnknownModel(string model) => Format(nameof(AssistantUnknownModel), model);
 
     public static string ProposalStale(string reason) => Format(nameof(ProposalStale), reason);
+
+    public static string ProposalProjectChanged => Get(nameof(ProposalProjectChanged));
+
+    public static string ScenarioUnavailable => Get(nameof(ScenarioUnavailable));
 
     public static string ProposalCircuitItem(string id, string type) => Format(nameof(ProposalCircuitItem), id, type);
 

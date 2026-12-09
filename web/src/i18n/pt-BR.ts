@@ -33,6 +33,13 @@ export const ptBR = {
   simulateUiError: 'Simular erro na interface',
   version: 'Versão {version}',
 
+  // Panel borders (UX-RESIZE)
+  resizeLeft: 'Redimensionar o painel de componentes',
+  resizeRight: 'Redimensionar o painel lateral',
+  resizeResults: 'Redimensionar o painel de resultados',
+  resizeSimulation: 'Redimensionar o painel de simulação',
+  resizeHint: 'Arraste para redimensionar. Clique duas vezes para voltar ao tamanho padrão.',
+
   // Palette
   paletteLabel: 'Componentes',
   search: 'Buscar componente',
@@ -145,6 +152,12 @@ export const ptBR = {
   simValues: 'Valores',
   simCurves: 'Curvas',
   simToggleCurve: 'Clique para mostrar ou esconder a curva.',
+  simMainCurves: 'Só os principais',
+  simMainCurvesHint: 'Mostra só as curvas principais: a fonte varrida, baterias, painéis, o primeiro LED e a carga.',
+  simAllCurves: 'Mostrar todos',
+  simFilterCurves: 'Filtrar curvas',
+  simFilterPlaceholder: 'Filtrar curvas…',
+  simNoCurveMatch: 'Nenhuma curva com esse nome.',
   simNoResult: 'Escolha a análise e clique em Simular. O ngspice roda em segundo plano e não altera o projeto.',
   simNoSources: 'O circuito não tem fonte de tensão.',
   simNoNets: 'O circuito não tem nós.',

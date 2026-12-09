@@ -384,12 +384,12 @@ public sealed class CircuitEditor
             }
             catch (QuantityFormatException exception)
             {
-                throw new EditException(Strings.BadValue(componentId, label, exception.Message));
+                throw new EditException(Strings.BadValue(componentId, name, exception.Message));
             }
         }
         else if (parameter.Kind == ParameterKind.Choice && !parameter.Choices!.Contains(value, StringComparer.Ordinal))
         {
-            throw new EditException(Strings.BadChoice(componentId, label, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel))));
+            throw new EditException(Strings.BadChoice(componentId, name, string.Join(", ", parameter.Choices!.Select(Strings.ChoiceLabel))));
         }
 
         return (component, value.Length == 0 ? null : value);
@@ -453,7 +453,7 @@ public sealed class CircuitEditor
         }
 
         undo.RemoveLast();
-        redo.Push(new Snapshot(CircuitCloner.Clone(Circuit), Version));
+        redo.Push(Current());
         Restore(last.Value);
         return EditScope.Everything;
     }
@@ -465,7 +465,7 @@ public sealed class CircuitEditor
             throw new EditException(Strings.EditNothingToRedo());
         }
 
-        PushUndo(new Snapshot(CircuitCloner.Clone(Circuit), Version));
+        PushUndo(Current());
         Restore(next);
         return EditScope.Everything;
     }
@@ -551,7 +551,7 @@ public sealed class CircuitEditor
     {
         dragging = null;
         redo.Clear();
-        PushUndo(new Snapshot(CircuitCloner.Clone(Circuit), Version));
+        PushUndo(Current());
     }
 
     private void PushUndo(Snapshot snapshot)
@@ -567,8 +567,16 @@ public sealed class CircuitEditor
     {
         dragging = null;
         Project.Modules.Circuits = snapshot.Circuit;
+        Project.History = [.. snapshot.History];
         Version = snapshot.Version;
     }
 
-    private sealed record Snapshot(CircuitDocument Circuit, long Version);
+    /// <summary>
+    /// The circuit and the project history as they are now. The history is part of the step, so undoing an
+    /// accepted assistant change also drops its history entry (PR17-P3-4). Entries are never changed once
+    /// written, so a copy of the list is enough.
+    /// </summary>
+    private Snapshot Current() => new(CircuitCloner.Clone(Circuit), [.. Project.History], Version);
+
+    private sealed record Snapshot(CircuitDocument Circuit, IReadOnlyList<ProjectHistoryEntry> History, long Version);
 }

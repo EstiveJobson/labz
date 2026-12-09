@@ -68,8 +68,31 @@ public sealed class ParameterLabelTests
 
         var messages = CircuitValidator.Validate(model).Select(problem => problem.Message).ToList();
 
-        Assert.Contains("PV1.tensão de circuito aberto = 0 V deve ser maior que zero.", messages);
-        Assert.Contains("PV1.resistência série = -1 Ω não pode ser negativo.", messages);
+        Assert.Contains("A tensão de circuito aberto de PV1 (0 V) deve ser maior que zero.", messages);
+        Assert.Contains("A resistência série de PV1 (-1 Ω) não pode ser menor que zero.", messages);
+    }
+
+    // PR15-P3-9: "Valor inválido em R1.resistência" read like code. The article follows the label's gender.
+    [Fact]
+    public void Parameter_messages_name_the_parameter_of_the_part_in_pt_BR()
+    {
+        Assert.Equal("Valor inválido na resistência de R1: x", Strings.BadValue("R1", "resistance", "x"));
+        Assert.Equal("Valor inválido no fator de idealidade de D1: x", Strings.BadValue("D1", "N", "x"));
+        Assert.Equal("O valor do estado de S1 deve ser um destes: aberta, fechada.", Strings.BadChoice("S1", "state", "aberta, fechada"));
+        Assert.Equal("O valor da cor de L1 deve ser um destes: branco.", Strings.BadChoice("L1", "color", "branco"));
+        Assert.Equal("A resistência de R1 (0 Ω) está fora da faixa permitida (de 1 mΩ a 1 TΩ).", Strings.OutOfRangeBetween("R1", "resistance", "0 Ω", "1 mΩ", "1 TΩ"));
+        Assert.Equal("O fator de idealidade de D1 (0) deve ser maior que zero.", Strings.OutOfRangePositive("D1", "N", "0"));
+        Assert.StartsWith("O valor atual da resistência de R1 é 1 kΩ, não 2 kΩ.", Strings.ChangeStale("R1", "resistance", "1 kΩ", "2 kΩ"), StringComparison.Ordinal);
+        Assert.Equal("O pino 2 de R2 não está ligado.", Strings.UnconnectedPin("R2", "2"));
+    }
+
+    [Fact]
+    public void Every_masculine_mark_names_a_library_parameter()
+    {
+        var names = ComponentLibrary.All.SelectMany(definition => definition.Parameters).Select(parameter => parameter.Name).ToHashSet();
+        var masculine = names.Where(name => Strings.ParameterThe(name).StartsWith("O ", StringComparison.Ordinal)).Order(StringComparer.Ordinal);
+
+        Assert.Equal(["N", "state"], masculine);
     }
 
     [Fact]

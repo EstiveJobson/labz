@@ -3,7 +3,9 @@ import {
   BackgroundVariant,
   ConnectionMode,
   ReactFlow,
+  useNodesInitialized,
   useReactFlow,
+  useReactFlowStoreApi,
   useViewportStore,
   type Connection,
   type EdgeTypes,
@@ -15,6 +17,7 @@ import {
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react';
 import type { ComponentType } from '../../../schemas/generated/bridge.v1';
 import { useEditorContext } from '../editor/context';
+import { drawingViewport, paneResized } from './fit';
 import { FlowModel } from './flowModel';
 import { detailFor, gridSize, pinOneAt } from './geometry';
 import { MoveSender } from './moveSender';
@@ -55,15 +58,40 @@ export const flowProps = {
   proOptions: { hideAttribution: true },
 } as const satisfies Partial<ReactFlowProps<SymbolNodeType, WireEdgeType>>;
 
-export const fitOptions = { padding: 0.15, maxZoom: 1.5 } as const;
+// How long the pane must keep one size before a fitted drawing is fitted again: a panel drag or a
+// growing dock resizes it every frame, and the view should move once, when it settles.
+const refitSettleMs = 120;
 
-/** `fitRequest` grows when the view should fit the drawing, as after opening a project; the fit waits for the new nodes. */
-export function Schematic({ fitRequest }: { fitRequest: number }) {
+/** Frames the whole drawing in the pane as it is now. False when there is nothing to frame yet. */
+export function useFitDrawing(): () => boolean {
+  const flow = useReactFlow<SymbolNodeType, WireEdgeType>();
+  const stores = useReactFlowStoreApi<SymbolNodeType, WireEdgeType>();
+  return useCallback(() => {
+    const { width, height } = stores.viewportStore.getState();
+    const viewport = drawingViewport(flow.getNodes(), { width, height }, flowProps.minZoom);
+    if (viewport) {
+      void flow.setViewport(viewport);
+    }
+
+    return viewport !== undefined;
+  }, [flow, stores]);
+}
+
+/**
+ * `fitRequest` grows when the view should fit the drawing, as after opening a project; the fit waits
+ * for the new nodes and for the pane to have a size (PR15-P3-3).
+ * `keepFitted` says whether the view is still the fitted one (no zoom or pan since): then a pane that
+ * settles at a new size, such as when the Resultados dock grows with the first results, fits again.
+ * `onUserMove` runs when the person starts a zoom or a pan (not when the app fits the view).
+ */
+export function Schematic({ fitRequest, keepFitted, onUserMove }: { fitRequest: number; keepFitted?: () => boolean; onUserMove?: () => void }) {
   const { store, actions } = useEditorContext();
   const [model] = useState(() => new FlowModel(store));
   const flow = useReactFlow<SymbolNodeType, WireEdgeType>();
+  const stores = useReactFlowStoreApi<SymbolNodeType, WireEdgeType>();
   const senders = useRef(new Map<string, MoveSender>());
   const detail = useViewportStore((state) => detailFor(state.transform[2]));
+  const fitDrawing = useFitDrawing();
 
   useEffect(() => {
     model.sync();
@@ -72,13 +100,33 @@ export function Schematic({ fitRequest }: { fitRequest: number }) {
 
   const { nodes, edges } = useSyncExternalStore(model.subscribe, model.getSnapshot);
   const fitted = useRef(0);
+  const initialized = useNodesInitialized();
+  const paneReady = useViewportStore((state) => state.width > 0 && state.height > 0);
 
   useEffect(() => {
-    if (fitRequest !== fitted.current && nodes.length > 0) {
+    if (fitRequest !== fitted.current && nodes.length > 0 && initialized && paneReady && fitDrawing()) {
       fitted.current = fitRequest;
-      void flow.fitView(fitOptions);
     }
-  }, [fitRequest, nodes, flow]);
+  }, [fitRequest, nodes, initialized, paneReady, fitDrawing]);
+
+  // Read from the store, not rendered: a resize must not re-render the schematic every frame.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = stores.viewportStore.subscribe((state, previous) => {
+      if (paneResized(previous, state) && (keepFitted?.() ?? false)) {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (keepFitted?.() ?? false) {
+            fitDrawing();
+          }
+        }, refitSettleMs);
+      }
+    });
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [stores, keepFitted, fitDrawing]);
 
   const onNodesChange = useCallback(
     (changes: NodeChangeset<SymbolNodeType>) => {
@@ -167,6 +215,11 @@ export function Schematic({ fitRequest }: { fitRequest: number }) {
       onEdgeClick={(_event, edge) => store.select({ kind: 'wire', id: edge.id })}
       onPaneClick={() => store.select(undefined)}
       onConnect={onConnect}
+      onMoveStart={(event) => {
+        if (event) {
+          onUserMove?.();
+        }
+      }}
       onDragOver={onDragOver}
       onDrop={onDrop}
     >

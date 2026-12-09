@@ -19,7 +19,7 @@ LABZ runs ngspice 47 inside the C# core, through P/Invoke on the shared library.
 
 `ngspice.dll` comes from the official `ngspice-47_dll_64.7z` release. It imports `sndfile.dll` and `samplerate.dll`, which only ship in the full `ngspice-47_64.7z` archive, and `libomp140.x86_64.dll` (OpenMP). All four are committed under `native/ngspice/x64` and copied next to the app; the package check requires them (`tools/package/check-package.mjs`).
 
-ngspice is under the Modified BSD licence (BSD-3) with exceptions listed in its `COPYING`: parts under LGPL-2.1+ (KLU, numparam), MPL (OSDI) and a GPLv2 table code model that LABZ does not ship. libsndfile is LGPL-2.1 and libsamplerate is BSD-2. The three licence texts and the README ship in `licenses/ngspice/` of the package. The LGPL libraries are separate DLLs that can be replaced.
+ngspice is under the Modified BSD licence (BSD-3) with exceptions listed in its `COPYING`: parts under LGPL-2.1+ (KLU, numparam), MPL (OSDI) and a GPLv2 table code model that LABZ does not ship. libsndfile is LGPL-2.1, libsamplerate is BSD-2 and libomp140 (the LLVM OpenMP runtime) is Apache-2.0 with LLVM Exceptions. The four licence texts and the README ship in `licenses/ngspice/` of the package. The LGPL libraries are separate DLLs that can be replaced; the source code links and a written offer are in `native/ngspice/README.md` (PR16-P3-1).
 
 ## How a run works
 
@@ -29,7 +29,12 @@ ngspice is under the Modified BSD licence (BSD-3) with exceptions listed in its 
 4. `cancelSimulation` sends `bg_halt`; the run stops within one second and nothing is published for it. A newer request cancels the older one.
 5. The result goes out as `simulationResult`, split into parts of at most 64 KiB like `solveResult`, then `simulationProgress` with the final state.
 
-ngspice keeps global state, so runs are serialized. If ngspice calls its exit callback, or a halt does not finish within a second, the library is unloaded and loaded again on the next run.
+ngspice keeps global state, so runs are serialized. The library is never unloaded while ngspice's thread runs: FreeLibrary under a running thread kills the process with an access violation (PR16-P2-crash).
+
+- `bg_halt` blocks its caller until the run's thread ends, and an `.op` ignores it, so the halt is sent from a helper task. When a cancelled run has not ended after a second (`NgspiceSession.HaltTimeout`), the request returns cancelled and the run finishes on its own.
+- The next run waits for it, with no deadline, and honours its own cancel. Meanwhile the Simulação status reads "Aguardando a simulação anterior terminar…" (a `simulationProgress` `running` with a `display` and no `fraction`).
+- If ngspice calls its exit callback, the library is unloaded once its thread has stopped and loaded again on the next run.
+- On app exit, a running simulation gets two seconds to halt, and the library is not unloaded.
 
 ## Netlist
 
@@ -52,7 +57,9 @@ Why the offset source: ngspice 47 floors the saturation current near 1e-28 A (me
 
 - `.op` gives node voltages and the voltage and current of every two-terminal component, under the engine's result ids (`node.<net>.V`, `<id>.V`, `<id>.I`). The values table shows ngspice's value next to the engine's for the same id; on REF-1 they agree within the 3% the LED model allows.
 - `.dc` and `.tran` give one curve per node voltage and component current.
+  - On a `.dc` sweep the core marks the main curves with `"default": true` (an optional, additive field of each series), at most 6 per axis: the swept source's terminal voltage and current, each battery and solar panel's, the first LED's current and anode voltage, and the current of the resistor that dissipates the most power with the voltage of the rail that feeds it. Every curve is still sent. The plot shows the marked ones first; the legend has a checkbox per curve (colours stay with the curve), "Só os principais", "Mostrar todos", and a filter box above 8 curves. The choice lasts for the session only. `.ac` and `.tran` mark nothing, so every curve is plotted (UX-DC).
 - `.ac` gives gain (dB) and phase (°) of the chosen output node, and the core finds fc where the gain falls 3 dB below its maximum, with gain and phase at fc by interpolation on log f (SIM-5).
+  - When the source does not reach the output (an open switch on the way; the walk never crosses the Terra) or the gain stays below −200 dB at every frequency, the run is done with no plot and the message "A fonte {nome} está desligada do circuito…". When the circuit has no capacitor or inductor, the flat plot stays with the message "O circuito não tem capacitor nem indutor…"; the first message wins when both apply. The gain axis spans at least 6 dB and the phase axis 10°, so a flat curve never zooms into numerical noise (UX-AC).
 - The core writes every number shown: axis ranges, tick positions and labels (1-2-5 steps, decades on a log axis) and every value, with `QuantityFormatter`. Long runs are thinned evenly to at most 2001 rows for the plot, and to fewer when there are many curves (at most 200,000 numbers, so a sweep of the 500-component test schematic is about 4 MB instead of 40 MB). The checks and derived values use the full data.
 - A failure reads "Erro na simulação: …" with the raw ngspice log (SIM-8). With no `ngspice.dll` the result says so in pt-BR, and the engine keeps solving (SIM-2).
 

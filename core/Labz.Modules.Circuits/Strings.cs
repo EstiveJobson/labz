@@ -17,9 +17,10 @@ internal static class Strings
 
     public static string MissingParameter(string id, string name) => Format(nameof(MissingParameter), id, name);
 
-    public static string BadValue(string id, string name, string reason) => Format(nameof(BadValue), id, name, reason);
+    /// <summary>"Valor inválido na resistência de R1: …". <paramref name="parameter"/> is the library name, such as "resistance".</summary>
+    public static string BadValue(string id, string parameter, string reason) => Format(nameof(BadValue), id, ParameterIn(parameter), reason);
 
-    public static string BadChoice(string id, string name, string choices) => Format(nameof(BadChoice), id, name, choices);
+    public static string BadChoice(string id, string parameter, string choices) => Format(nameof(BadChoice), id, ParameterOf(parameter), choices);
 
     // Validator
     public static string UnconnectedPin(string id, string pin) => Format(nameof(UnconnectedPin), id, pin);
@@ -36,11 +37,11 @@ internal static class Strings
 
     public static string Floating(string ids) => Format(nameof(Floating), ids);
 
-    public static string OutOfRangeBetween(string id, string name, string value, string min, string max) => Format(nameof(OutOfRangeBetween), id, name, value, min, max);
+    public static string OutOfRangeBetween(string id, string parameter, string value, string min, string max) => Format(nameof(OutOfRangeBetween), id, ParameterThe(parameter), value, min, max);
 
-    public static string OutOfRangePositive(string id, string name, string value) => Format(nameof(OutOfRangePositive), id, name, value);
+    public static string OutOfRangePositive(string id, string parameter, string value) => Format(nameof(OutOfRangePositive), id, ParameterThe(parameter), value);
 
-    public static string OutOfRangeNegative(string id, string name, string value) => Format(nameof(OutOfRangeNegative), id, name, value);
+    public static string OutOfRangeNegative(string id, string parameter, string value) => Format(nameof(OutOfRangeNegative), id, ParameterThe(parameter), value);
 
     public static string OutOfRangeDepth(string id, string value) => Format(nameof(OutOfRangeDepth), id, value);
 
@@ -158,6 +159,10 @@ internal static class Strings
 
     public static string SimNoCutoff(string net) => Format(nameof(SimNoCutoff), net);
 
+    public static string SimAcDisconnected(string source) => Format(nameof(SimAcDisconnected), source);
+
+    public static string SimAcFlat() => Format(nameof(SimAcFlat));
+
     // Assistant proposals (R6)
     public static string ProposalInvalidJson() => Format(nameof(ProposalInvalidJson));
 
@@ -183,7 +188,8 @@ internal static class Strings
 
     public static string ChangeDuplicate(string target) => Format(nameof(ChangeDuplicate), target);
 
-    public static string ChangeStale(string target, string current, string from) => Format(nameof(ChangeStale), target, current, from);
+    /// <summary>"O valor atual da resistência de R1 é …".</summary>
+    public static string ChangeStale(string id, string parameter, string current, string from) => Format(nameof(ChangeStale), $"{ParameterOf(parameter)} de {id}", current, from);
 
     public static string HistoryChange(string target, string from, string to) => Format(nameof(HistoryChange), target, from, to);
 
@@ -191,6 +197,16 @@ internal static class Strings
 
     // Parameter and choice labels
     public static string ParameterLabel(string name) => Format("Param_" + name);
+
+    // PR15-P3-9: "na resistência de R1" reads better than "R1.resistência". Labels are feminine unless
+    // the resx marks them masculine (ParamGender_<name> = m), as "fator de idealidade" and "estado".
+    public static string ParameterIn(string name) => (Masculine(name) ? "no " : "na ") + ParameterLabel(name);
+
+    public static string ParameterOf(string name) => (Masculine(name) ? "do " : "da ") + ParameterLabel(name);
+
+    public static string ParameterThe(string name) => (Masculine(name) ? "O " : "A ") + ParameterLabel(name);
+
+    private static bool Masculine(string name) => Resources.GetString("ParamGender_" + name, CultureInfo.InvariantCulture) == "m";
 
     public static string ChoiceLabel(string value) => Format("Choice_" + value);
 

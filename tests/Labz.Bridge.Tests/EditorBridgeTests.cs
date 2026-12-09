@@ -50,6 +50,26 @@ public sealed class EditorBridgeTests
         Assert.Equal("5 h", payload["usage"]!["panels"]![0]!["display"]!.GetValue<string>());
     }
 
+    // PR15-P2-2: a dimensionless value shows as a plain number, never with an SI prefix ("500 m").
+    [Fact]
+    public void A_dimensionless_value_shows_as_a_plain_number_also_after_an_edit()
+    {
+        var dispatcher = Open();
+        Assert.Equal("0,5", DepthOfDischarge(dispatcher.Session.FullState()));
+
+        foreach (var (typed, shown) in new[] { ("0,5", "0,5"), ("0.8", "0,8"), ("1", "1"), ("0,25", "0,25") })
+        {
+            dispatcher.Handle(Command("setParam", $$"""{ "componentId": "BAT1", "name": "usableDepthOfDischarge", "text": "{{typed}}" }"""));
+            Assert.Equal(shown, DepthOfDischarge(dispatcher.Session.FullState()));
+        }
+
+        var r1 = dispatcher.Session.FullState().Components.Single(component => component.Id == "R1");
+        Assert.Equal("250 mW", r1.Params.Single(param => param.Name == "powerRating").Display);
+
+        static string DepthOfDischarge(StateChangedPayload state) =>
+            state.Components.Single(component => component.Id == "BAT1").Params.Single(param => param.Name == "usableDepthOfDischarge").Display;
+    }
+
     [Fact]
     public void An_edit_is_answered_with_a_patch_of_what_changed()
     {
@@ -93,7 +113,7 @@ public sealed class EditorBridgeTests
 
         Assert.Equal(ErrorCodes.InvalidAction, error["payload"]!["code"]!.GetValue<string>());
         Assert.Equal("web-1", error["replyTo"]!.GetValue<string>());
-        Assert.StartsWith("Valor inválido em R1.resistência: ", error["payload"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.StartsWith("Valor inválido na resistência de R1: ", error["payload"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
         Assert.Equal(revision, dispatcher.Session.Revision);
         Assert.Equal(before, ProjectJson.Serialize(dispatcher.Session.Project));
     }
@@ -201,6 +221,31 @@ public sealed class EditorBridgeTests
         Assert.InRange(Encoding.UTF8.GetByteCount(reply), 1, 4096);
     }
 
+    // PR15-P3-13 (PRF-1): a smoke test, not the fps gate. The 500-component test schematic is generated,
+    // a part is moved and the move is undone, each well inside a very generous time budget, so a step
+    // that suddenly takes seconds is caught in CI.
+    [Fact]
+    public void The_500_component_schematic_is_generated_moved_and_undone_quickly()
+    {
+        var dispatcher = new BridgeDispatcher();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        Valid(dispatcher.Handle(Command("generateTestSchematic", """{ "count": 500 }""")));
+        var generated = watch.Elapsed;
+        watch.Restart();
+        Valid(dispatcher.Handle(Command("moveComponent", """{ "componentId": "R250", "x": 1320, "y": 1000 }""", "web-2")));
+        var moved = watch.Elapsed;
+        watch.Restart();
+        var undone = Valid(dispatcher.Handle(Command("undo", "{}", "web-3")));
+        var undoTime = watch.Elapsed;
+
+        Assert.Equal(500, undone.Sum(part => part["payload"]!["components"]!.AsArray().Count));
+        TestContext.Current.TestOutputHelper?.WriteLine($"generate {generated.TotalMilliseconds:F0} ms, move {moved.TotalMilliseconds:F0} ms, undo {undoTime.TotalMilliseconds:F0} ms");
+        Assert.InRange(generated, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+        Assert.InRange(moved, TimeSpan.Zero, TimeSpan.FromSeconds(2));
+        Assert.InRange(undoTime, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+    }
+
     [Fact]
     public void A_state_larger_than_one_message_is_split_into_parts_under_the_cap()
     {
@@ -219,6 +264,52 @@ public sealed class EditorBridgeTests
         Assert.Equal(1000, parts.Sum(part => part["payload"]!["components"]!.AsArray().Count));
         Assert.Equal(1000, parts.SelectMany(part => part["payload"]!["components"]!.AsArray()).Select(component => component!["id"]!.GetValue<string>()).Distinct().Count());
         Assert.Equal(parts.Count, parts.Select(part => part["id"]!.GetValue<string>()).Distinct().Count());
+    }
+
+    // PR15-P3-5 (a): a patch has no parts, so a merge of two large nets, whose patch would pass the cap,
+    // is answered with the whole picture split into parts.
+    [Fact]
+    public void A_merge_of_two_large_nets_is_answered_as_a_split_state()
+    {
+        var dispatcher = new BridgeDispatcher();
+        dispatcher.Session.Load(TwoLargeNets(600), null);
+        var revision = dispatcher.Session.Revision;
+
+        var parts = Valid(dispatcher.Handle(Command("connectPins", """{ "from": { "componentId": "R1", "pin": "1" }, "to": { "componentId": "R601", "pin": "1" } }""")));
+
+        Assert.True(parts.Count > 1, "The merge should not fit in one message.");
+        Assert.All(parts, part =>
+        {
+            Assert.Equal(MessageTypes.StateChanged, part["type"]!.GetValue<string>());
+            Assert.Equal("web-1", part["replyTo"]!.GetValue<string>());
+            Assert.Equal(parts.Count, part["payload"]!["part"]!["count"]!.GetValue<int>());
+        });
+        var revisions = parts.Select(part => part["payload"]!["revision"]!.GetValue<long>()).Distinct().ToList();
+        Assert.True(Assert.Single(revisions) > revision);
+        Assert.Equal(1200, parts.Sum(part => part["payload"]!["components"]!.AsArray().Count));
+        var nets = parts.SelectMany(part => part["payload"]!["wires"]!.AsArray()).Select(wire => wire!["netId"]!.GetValue<string>()).Distinct().ToList();
+        Assert.Single(nets);
+    }
+
+    private static ProjectDocument TwoLargeNets(int perNet)
+    {
+        var project = new ProjectDocument { Id = Guid.NewGuid().ToString(), Name = "Duas redes grandes" };
+        var circuit = project.Modules.Circuits;
+        for (var i = 1; i <= 2 * perNet; i++)
+        {
+            circuit.Components.Add(new ComponentDocument
+            {
+                Id = $"R{i}",
+                Type = "resistor",
+                Params = new(StringComparer.Ordinal) { ["resistance"] = "1 kΩ" },
+                Pins = ["1", "2"],
+                Layout = new LayoutDocument { X = 100 * ((i - 1) % 40), Y = 120 * ((i - 1) / 40) },
+            });
+        }
+
+        circuit.Nets.Add(new NetDocument { Id = "NA", Connections = [.. Enumerable.Range(1, perNet).Select(i => new PinEndpoint { ComponentId = $"R{i}", Pin = "1" })] });
+        circuit.Nets.Add(new NetDocument { Id = "NB", Connections = [.. Enumerable.Range(perNet + 1, perNet).Select(i => new PinEndpoint { ComponentId = $"R{i}", Pin = "1" })] });
+        return project;
     }
 
     private static BridgeDispatcher Open()
