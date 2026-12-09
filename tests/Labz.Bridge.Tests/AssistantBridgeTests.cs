@@ -518,6 +518,36 @@ public sealed partial class AssistantBridgeTests : IDisposable
         Assert.Equal("BAT1 · Bateria", items[0]!["label"]!.GetValue<string>());
     }
 
+    // PR17-P3-4: undoing an accepted change also drops its "grok" history entry, in memory and in the saved
+    // file; redo brings both back.
+    [Fact]
+    public async Task Undo_of_an_accepted_change_removes_its_history_entry()
+    {
+        var savePath = Path.Combine(_folder.FullName, "ref1.labz.json");
+        var dialogs = new FakeDialogs();
+        dialogs.SavePaths.Enqueue(savePath);
+        var dispatcher = Dispatcher(key: FakeKey, ref1: true, dialogs: dialogs);
+        _xai.Reply(ExplainReply);
+        Send(dispatcher, "askAssistant", """{ "mode": "question", "text": "O LED está seguro?" }""");
+        await _events.WaitFor(MessageTypes.AssistantReply, _ => true);
+        var historyBefore = dispatcher.Session.Project.History.Count;
+        Send(dispatcher, "decideProposal", $$"""{ "proposalId": {{ProposalId()}}, "decision": "accept" }""");
+        Assert.Equal(historyBefore + 1, dispatcher.Session.Project.History.Count);
+        Assert.Equal("R1.resistance: 150 Ω → 180 Ω", dispatcher.Session.Project.History[^1].Change);
+
+        Send(dispatcher, "undo", "{}");
+
+        Assert.Equal("150 Ω", R1Resistance(dispatcher));
+        Assert.Equal(historyBefore, dispatcher.Session.Project.History.Count);
+        Assert.DoesNotContain(dispatcher.Session.Project.History, entry => entry.Source == "grok" && entry.Change.Contains("180 Ω", StringComparison.Ordinal));
+        Send(dispatcher, "saveProject", """{ "saveAs": true }""");
+        Assert.DoesNotContain("180 Ω", File.ReadAllText(savePath), StringComparison.Ordinal);
+
+        Send(dispatcher, "redo", "{}");
+        Assert.Equal("180 Ω", R1Resistance(dispatcher));
+        Assert.Equal("R1.resistance: 150 Ω → 180 Ω", dispatcher.Session.Project.History[^1].Change);
+    }
+
     // PR17-P3-1: a rejected proposal is gone; accepting it afterwards answers stale and changes nothing.
     [Fact]
     public async Task Accepting_a_rejected_proposal_is_stale()
