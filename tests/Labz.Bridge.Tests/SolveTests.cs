@@ -169,7 +169,7 @@ public sealed class SolveTests
         TestContext.Current.TestOutputHelper?.WriteLine($"CIR-3: results {latency.TotalMilliseconds:0} ms after the edit (target 1000 ms).");
         var r1 = result["payload"]!["components"]!.AsArray().Single(row => row!["componentId"]!.GetValue<string>() == "R1")!;
         Assert.NotEqual("19,87 mA", r1["current"]!["display"]!.GetValue<string>());
-        Assert.Contains(events.Statuses(dispatcher.Session.Revision), state => state == "done");
+        await events.WaitForStatus(dispatcher.Session.Revision, "done", ResultDeadline);
     }
 
     // PR16-P3-5: a machine slow enough to miss the 1 s target still gets its results within the deadline.
@@ -191,7 +191,7 @@ public sealed class SolveTests
         var (_, latency) = await EditR1(dispatcher, events);
 
         Assert.True(latency > Second, $"The stand-in solve took only {latency.TotalMilliseconds:0} ms.");
-        Assert.Contains(events.Statuses(dispatcher.Session.Revision), state => state == "done");
+        await events.WaitForStatus(dispatcher.Session.Revision, "done", ResultDeadline);
     }
 
     private static readonly TimeSpan ResultDeadline = TimeSpan.FromSeconds(5);
@@ -296,6 +296,24 @@ public sealed class SolveTests
             .Where(message => message["type"]!.GetValue<string>() == MessageTypes.SolveStatus
                 && message["payload"]!["revision"]!.GetValue<long>() == revision)
             .Select(message => message["payload"]!["state"]!.GetValue<string>());
+
+        /// <summary>
+        /// Waits for a solve state. The core publishes the result just before its "done" status, so a test
+        /// that checks the statuses as soon as the result arrives can miss it.
+        /// </summary>
+        public async Task WaitForStatus(long revision, string state, TimeSpan timeout)
+        {
+            var deadline = Stopwatch.StartNew();
+            while (!Statuses(revision).Contains(state))
+            {
+                if (deadline.Elapsed > timeout)
+                {
+                    throw new TimeoutException($"No {state} status for revision {revision}.");
+                }
+
+                await _arrived.WaitAsync(TimeSpan.FromMilliseconds(50));
+            }
+        }
 
         public async Task<JsonNode> WaitFor(string type, long revision, TimeSpan timeout)
         {
