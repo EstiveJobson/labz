@@ -236,7 +236,7 @@
     <value>Grok 4.7 (casos complexos)</value>
   </data>
   <data name="AssistantReadyStored" xml:space="preserve">
-    <value>Assistente pronto. Chave salva nesta conta do Windows.</value>
+    <value>Assistente pronto. Chave gravada nesta conta do Windows.</value>
   </data>
   <data name="AssistantReadyEnvironment" xml:space="preserve">
     <value>Assistente pronto. Chave lida da variável de ambiente XAI_API_KEY.</value>

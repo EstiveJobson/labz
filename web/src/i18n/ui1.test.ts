@@ -109,6 +109,17 @@ describe('UI-1: user-visible text comes from the pt-BR catalog', () => {
     expect(offenders).toEqual([]);
   });
 
+  // PR17-P3-7: the stored xAI key has one name everywhere, "chave gravada", in Settings and in assistant messages.
+  it('names the stored key "chave gravada" in the core, host and web catalogs', () => {
+    const texts = [
+      ...Object.values(ptBR),
+      ...resxFiles().flatMap((file) => resxValues(readFileSync(file, 'utf8')).map(([, text]) => text)),
+    ];
+
+    expect(texts.filter((text) => /chave\s+(salva|guardada|armazenada)/i.test(text))).toEqual([]);
+    expect(texts.filter((text) => /chave\s+gravada/i.test(text)).length).toBeGreaterThanOrEqual(3);
+  });
+
   it('reads every value of a .resx file and catches English in it', () => {
     const sample = `<root>
       <data name="Saved" xml:space="preserve"><value>Projeto salvo.</value></data>

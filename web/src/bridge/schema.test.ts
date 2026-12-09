@@ -905,7 +905,7 @@ const typedValid = {
           "label": "Grok 4.7 (casos complexos)"
         }
       ],
-      "message": "Assistente pronto. Chave salva nesta conta do Windows."
+      "message": "Assistente pronto. Chave gravada nesta conta do Windows."
     }
   } satisfies AssistantStatusEvent,
   'assistant-progress.json': {
