@@ -42,3 +42,6 @@ CI run 47890016983 failed `The_ref1_explain_request_matches_the_golden_file`: on
 
 ## Next step
 Part 4 is complete in code. Sérgio runs the notebook checks (AI-9, one real explain flow, offline mode) with his own key.
+
+## Deferred fixes from Parts 2–4 (2026-12-09)
+Branch `fix/deferred-p2-p4`. Every P2 and P3 left by the reviews of #15, #16 and #17, plus the UX requests (resizable panels, `.ac` messages, `.dc` legend), is fixed with its own commit and tests. The item list, the commit of each item, the checkpoint runs and the pt-BR manual checks for Sérgio are in `docs/final-fixes-progress.md`; the new notebook checks are in `docs/regression-checklist.md`.
