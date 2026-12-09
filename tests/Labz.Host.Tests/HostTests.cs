@@ -79,6 +79,35 @@ public class HostTests
         }
     }
 
+    // PR15-P3-10: the window and WebView2 were #F4F7FB, so LABZ flashed light before the black editor painted.
+    [Fact]
+    public void The_host_colours_are_the_design_tokens()
+    {
+        var tokens = File.ReadAllText(Path.Combine(RepoRoot(), "docs", "design", "tokens.css"));
+        string Token(string name) => System.Text.RegularExpressions.Regex.Match(tokens, $@"--{name}:\s*(#[0-9a-fA-F]{{6}})").Groups[1].Value;
+
+        Assert.Equal(Theme.BackgroundHex, Token("lz-color-bg"), ignoreCase: true);
+        Assert.Equal(Theme.TextHex, Token("lz-color-text-1"), ignoreCase: true);
+        Assert.Equal(Theme.LinkHex, Token("lz-color-accent"), ignoreCase: true);
+
+        var brush = Theme.BackgroundBrush.Color;
+        Assert.Equal((brush.R, brush.G, brush.B), (Theme.BackgroundColor.R, Theme.BackgroundColor.G, Theme.BackgroundColor.B));
+        Assert.Equal(255, Theme.BackgroundColor.A);
+    }
+
+    [Fact]
+    public void The_window_and_webview_use_the_shared_background()
+    {
+        var xaml = File.ReadAllText(Path.Combine(RepoRoot(), "host", "Labz.Host", "MainWindow.xaml"));
+        var code = File.ReadAllText(Path.Combine(RepoRoot(), "host", "Labz.Host", "MainWindow.xaml.cs"));
+
+        Assert.Contains("Background=\"{x:Static local:Theme.BackgroundBrush}\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("DefaultBackgroundColor = Theme.BackgroundColor", code, StringComparison.Ordinal);
+        Assert.DoesNotMatch("#[0-9A-Fa-f]{6}", xaml);
+        Assert.DoesNotContain("FromArgb(", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("FromRgb(", code, StringComparison.Ordinal);
+    }
+
     private static string RepoRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
