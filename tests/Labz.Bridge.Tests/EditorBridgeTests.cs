@@ -221,6 +221,31 @@ public sealed class EditorBridgeTests
         Assert.InRange(Encoding.UTF8.GetByteCount(reply), 1, 4096);
     }
 
+    // PR15-P3-13 (PRF-1): a smoke test, not the fps gate. The 500-component test schematic is generated,
+    // a part is moved and the move is undone, each well inside a very generous time budget, so a step
+    // that suddenly takes seconds is caught in CI.
+    [Fact]
+    public void The_500_component_schematic_is_generated_moved_and_undone_quickly()
+    {
+        var dispatcher = new BridgeDispatcher();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        Valid(dispatcher.Handle(Command("generateTestSchematic", """{ "count": 500 }""")));
+        var generated = watch.Elapsed;
+        watch.Restart();
+        Valid(dispatcher.Handle(Command("moveComponent", """{ "componentId": "R250", "x": 1320, "y": 1000 }""", "web-2")));
+        var moved = watch.Elapsed;
+        watch.Restart();
+        var undone = Valid(dispatcher.Handle(Command("undo", "{}", "web-3")));
+        var undoTime = watch.Elapsed;
+
+        Assert.Equal(500, undone.Sum(part => part["payload"]!["components"]!.AsArray().Count));
+        TestContext.Current.TestOutputHelper?.WriteLine($"generate {generated.TotalMilliseconds:F0} ms, move {moved.TotalMilliseconds:F0} ms, undo {undoTime.TotalMilliseconds:F0} ms");
+        Assert.InRange(generated, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+        Assert.InRange(moved, TimeSpan.Zero, TimeSpan.FromSeconds(2));
+        Assert.InRange(undoTime, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+    }
+
     [Fact]
     public void A_state_larger_than_one_message_is_split_into_parts_under_the_cap()
     {
