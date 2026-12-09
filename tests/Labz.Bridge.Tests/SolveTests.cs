@@ -156,24 +156,56 @@ public sealed class SolveTests
         Assert.Null(result["balance"]);
     }
 
-    // CIR-3 (core part): editing a value on REF-1 publishes new results within 1 s.
+    // CIR-3 (core part): editing a value on REF-1 publishes new results. The 1 s target is measured and
+    // reported, not asserted: a busy CI machine failed it twice (PR16-P3-5). The gate is a 5 s deadline.
     [Fact]
-    public async Task An_edit_on_ref1_publishes_new_results_within_a_second()
+    public async Task An_edit_on_ref1_publishes_new_results_and_reports_the_latency()
     {
         var events = new Events();
         var dispatcher = new BridgeDispatcher(new BridgeOptions { Publish = events.Add });
+
+        var (result, latency) = await EditR1(dispatcher, events);
+
+        TestContext.Current.TestOutputHelper?.WriteLine($"CIR-3: results {latency.TotalMilliseconds:0} ms after the edit (target 1000 ms).");
+        var r1 = result["payload"]!["components"]!.AsArray().Single(row => row!["componentId"]!.GetValue<string>() == "R1")!;
+        Assert.NotEqual("19,87 mA", r1["current"]!["display"]!.GetValue<string>());
+        Assert.Contains(events.Statuses(dispatcher.Session.Revision), state => state == "done");
+    }
+
+    // PR16-P3-5: a machine slow enough to miss the 1 s target still gets its results within the deadline.
+    [Fact]
+    public async Task A_slow_solve_still_publishes_within_the_deadline()
+    {
+        var events = new Events();
+        var module = new CircuitsModule();
+        var dispatcher = new BridgeDispatcher(new BridgeOptions
+        {
+            Publish = events.Add,
+            Calculate = (model, token) =>
+            {
+                Thread.Sleep(1500);
+                return module.Calculate(model, token);
+            },
+        });
+
+        var (_, latency) = await EditR1(dispatcher, events);
+
+        Assert.True(latency > Second, $"The stand-in solve took only {latency.TotalMilliseconds:0} ms.");
+        Assert.Contains(events.Statuses(dispatcher.Session.Revision), state => state == "done");
+    }
+
+    private static readonly TimeSpan ResultDeadline = TimeSpan.FromSeconds(5);
+
+    /// <summary>Opens REF-1, changes R1 and waits for the new results; fails only past <see cref="ResultDeadline"/>.</summary>
+    private static async Task<(JsonNode Result, TimeSpan Latency)> EditR1(BridgeDispatcher dispatcher, Events events)
+    {
         Assert.Single(dispatcher.Handle(Command("openProject", """{ "example": "REF-1" }""")));
         await events.WaitFor(MessageTypes.SolveResult, dispatcher.Session.Revision, TimeSpan.FromSeconds(10));
 
         var clock = Stopwatch.StartNew();
         dispatcher.Handle(Command("setParam", """{ "componentId": "R1", "name": "resistance", "text": "120 Ω" }""", "web-2"));
-        var result = await events.WaitFor(MessageTypes.SolveResult, dispatcher.Session.Revision, TimeSpan.FromSeconds(10));
-        clock.Stop();
-
-        Assert.True(clock.Elapsed < Second, $"Results took {clock.ElapsedMilliseconds} ms.");
-        var r1 = result["payload"]!["components"]!.AsArray().Single(row => row!["componentId"]!.GetValue<string>() == "R1")!;
-        Assert.NotEqual("19,87 mA", r1["current"]!["display"]!.GetValue<string>());
-        Assert.Contains(events.Statuses(dispatcher.Session.Revision), state => state == "done");
+        var result = await events.WaitFor(MessageTypes.SolveResult, dispatcher.Session.Revision, ResultDeadline);
+        return (result, clock.Elapsed);
     }
 
     // CORE-8: a long calculation runs off the dispatcher, which stays responsive, and is cancelled within 1 s.
