@@ -15,7 +15,7 @@ Write three short lines before editing:
 - In scope: the existing path you will extend. Core behavior in `core/`. A new intent or event goes through `schemas/` and `core/Labz.Bridge`, then the web client in `web/src/bridge`. The screen renders core state (`web/src/editor`, `web/src/ui`, `web/src/canvas`). It does not compute circuit results.
 - Out of scope: name the neighboring work you will leave undone (solver changes, a contract version bump, unrelated panels, a new dependency).
 
-`archive/v0-main` and `spike/webview-editor` are reference only. Do not copy from them unless the current layout still calls for that shape.
+`archive/v0-main` is reference only. Do not copy from it unless the current layout still calls for that shape.
 
 Match the project that already owns the behavior:
 

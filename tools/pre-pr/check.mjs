@@ -5,9 +5,10 @@
 //   node tools/pre-pr/check.mjs --secrets-only  secrets of the changed files
 //   node tools/pre-pr/check.mjs --secrets-only path/to/file
 //
-// `npm` is `npm.cmd` on Windows and is started with a shell there, because Node cannot
-// spawn a `.cmd` shim any other way. The script names are fixed (`lint`, `typecheck`).
-// Hooks call tools/pre-pr/hook.mjs, which only secret-scans the action in front of it.
+// On Windows, npm is a `.cmd` shim. Node 26 warns (DEP0190) if that shim is spawned
+// with `shell: true` and an argument list. `cmd.exe /d /s /c` runs the fixed script
+// name instead. Linux and macOS spawn `npm` directly. Hooks call tools/pre-pr/hook.mjs,
+// which only secret-scans the action in front of it.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -17,20 +18,24 @@ import { listChangedFiles, scanFile, shouldSkipPath } from './secrets.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repoRoot = path.resolve(here, '..', '..');
 
-export function npmExecutable(platform = process.platform) {
-  return platform === 'win32' ? 'npm.cmd' : 'npm';
-}
-
-/** Windows needs a shell to launch `npm.cmd`. Linux and macOS spawn `npm` directly. */
-export function npmNeedsShell(platform = process.platform) {
-  return platform === 'win32';
-}
+const WEB_SCRIPTS = new Set(['lint', 'typecheck']);
 
 export function runNpmScript(script, root, platform, exec) {
-  exec(npmExecutable(platform), ['run', script], {
-    cwd: path.join(root, 'web'),
+  if (!WEB_SCRIPTS.has(script)) throw new Error(`Unsupported npm script: ${script}`);
+  const cwd = path.join(root, 'web');
+  if (platform === 'win32') {
+    exec('cmd.exe', ['/d', '/s', '/c', `npm run ${script}`], {
+      cwd,
+      stdio: 'inherit',
+      shell: false,
+      env: process.env,
+    });
+    return;
+  }
+  exec('npm', ['run', script], {
+    cwd,
     stdio: 'inherit',
-    shell: npmNeedsShell(platform),
+    shell: false,
     env: process.env,
   });
 }

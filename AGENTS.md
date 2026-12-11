@@ -2,6 +2,8 @@
 
 LABZ is a Windows 10/11 desktop circuit lab. The C# core is the source of truth. A React + TypeScript UI runs in WebView2 inside a thin WPF host. The UI sends intents and renders the state the core returns. It does not own circuit truth, solver results, or project persistence.
 
+The product UI is the React app in WebView2. The v0 XAML editor does not return unless a future pull request decides otherwise.
+
 ## Stack
 
 - .NET 10 SDK, pinned in `global.json` (`10.0.100`, `rollForward: latestFeature`). `dotnet test` uses Microsoft.Testing.Platform.
@@ -37,9 +39,9 @@ From the repository root:
 - `host/` — `Labz.Host`. The only project that may reference WPF or WebView2.
 - `web/` — React UI. `src/bridge` (contract client), `src/editor` (store fed by the core), `src/canvas` (schematic), `src/ui` (panels), `src/i18n/pt-BR.ts` (UI catalog).
 - `schemas/` — versioned message contract, fixtures, and committed generated TypeScript types.
-- `tests/` — .NET tests. `tests/Labz.Architecture.Tests` enforces CORE-7.
+- `tests/` — .NET tests. `tests/Labz.Architecture.Tests` enforces CORE-7 and fails if it does not reference a project under `core/`.
 - `tools/` — attribution guard, log scan, packaging, and the pre-PR check.
-- `docs/` — design, decisions, and engine notes. `archive/v0-main` and `spike/webview-editor` are reference branches only.
+- `docs/` — design, decisions, and engine notes. `archive/v0-main` is a reference branch only.
 
 ## Git
 
@@ -61,6 +63,6 @@ From the repository root:
 - Only `host/` may reference WPF, WinForms, `System.Windows`, or WebView2.
 - A change that breaks the message contract is its own pull request and bumps the contract version.
 - Every editor panel uses the shared splitter (`web/src/ui/Splitter.tsx`, `web/src/ui/layout.ts`).
-- Do not claim the SPK-7 frame-rate gate passed unless it was measured on the Windows notebook: 95% of frames at 30 fps or more during a drag, plugged in, maximum-performance mode.
+- Aim for a 500-component schematic to stay smooth. 60 fps is not the gate. The gate is 95% of frames at 30 fps or more during a drag, measured on the Windows notebook while it is plugged in and set to maximum-performance mode. Do not claim that gate passed from another run.
 
 On-demand procedures, not loaded up front: `.cursor/skills/verify-before-pr`, `.cursor/skills/evidence-first-debug`, `.cursor/skills/grounded-feature-slice`.

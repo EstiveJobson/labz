@@ -44,10 +44,13 @@ export function forbiddenFileReason(filePath) {
     return { name: 'dotenv file', line: 1 };
   }
   if (base === 'assistant.credential') return { name: 'assistant credential', line: 1 };
-  if (base === 'id_rsa' || base === 'id_ed25519' || base === 'id_ecdsa') {
+  // A public certificate is often named `ca.pem`. Only the private-key filenames are blocked.
+  // `.p12` and `.pfx` are key stores. Private-key text is still caught by the content patterns.
+  const stem = base.startsWith('.') ? base : base.replace(/\.[^.]+$/, '');
+  if (stem === 'id_rsa' || stem === 'id_ed25519' || stem === 'id_ecdsa') {
     return { name: 'private key file', line: 1 };
   }
-  if (/\.(?:pem|p12|pfx)$/.test(base)) return { name: 'certificate or key file', line: 1 };
+  if (/\.(?:p12|pfx)$/.test(base)) return { name: 'certificate or key file', line: 1 };
   return null;
 }
 
@@ -114,7 +117,20 @@ function gitPaths(args, cwd, exec) {
   return text.split('\0').map((item) => item.trim()).filter(Boolean);
 }
 
-/** Changed files for a pre-PR check: branch vs `main`, plus staged, unstaged, and untracked. */
+function diffBase(root, exec) {
+  for (const ref of ['origin/main', 'main']) {
+    const text = gitText(['merge-base', 'HEAD', ref], root, exec);
+    const sha = text?.trim().split(/\s+/)[0];
+    if (sha && /^[0-9a-f]{7,64}$/i.test(sha)) return sha;
+  }
+  return null;
+}
+
+/**
+ * Changed files for a pre-PR check: branch vs `origin/main` (then local `main`),
+ * plus staged, unstaged, and untracked. When neither base exists, the tracked
+ * `git ls-files` list is used so a branch without `main` is still scanned.
+ */
 export function listChangedFiles(root, exec = execFileSync) {
   const untracked = gitPaths(['ls-files', '--others', '--exclude-standard'], root, exec);
   if (untracked === null) return null;
@@ -122,12 +138,10 @@ export function listChangedFiles(root, exec = execFileSync) {
   const worktree = gitPaths(['diff', '--name-only', '--diff-filter=ACMR'], root, exec) ?? [];
   const staged = gitPaths(['diff', '--name-only', '--cached', '--diff-filter=ACMR'], root, exec) ?? [];
 
-  let branch = [];
-  const base = gitText(['merge-base', 'HEAD', 'main'], root, exec);
-  const sha = base?.trim().split(/\s+/)[0];
-  if (sha) {
-    branch = gitPaths(['diff', '--name-only', '--diff-filter=ACMR', `${sha}...HEAD`], root, exec) ?? [];
-  }
+  const sha = diffBase(root, exec);
+  const branch = sha
+    ? gitPaths(['diff', '--name-only', '--diff-filter=ACMR', `${sha}...HEAD`], root, exec) ?? []
+    : gitPaths(['ls-files'], root, exec) ?? [];
 
   return [...new Set([...branch, ...worktree, ...staged, ...untracked])];
 }
