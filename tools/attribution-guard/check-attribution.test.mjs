@@ -144,15 +144,11 @@ test('a clean title and body pass', () => {
   assert.deepEqual(checkPullRequest({ title: 'feat: editor', body: 'Adds the editor.' }), []);
 });
 
-test('a host link after the pull request tool end marker is ignored', () => {
+test('a host link anywhere in the pull request body fails, including after an end marker', () => {
   const marker = '<!-- CURSOR_AGENT_PR_BODY_END -->';
   const link = 'https://cursor.com/agents/example';
   assert.deepEqual(
     checkPullRequest({ title: 'feat: editor', body: `Adds the editor.\n\n${marker}\n<div>${link}</div>` }),
-    [],
-  );
-  assert.deepEqual(
-    checkPullRequest({ title: 'feat: editor', body: `See ${link} for notes.\n\n${marker}\n` }),
     ['pull request body: Cursor attribution'],
   );
   assert.deepEqual(checkPullRequest({ title: 'feat: editor', body: `See ${link}.` }), [
