@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "node tools/pre-pr/hook.mjs",
+        "timeout": 15
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node tools/pre-pr/hook.mjs",
+        "timeout": 15
+      }
+    ]
+  }
+}

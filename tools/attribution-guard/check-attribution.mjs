@@ -6,6 +6,7 @@
 // Usage (CI): node check-attribution.mjs --range <base>..<head>
 //   The pull request title and body, when there is one, are read from the PR_TITLE and PR_BODY
 //   environment variables. They are never interpolated into a shell command.
+//   The whole title and the whole body are checked. A marker in the body does not exempt the rest.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,7 +111,7 @@ export function checkCommits(range, cwd) {
   return { count: commits.length, problems };
 }
 
-/** Checks the pull request title and body. Undefined parts are skipped. */
+/** Checks the pull request title and body. Undefined parts are skipped. The whole body is checked. */
 export function checkPullRequest({ title, body }) {
   const problems = [];
   if (title !== undefined) {
