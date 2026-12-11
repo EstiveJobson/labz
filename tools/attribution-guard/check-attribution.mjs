@@ -6,6 +6,9 @@
 // Usage (CI): node check-attribution.mjs --range <base>..<head>
 //   The pull request title and body, when there is one, are read from the PR_TITLE and PR_BODY
 //   environment variables. They are never interpolated into a shell command.
+//   A pull request tool may append a footer after CURSOR_AGENT_PR_BODY_END. That footer is not
+//   the author's text, so the body check stops at the marker. A host link before the marker
+//   still fails. A body with no marker is checked in full.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,6 +113,16 @@ export function checkCommits(range, cwd) {
   return { count: commits.length, problems };
 }
 
+const PLATFORM_BODY_END = '<!-- CURSOR_AGENT_PR_BODY_END -->';
+
+/** The author's pull request text. The tool footer after the end marker is left out. */
+export function authorPullRequestBody(body) {
+  if (typeof body !== 'string') return body;
+  const end = body.indexOf(PLATFORM_BODY_END);
+  if (end === -1) return body;
+  return body.slice(0, end);
+}
+
 /** Checks the pull request title and body. Undefined parts are skipped. */
 export function checkPullRequest({ title, body }) {
   const problems = [];
@@ -119,7 +132,7 @@ export function checkPullRequest({ title, body }) {
     }
   }
   if (body !== undefined) {
-    for (const rule of findAttribution(body)) {
+    for (const rule of findAttribution(authorPullRequestBody(body))) {
       problems.push(`pull request body: ${rule}`);
     }
   }
