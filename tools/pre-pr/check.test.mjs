@@ -134,17 +134,22 @@ test('a failed lint stops the check', (t) => {
   const dir = tempDir();
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(path.join(dir, 'ok.txt'), 'hello\n');
-  const scripts = [];
-  const code = main(['ok.txt'], {
-    root: dir,
-    ...quiet,
-    exec(_cmd, args) {
-      scripts.push(args[1]);
-      throw new Error('lint failed');
-    },
-  });
-  assert.equal(code, 1);
-  assert.deepEqual(scripts, ['lint']);
+  for (const platform of ['linux', 'win32']) {
+    const calls = [];
+    const code = main(['ok.txt'], {
+      root: dir,
+      platform,
+      ...quiet,
+      exec(cmd, args) {
+        calls.push([cmd, ...args].join(' '));
+        throw new Error('lint failed');
+      },
+    });
+    assert.equal(code, 1, platform);
+    assert.equal(calls.length, 1, platform);
+    assert.match(calls[0], /npm run lint/, platform);
+    assert.equal(calls[0].includes('typecheck'), false, platform);
+  }
 });
 
 test('changed files include an untracked file, and a missing git repo is an error', (t) => {
